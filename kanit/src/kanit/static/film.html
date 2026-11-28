@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muninn Proof · the story</title>
+<meta name="description" content="A 90-second animated story of Muninn Proof: a company AI memory whose every change is signed on Solana.">
+<link rel="icon" href="static/img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
+<style>
+  html, body { height:100%; overflow:hidden; }
+  body { background:#060605; }
+  /* a fixed 1920×1080 stage, scaled to the window */
+  #stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform:translate(-50%,-50%) scale(var(--k,1)); overflow:hidden; background:var(--bg);
+    background-image:radial-gradient(55% 50% at 15% 0%, rgba(242,182,50,.14), transparent 70%), radial-gradient(45% 45% at 100% 30%, rgba(244,242,236,.06), transparent 70%), radial-gradient(60% 50% at 50% 120%, rgba(242,182,50,.08), transparent 70%); }
+  #stage::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.08; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .scene { position:absolute; inset:0; padding:110px 140px 190px; opacity:0; visibility:hidden; transition:opacity .7s ease, visibility .7s; }
+  .scene.on { opacity:1; visibility:visible; }
+  .rv { opacity:0; transform:translateY(22px); }
+  .scene.on .rv { animation:rv .9s cubic-bezier(.2,.7,.2,1) forwards; animation-delay:var(--d,0s); }
+  @keyframes rv { to { opacity:1; transform:none; } }
+  .tag { font-size:18px; letter-spacing:5px; }
+  .big { font-family:var(--f-head); font-weight:900; letter-spacing:-.035em; line-height:1.02; margin:22px 0 0; }
+  .h1 { font-size:104px; } .h2 { font-size:84px; } .h3 { font-size:64px; }
+  .sub { font-size:34px; line-height:1.45; color:var(--mute); margin:30px 0 0; max-width:1050px; }
+  .sub b { color:var(--cream); font-weight:500; }
+  .row { display:flex; gap:28px; }
+  .chip2 { display:inline-flex; align-items:center; gap:14px; padding:18px 28px; border:1px solid rgba(242,182,50,.4); background:var(--gold-soft); border-radius:999px; font-size:28px; color:var(--cream); }
+  .chip2::before { content:""; width:12px; height:12px; border-radius:50%; background:var(--gold); box-shadow:0 0 14px var(--gold); }
+  .chip2.bad { border-color:rgba(255,107,91,.5); background:var(--bad-soft); } .chip2.bad::before { background:var(--bad); box-shadow:0 0 14px var(--bad); }
+  .cardx { border:1px solid var(--line-2); border-radius:30px; padding:34px 38px; background:linear-gradient(180deg, rgba(21,21,19,.92), rgba(15,15,14,.92)); }
+  .cardx h4 { margin:0 0 14px; font-family:var(--f-mono); font-weight:400; font-size:17px; letter-spacing:4px; text-transform:uppercase; color:var(--dim); }
+  .art { position:absolute; }
+  .art canvas { width:100%; height:100%; display:block; }
+
+  /* 1 · Ali */
+  #s1 .art { right:120px; top:120px; width:760px; height:760px; }
+  #s1 .chips { position:absolute; left:140px; bottom:250px; display:flex; flex-direction:column; gap:20px; align-items:flex-start; }
+  /* 2 · loss */
+  #s2 .art { right:180px; top:150px; width:620px; height:620px; }
+  .scene.on .drift { animation:drift 3.2s cubic-bezier(.4,0,.6,1) forwards; animation-delay:var(--d,0s); }
+  @keyframes drift { 0% { opacity:1; filter:none; transform:none; } 100% { opacity:0; filter:blur(14px); transform:translate(var(--x,260px),var(--y,-60px)) scale(.85); } }
+  .scene.on .leave { animation:leave 4s ease-in forwards; animation-delay:2.6s; }
+  @keyframes leave { to { opacity:0; transform:translateX(260px); filter:blur(6px); } }
+  .meter { width:620px; height:16px; border-radius:16px; background:rgba(244,242,236,.08); overflow:hidden; margin-top:18px; }
+  .meter i { display:block; height:100%; width:100%; background:linear-gradient(90deg, var(--gold), #F7DDA0); box-shadow:0 0 16px var(--gold-glow); }
+  .scene.on .meter i { animation:empty 2.4s cubic-bezier(.6,0,.4,1) forwards; animation-delay:8.4s; }
+  @keyframes empty { to { width:0; } }
+  /* 3 · Muninn */
+  #s3 .graphbox { position:absolute; right:110px; top:110px; width:820px; height:780px; border:1px solid var(--line); border-radius:36px; overflow:hidden;
+    background:radial-gradient(55% 55% at 50% 50%, rgba(242,182,50,.08), transparent 70%), rgba(0,0,0,.3); }
+  #s3 .graphbox canvas { width:100%; height:100%; display:block; }
+  .ticks { list-style:none; padding:0; margin:46px 0 0; display:grid; gap:24px; font-size:34px; }
+  .ticks li { display:flex; gap:20px; align-items:center; }
+  .ticks li::before { content:"✓"; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:var(--gold); color:#111110; font-size:24px; flex:none; box-shadow:0 0 20px var(--gold-glow); }
+  /* 4 · risk */
+  .record { position:relative; width:1060px; padding:44px 50px; border-radius:34px; border:1px solid rgba(242,182,50,.45); background:var(--gold-soft); font-size:54px; font-family:var(--f-head); font-weight:800; }
+  .record .num { display:inline-block; position:relative; width:1.25em; height:1.1em; vertical-align:-.18em; overflow:visible; }
+  .record .num span { position:absolute; left:0; top:0; }
+  .scene.on .n42 { animation:out .5s ease forwards; animation-delay:3.2s; }
+  .n45 { opacity:0; color:var(--bad); text-shadow:0 0 24px var(--bad-glow); }
+  .scene.on .n45 { animation:in .5s ease forwards; animation-delay:3.45s; }
+  @keyframes out { to { opacity:0; transform:translateY(-30px); } } @keyframes in { from { transform:translateY(30px); } to { opacity:1; transform:none; } }
+  .scene.on .record { animation:redden 1s ease forwards; animation-delay:3.4s; }
+  @keyframes redden { to { border-color:rgba(255,107,91,.65); background:var(--bad-soft); box-shadow:0 0 90px -20px var(--bad-glow); } }
+  .qs { display:flex; gap:24px; margin-top:60px; }
+  .q { font-family:var(--f-head); font-weight:900; font-size:58px; color:var(--cream); text-shadow:0 0 30px rgba(244,242,236,.3); }
+  /* 5 · proof */
+  .flowx { display:grid; grid-template-columns:1fr 260px 1fr; gap:30px; align-items:center; margin-top:46px; }
+  .arrowx { text-align:center; font-family:var(--f-mono); font-size:22px; color:var(--dim); }
+  .arrowx b { display:block; font-size:54px; color:var(--gold); text-shadow:0 0 20px var(--gold-glow); }
+  .fpx { font-family:var(--f-mono); font-size:30px; color:var(--gold); word-break:break-all; line-height:1.4; }
+  .chainx { display:grid; grid-template-columns:repeat(3,1fr); gap:56px; margin-top:52px; }
+  .blk { position:relative; border:1px solid rgba(242,182,50,.45); background:var(--gold-soft); border-radius:26px; padding:26px 30px; font-size:26px; }
+  .blk:not(:last-child)::after { content:"→"; position:absolute; right:-44px; top:50%; transform:translateY(-50%); color:var(--gold); font-size:34px; }
+  .blk .v { font-family:var(--f-mono); font-size:18px; letter-spacing:3px; color:var(--dim); }
+  .blk .fp { font-family:var(--f-mono); color:var(--gold); margin:10px 0 8px; }
+  .blk .ok { color:var(--cream); }
+  /* 6 · protection */
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:34px; margin-top:64px; }
+  .three .cardx { min-height:400px; }
+  .three .ico { font-family:var(--f-head); font-weight:900; font-size:78px; line-height:1; margin-bottom:22px; }
+  .three p { font-size:30px; line-height:1.45; margin:0; color:var(--mute); }
+  .three p b { color:var(--cream); font-weight:500; }
+  .three .mono { font-size:22px; color:var(--bad); margin-top:20px; display:block; }
+  /* 7 · close */
+  #s7 { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-bottom:230px; }
+  #s7 .art { position:relative; width:420px; height:420px; }
+  #s7 .h1 { margin-top:0; }
+
+  /* captions and progress */
+  #cap { position:absolute; left:50%; bottom:66px; transform:translateX(-50%); max-width:1500px; text-align:center; font-size:38px; line-height:1.35; color:var(--cream);
+    padding:16px 30px; border-radius:18px; background:rgba(6,6,5,.72); backdrop-filter:blur(8px); transition:opacity .3s; }
+  #cap:empty, #cap.off { opacity:0; }
+  #bar { position:absolute; left:0; bottom:0; height:6px; width:0; background:linear-gradient(90deg, var(--gold), #F7DDA0); box-shadow:0 0 16px var(--gold-glow); }
+  #brand { position:absolute; left:140px; top:48px; display:flex; align-items:center; gap:16px; }
+  #brand img:first-child { width:54px; } #brand img:nth-child(2) { width:130px; }
+  #brand .brand__tag { font-size:20px; padding:4px 12px; border-radius:9px; }
+  #hint { position:fixed; right:16px; bottom:12px; font-family:var(--f-mono); font-size:11px; color:rgba(244,242,236,.35); }
+  .auto #hint { display:none; }
+  @media (prefers-reduced-motion:reduce) { .rv { opacity:1; transform:none; } .scene.on .rv { animation:none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="brand"><img src="static/img/kuzgun-beyaz.png" alt=""><img src="static/img/muninn-yazi.svg" alt="Muninn"><span class="brand__tag">Proof</span></div>
+
+  <section class="scene" id="s1" data-dur="12">
+    <span class="tag rv" style="--d:.2s">Chapter 1 · The company</span>
+    <h1 class="big h1 glow rv" style="--d:.5s">Ali runs a mold maker<br>in <span class="gold">Bursa.</span></h1>
+    <p class="sub rv" style="--d:2.6s">Every day his engineers solve problems.</p>
+    <div class="chips">
+      <span class="chip2 rv" style="--d:4.2s">Mold K-12 cycle time: 42 s</span>
+      <span class="chip2 rv" style="--d:5.4s">Keep 180–190 °C</span>
+      <span class="chip2 rv" style="--d:6.6s">Dry PA66 for 4 h at 80 °C</span>
+    </div>
+    <div class="art rv" style="--d:.8s"><canvas data-draw="factory"></canvas></div>
+  </section>
+
+  <section class="scene" id="s2" data-dur="12">
+    <span class="tag rv" style="--d:.2s">Chapter 2 · The loss</span>
+    <h1 class="big h2 glow rv" style="--d:.4s">That know-how lives<br>in people’s heads.</h1>
+    <div class="chips" style="position:absolute; left:140px; top:470px; display:flex; flex-direction:column; gap:20px; align-items:flex-start;">
+      <span class="chip2 drift" style="--d:2.2s; --x:420px; --y:-80px">Mold K-12 cycle time: 42 s</span>
+      <span class="chip2 drift" style="--d:2.5s; --x:520px; --y:20px">Keep 180–190 °C</span>
+      <span class="chip2 drift" style="--d:2.8s; --x:460px; --y:110px">Dry PA66 for 4 h at 80 °C</span>
+    </div>
+    <p class="sub rv" style="--d:6.2s; position:absolute; left:140px; top:470px;"><b>When an engineer leaves,</b> it leaves with them.</p>
+    <div class="rv" style="--d:7.6s; position:absolute; left:140px; top:600px;">
+      <p class="sub" style="margin:0"><b>When the AI model changes,</b> it starts from zero.</p>
+      <div class="meter"><i></i></div>
+    </div>
+    <div class="art leave"><canvas data-draw="person"></canvas></div>
+  </section>
+
+  <section class="scene" id="s3" data-dur="16">
+    <span class="tag rv" style="--d:.2s">Chapter 3 · The memory</span>
+    <h1 class="big h3 glow rv" style="--d:.4s">So Ali gives his<br>company a memory:<br><span class="gold">Muninn.</span></h1>
+    <ul class="ticks">
+      <li class="rv" style="--d:4.4s">Engineers write and approve what they learn</li>
+      <li class="rv" style="--d:7.6s">The company’s AI answers from it</li>
+      <li class="rv" style="--d:10.6s">It stays on Ali’s own machines</li>
+    </ul>
+    <div class="graphbox rv" style="--d:.9s"><canvas id="growCv"></canvas></div>
+  </section>
+
+  <section class="scene" id="s4" data-dur="15">
+    <span class="tag rv" style="--d:.2s">Chapter 4 · The risk</span>
+    <h1 class="big h3 glow rv" style="--d:.4s">A memory that teaches the AI<br>can also be bent.</h1>
+    <div class="rv" style="--d:1.8s; margin-top:60px;"><div class="record">Mold K-12 cycle time is <span class="num"><span class="n42">42</span><span class="n45">45</span></span>&nbsp;s.</div></div>
+    <p class="sub rv" style="--d:5.4s">One quiet edit, and months later a batch fails.</p>
+    <div class="qs">
+      <span class="q rv" style="--d:8.2s">Who changed it?</span>
+      <span class="q rv" style="--d:9.6s">When?</span>
+      <span class="q rv gold" style="--d:11s">With whose authority?</span>
+    </div>
+  </section>
+
+  <section class="scene" id="s5" data-dur="17">
+    <span class="tag rv" style="--d:.2s">Chapter 5 · The proof</span>
+    <h1 class="big h3 glow rv" style="--d:.4s">Muninn Proof signs every change on <span class="gold">Solana</span>.</h1>
+    <div class="flowx">
+      <div class="cardx rv" style="--d:3.6s"><h4>In the company · private</h4><div style="font-size:34px">“Mold K-12 cycle time is 42 s.”</div></div>
+      <div class="arrowx rv" style="--d:4.6s"><b>→</b>sha256(salt ‖ record)</div>
+      <div class="cardx rv" style="--d:5.4s; border-color:rgba(242,182,50,.45)"><h4>On Solana · public</h4><div class="fpx">8f10 3756 3275 a5a0 … 0b4b</div><div style="font-size:24px; color:var(--mute); margin-top:8px">32 bytes. The text never leaves.</div></div>
+    </div>
+    <div class="chainx">
+      <div class="blk rv" style="--d:8.6s"><div class="v">V1 · CREATE</div><div class="fp">8f10…0b4b</div><div class="ok">Ayşe · signed ✓</div></div>
+      <div class="blk rv" style="--d:10s"><div class="v">V2 · EDIT</div><div class="fp">cbf5…627f</div><div class="ok">Ayşe · signed ✓</div></div>
+      <div class="blk rv" style="--d:11.4s"><div class="v">V3 · APPROVE</div><div class="fp">9a3a…f3c1</div><div class="ok">Mehmet · signed ✓</div></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s6" data-dur="12">
+    <span class="tag rv" style="--d:.2s">Chapter 6 · The protection</span>
+    <h1 class="big h3 glow rv" style="--d:.4s">Cheating doesn’t work.</h1>
+    <div class="three">
+      <div class="cardx rv" style="--d:1.4s; border-color:rgba(255,107,91,.5)"><div class="ico bad">✗</div><p><b>Secret edits are caught.</b> The database no longer matches the signed version.</p><span class="mono">Tampered · StaleHead</span></div>
+      <div class="cardx rv" style="--d:3.6s; border-color:rgba(255,107,91,.5)"><div class="ico bad">⌀</div><p><b>Revoked keys can’t write.</b> Old signatures stay valid.</p><span class="mono">ExpertInactive</span></div>
+      <div class="cardx rv" style="--d:5.8s; border-color:rgba(242,182,50,.5)"><div class="ico gold">[1]</div><p><b>The AI answers only from knowledge the chain still confirms</b>, with sources.</p><span class="mono" style="color:var(--gold)">Ask Muninn · local model</span></div>
+    </div>
+  </section>
+
+  <section class="scene" id="s7" data-dur="9">
+    <div class="art rv" style="--d:.2s"><canvas data-draw="raven"></canvas></div>
+    <h1 class="big h1 glow rv" style="--d:.8s">Muninn <span class="gold">Proof</span></h1>
+    <p class="sub rv" style="--d:2.2s; max-width:none">People leave. Models change. <b>The company’s memory stays.</b></p>
+    <div class="row rv" style="--d:4.6s; margin-top:40px">
+      <span class="chip2">Live on Solana devnet</span>
+      <span class="chip2" style="font-family:var(--f-mono); font-size:24px">github.com/aliandacerdass/muninn-kanit</span>
+    </div>
+  </section>
+
+  <div id="cap"></div>
+  <div id="bar"></div>
+</div>
+<div id="hint">→ / Space next · ← back · R restart · C captions</div>
+
+<script src="static/common.js"></script>
+<script src="static/graph.js"></script>
+<script>
+// Narration (English), timed within each scene, in seconds.
+const LINES = [
+  [[0, 'Ali runs a mold maker in Bursa.'], [3.2, 'Every day his engineers solve problems:'], [6.4, 'the right cycle time, the right temperature, the fix that worked.']],
+  [[0, 'That know-how lives in people’s heads.'], [4.2, 'When an engineer leaves, it leaves with them.'], [8, 'When the AI model changes, it starts from zero.']],
+  [[0, 'So Ali gives his company a memory: Muninn.'], [4.4, 'Engineers write and approve what they learn,'], [7.6, 'the company’s AI answers from it,'], [10.6, 'and it all stays on Ali’s own machines.']],
+  [[0, 'But a memory that teaches the AI can also be bent.'], [3.4, 'One quiet edit: 42 seconds becomes 45, and a batch fails.'], [8.2, 'Who changed it? When? With whose authority?']],
+  [[0, 'Muninn Proof signs every change on Solana, with the engineer’s own key.'], [5.4, 'Only a fingerprint goes on-chain; the text never leaves the company.'], [9.6, 'Every version is signed, timestamped and linked to the one before.']],
+  [[0, 'Secret edits are caught.'], [3.4, 'Revoked keys can’t write.'], [5.8, 'And the AI answers only from knowledge the chain still confirms.']],
+  [[0, 'People leave. Models change.'], [2.6, 'The company’s memory stays, and every piece of it carries a signature.'], [6.4, 'Let’s see it live.']],
+];
+const SC = [...document.querySelectorAll('.scene')], DUR = SC.map((s) => +s.dataset.dur), TOTAL = DUR.reduce((a, b) => a + b, 0);
+const AUTO = /[?&]auto\b/.test(location.search);
+let at = -1, t0 = 0, caps = AUTO || /[?&]captions\b/.test(location.search), done = false;
+document.body.classList.toggle('auto', AUTO);
+
+// stage scaling
+function fitStage() { document.documentElement.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080)); }
+addEventListener('resize', fitStage); fitStage();
+
+// dotted art
+const DRAW = {
+  factory: (o, N) => { // saw-tooth roof, chimney, windows
+    o.beginPath(); o.moveTo(N * .12, N * .82); o.lineTo(N * .12, N * .48);
+    for (let k = 0; k < 3; k++) { const x = N * (.12 + k * .2); o.lineTo(x + N * .2, N * .34); o.lineTo(x + N * .2, N * .48); }
+    o.lineTo(N * .72, N * .48); o.lineTo(N * .72, N * .18); o.lineTo(N * .8, N * .18); o.lineTo(N * .8, N * .82); o.closePath(); o.fill();
+    o.fillStyle = '#000'; for (let k = 0; k < 3; k++) for (let r = 0; r < 2; r++) o.fillRect(N * (.18 + k * .18), N * (.56 + r * .12), N * .08, N * .07);
+  },
+  person: (o, N) => { o.beginPath(); o.arc(N * .5, N * .3, N * .11, 0, 7); o.fill(); o.beginPath(); o.ellipse(N * .5, N * .72, N * .22, N * .26, 0, Math.PI, 0); o.fill(); },
+};
+async function drawArt(cv) {
+  const k = cv.dataset.draw;
+  if (k === 'raven') { // the Muninn raven, large
+    const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'static/img/kuzgun-beyaz.png'; });
+    return dither(cv, (o, N) => { if (img) { const w = N * .9, h = (img.height / img.width) * w; o.drawImage(img, (N - w) / 2, N * .5 - h / 2, w, h); } }, { step: 6, box: [.04, .04, .92, .92] });
+  }
+  dither(cv, DRAW[k], { step: 7, box: [.08, .08, .84, .84] });
+}
+
+// growing memory tree (graph.js)
+let grow = null, growTimers = [];
+function growTree() {
+  growTimers.forEach(clearTimeout); growTimers = [];
+  const cv = $('growCv'); const g = grow || (grow = new MemoryGraph(cv, { label: (n) => (n.kind === 'record' ? n.data.text : n.data.title) }));
+  const N = [{ id: 'r', parent_id: null, title: 'Ali’s company', kind: 'root' }], D = [];
+  const areas = [['q', 'Quality'], ['p', 'Production'], ['m', 'Materials'], ['x', 'Maintenance']];
+  const topics = [['k', 'q', 'Mold K-12'], ['h', 'q', 'Hardness'], ['v', 'q', 'Inspection'], ['s', 'p', 'Shift handover'], ['pr', 'p', 'Press P-3'], ['rm', 'm', 'Raw material'], ['pm', 'x', 'Maintenance plan']];
+  const steps = [];
+  areas.forEach(([id, t]) => steps.push(() => N.push({ id, parent_id: 'r', title: t, kind: 'area' })));
+  topics.forEach(([id, p, t]) => steps.push(() => N.push({ id, parent_id: p, title: t, kind: 'topic' })));
+  const recs = ['k', 'k', 'k', 'h', 'h', 'v', 'v', 's', 's', 'pr', 'rm', 'rm', 'pm', 'k', 'v', 'pr'];
+  recs.forEach((p, i) => steps.push(() => D.push({ id: 'd' + i, node_id: p, text: 'record', status: 'approved', proof: { status: 'ok' } })));
+  g.setData(N, D);
+  steps.forEach((f, i) => growTimers.push(setTimeout(() => { f(); g.setData([...N], [...D]); }, 1200 + i * 330)));
+}
+
+function show(k) {
+  at = Math.max(0, Math.min(SC.length - 1, k)); done = false;
+  SC.forEach((s, j) => s.classList.toggle('on', j === at));
+  // restart the scene's CSS animations
+  const s = SC[at]; s.querySelectorAll('.rv, .drift, .leave, .meter i, .record, .n42, .n45').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  s.querySelectorAll('canvas[data-draw]').forEach((cv) => { if (!cv.dataset.painted) { drawArt(cv); cv.dataset.painted = 1; } });
+  if (s.id === 's3') growTree();
+  t0 = performance.now();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (at < 0) return;
+  const t = (now - t0) / 1000, lines = LINES[at] || [];
+  const line = [...lines].reverse().find(([s]) => t >= s);
+  const cap = $('cap'); const txt = line ? line[1] : '';
+  if (cap.textContent !== txt) cap.textContent = txt;
+  cap.classList.toggle('off', !caps);
+  const before = DUR.slice(0, at).reduce((a, b) => a + b, 0);
+  $('bar').style.width = (Math.min(TOTAL, before + Math.min(t, DUR[at])) / TOTAL) * 100 + '%';
+  if (AUTO && !done && t >= DUR[at]) { if (at < SC.length - 1) show(at + 1); else { done = true; document.title = 'done · ' + document.title; } }
+}
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(at + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(at - 1);
+  if (e.key === 'r' || e.key === 'R') show(0);
+  if (e.key === 'c' || e.key === 'C') caps = !caps;
+});
+addEventListener('click', () => { if (!AUTO) show(at + 1); });
+requestAnimationFrame(frame);
+// ?hold: wait for startFilm() (used when the film is recorded to video)
+if (/[?&]hold\b/.test(location.search)) window.startFilm = () => show(0); else setTimeout(() => show(0), AUTO ? 1200 : 300);
+</script>
+</body>
+</html>

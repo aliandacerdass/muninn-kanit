@@ -8,6 +8,7 @@ rm -rf "$OUT" && mkdir -p "$OUT/static"
 cp -R "$SRC/img" "$OUT/static/img"
 cp "$SRC/mock.js" "$OUT/mock.js"
 cp "$SRC/style.css" "$SRC/common.js" "$SRC/graph.js" "$OUT/static/"
+cp "$SRC/film.html" "$OUT/film.html"
 # mock.js must load before common.js, which picks window.KANIT_MOCK as the API
 for page in index.html app.html; do
   awk '{ if ($0 == "<script src=\"static/common.js\"></script>" && !done) { print "<script src=\"mock.js\"></script>"; done = 1 } print }' "$SRC/$page" > "$OUT/$page"
