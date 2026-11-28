@@ -29,7 +29,7 @@ Today the only evidence is the database's own log. Anyone with database access c
 - **Content stays in-house.** Only a salted fingerprint goes on-chain: `sha256(salt ‖ record)`. The text, the names and the raw record IDs do not.
 - **Tamper detection.** "Verify" recomputes the fingerprint of each record in the database and compares it with the latest signed fingerprint on-chain. A record edited directly in the database shows as **Tampered**.
 - **Tampered data cannot be extended.** A change must quote the current on-chain fingerprint (`prev_hash`). If the database was edited behind the app's back, the program rejects the next change with `StaleHead`.
-- **Revocation.** The admin can revoke an expert. Their new changes are rejected (`ExpertInactive`); their past signatures stay attributable.
+- **Revocation.** The admin can revoke an expert. Their new changes are rejected (`ExpertInactive`); their past signatures stay attributable. The admin can also give the authorization back (`reinstate_expert`).
 - **GDPR/KVKK erasure.** Erasing deletes the content and its salt on the device. The record is frozen on-chain (`RecordErased`), and its last fingerprint can no longer be linked to any text.
 - **Full history.** The per-record version chain (who, when, which fingerprint) is read back from the `ChangeRecorded` events in the transaction logs.
 - **Memory tree graph.** The full app shows Muninn's memory tree (organization → areas → topics → records) as a live graph, each record coloured by its on-chain proof: matches the chain, tampered or erased. Click a record to open it.
@@ -85,6 +85,7 @@ docs/                          architecture, threat model, costs
 | `init_org(name_hash)` | admin | Creates the organization. Only a hash of its name goes on-chain. |
 | `add_expert(key, role)` | admin | Binds an expert's device key to the organization. |
 | `revoke_expert()` | admin | Revokes an expert. The account stays, so past changes remain attributable. |
+| `reinstate_expert()` | admin | Gives a revoked expert their authorization back (e.g. a contractor returns). |
 | `record_change(record_id, action, prev_hash, new_hash)` | active expert | `prev_hash` must equal the record's current fingerprint. The version goes up and a `ChangeRecorded` event is emitted. |
 
 The program rejects:
@@ -126,7 +127,7 @@ Requirements: Solana CLI, Anchor 1.1.2, Surfpool, Rust, [uv](https://docs.astral
 ```bash
 # 1. Program + tests
 anchor build
-cargo test -p muninn_ledger              # 10 LiteSVM tests
+cargo test -p muninn_ledger              # 11 LiteSVM tests
 
 # 2. Local Solana (a fork of devnet) and deploy
 surfpool start -n devnet --ci --no-deploy
@@ -173,7 +174,7 @@ All code in this repository was written during the Dev3pack hackathon, on 28 Nov
 
 | | |
 |---|---|
-| Program + 10 LiteSVM tests | done |
+| Program + 11 LiteSVM tests | done |
 | Python service + 8 tests (4 end-to-end on a local Solana fork of devnet) | done |
 | Web UI: self-playing guided demo (one click: 5 signed devnet transactions + 3 rejected attempts, about a minute) + full app, English/Turkish; live simulation on GitHub Pages | done |
 | devnet deployment | done, 28 November 2026 (links at the top) |

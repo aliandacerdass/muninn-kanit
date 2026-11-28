@@ -7,7 +7,7 @@
 | Make a change in another expert's name | Rejected. | The change is signed with the expert's own key, which stays on their device. |
 | Write with a key the organization never registered | Rejected. | The `Expert` account is derived from `["expert", org, key]`; without it the transaction fails. |
 | Write with an expert of another organization | Rejected. | The expert account is bound to the organization's address. |
-| Write with a revoked expert | Rejected (`ExpertInactive`). | The admin closes the authorization with `revoke_expert`. |
+| Write with a revoked expert | Rejected (`ExpertInactive`). | The admin closes the authorization with `revoke_expert`; only the admin can give it back with `reinstate_expert`. |
 | Add an expert without being admin | Rejected. | `Org.admin` must sign. |
 | Read content from the chain | Not possible. | Only salted fingerprints are on-chain; salts stay on the device. |
 | Bring back an erased record | Not possible. | Content and salt are deleted; the record is frozen on-chain (`RecordErased`). |

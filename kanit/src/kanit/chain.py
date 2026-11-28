@@ -28,6 +28,7 @@ DISC = {
     "init_org": bytes([159, 225, 34, 170, 187, 34, 218, 4]),
     "add_expert": bytes([134, 170, 218, 207, 107, 113, 77, 238]),
     "revoke_expert": bytes([68, 53, 236, 154, 159, 133, 167, 138]),
+    "reinstate_expert": bytes([135, 231, 11, 216, 24, 196, 165, 131]),
     "record_change": bytes([117, 85, 201, 96, 138, 119, 74, 78]),
 }
 EVENT_CHANGE = bytes([242, 95, 35, 61, 219, 243, 8, 200])
@@ -85,6 +86,12 @@ def ix_add_expert(admin: Pubkey, key: Pubkey, role: int = 1) -> Instruction:
 def ix_revoke_expert(admin: Pubkey, key: Pubkey) -> Instruction:
     org = org_pda(admin)
     return Instruction(PROGRAM_ID, DISC["revoke_expert"],
+                       [AccountMeta(admin, True, False), _ro(org), _w(expert_pda(org, key))])
+
+
+def ix_reinstate_expert(admin: Pubkey, key: Pubkey) -> Instruction:
+    org = org_pda(admin)
+    return Instruction(PROGRAM_ID, DISC["reinstate_expert"],
                        [AccountMeta(admin, True, False), _ro(org), _w(expert_pda(org, key))])
 
 

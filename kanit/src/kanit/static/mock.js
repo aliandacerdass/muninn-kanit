@@ -17,6 +17,7 @@
     approve: '2ZQ94ZPijQYAZerrLnCTirZyxYZfW2d3JGgD27f1bX3yJTChn8uGq47MA2FguKv7NhbnEQpHQ4RAWNBtiTswqRsz',
     erase: '4Ym4VMKyNb2Wzir7BJchcCijSZSSipYSLxupqDR4KH9kRUUJEkvrznVC7H7myS6Dm7x5quLnPMoR9PfE5iwHbeVi',
     revoke: '5Ts3MPjUt5p6QXh783Z8CYQaurdAgJXaboB3YLcrunxXbzsMxQP8A91xLwaoD4jmdpvhU2nBfGqw66punFifriWH',
+    reinstate: '5AuXMB1TJdUVk1WuF9MR2dfVoWLJkNC1sYzW1GMVothF5MGNhySoGtpc8uJH9dFDhVwVCwPHphydzbVmhPkfqmCN',
   };
   const example = (a) => (EXAMPLE[a] ? `${DEVNET}/tx/${EXAMPLE[a]}?cluster=devnet` : null);
   const PROGRAM_ON_DEVNET = `${DEVNET}/address/HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5?cluster=devnet`;
@@ -194,6 +195,11 @@
       if (m) return guard(async () => { // muninn_ledger::revoke_expert: signed by the admin
         const e = W.experts[m[1]]; e.active = false; e.revoked_at = now();
         return ok(b58(await sign(W.admin, enc.encode(`revoke:${e.key.pub}:${e.revoked_at}`))), { explorer: example('revoke') });
+      });
+      m = path.match(/^\/api\/experts\/([^/]+)\/reinstate$/);
+      if (m) return guard(async () => { // muninn_ledger::reinstate_expert: signed by the admin
+        const e = W.experts[m[1]]; e.active = true;
+        return ok(b58(await sign(W.admin, enc.encode(`reinstate:${e.key.pub}:${now()}`))), { explorer: example('reinstate') });
       });
       m = path.match(/^\/api\/decisions\/([^/]+)\/(\w+)$/);
       if (!m) return { ok: false, code: 'Unknown path' };

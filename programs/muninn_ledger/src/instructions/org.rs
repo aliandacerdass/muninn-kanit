@@ -65,3 +65,18 @@ pub fn handle_revoke_expert(ctx: Context<RevokeExpert>) -> Result<()> {
     expert.revoked_at = Clock::get()?.unix_timestamp;
     Ok(())
 }
+
+#[derive(Accounts)]
+pub struct ReinstateExpert<'info> {
+    pub admin: Signer<'info>,
+    #[account(has_one = admin)]
+    pub org: Account<'info, Org>,
+    #[account(mut, has_one = org)]
+    pub expert: Account<'info, Expert>,
+}
+
+/// Gives a revoked expert their authorization back (e.g. a contractor returns). `revoked_at` keeps the last revocation.
+pub fn handle_reinstate_expert(ctx: Context<ReinstateExpert>) -> Result<()> {
+    ctx.accounts.expert.active = true;
+    Ok(())
+}

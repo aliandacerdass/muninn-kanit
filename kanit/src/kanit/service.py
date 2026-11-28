@@ -86,6 +86,9 @@ class Kanit:
     def revoke(self, name: str) -> str:
         return self.chain.send([self.admin], [ch.ix_revoke_expert(self.admin.pubkey(), self.key(name).pubkey())])
 
+    def reinstate(self, name: str) -> str:
+        return self.chain.send([self.admin], [ch.ix_reinstate_expert(self.admin.pubkey(), self.key(name).pubkey())])
+
     # ----- changes -----
     def _fp(self, d: dict) -> bytes:
         salt = self.store.salt(d["id"])

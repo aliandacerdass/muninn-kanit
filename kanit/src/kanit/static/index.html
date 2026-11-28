@@ -119,6 +119,12 @@
   .dot.is-now i { border-color:var(--cream); background:var(--cream); box-shadow:0 0 0 5px rgba(244,242,236,.12), 0 0 18px rgba(244,242,236,.6); }
   .dot.is-now span { color:var(--cream); }
   #playBtn { min-width:118px; }
+  .track.is-live .track__fill { transition:none; }
+  .track__head { position:absolute; top:4px; left:10%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--cream); z-index:2; pointer-events:none;
+    box-shadow:0 0 0 4px rgba(244,242,236,.14), 0 0 16px rgba(242,182,50,.9); opacity:0; transition:opacity .3s; }
+  .track.is-live .track__head { opacity:1; }
+  .clock { font-family:var(--f-mono); font-size:12px; color:var(--mute); min-width:40px; text-align:center; font-variant-numeric:tabular-nums; }
+  #restartBtn { padding-left:12px; padding-right:12px; }
 
   /* log drawer: every on-chain result of the story, scrollable */
   .drawer { position:fixed; top:84px; right:16px; bottom:96px; width:min(440px, calc(100vw - 32px)); z-index:60; display:flex; flex-direction:column; gap:10px; padding:16px 16px 14px;
@@ -149,10 +155,12 @@
     .posters { grid-template-columns:1fr; max-width:420px; }
     .ledger__row { grid-template-columns:1fr; gap:18px; }
     .cell:not(:last-child)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-17px; transform:translateX(-50%); }
+    .cell.is-empty { display:none; }
     .duo { grid-template-columns:1fr; }
   }
   @media (max-width:640px) {
-    .dot span { display:none; } .rail__in { gap:8px; } .rail .btn { padding:9px 12px; } #playBtn { min-width:0; }
+    .dot span { display:none; } .rail .btn { padding:9px 12px; } #playBtn { min-width:0; flex:1; } .clock, #restartBtn { display:none; }
+    .rail__in { flex-wrap:wrap; gap:10px 8px; padding:12px 12px 10px; } .track { order:-1; flex-basis:100%; }
     .ch__art { display:none; }
     .why { grid-template-columns:1fr; }
     .ba { grid-template-columns:auto minmax(0,1fr); } .ba__arrow { display:none; }
@@ -178,7 +186,9 @@
 <nav class="rail" aria-label="Scenes"><div class="wrap"><div class="rail__in">
   <button class="btn btn--glass btn--sm" id="prev" aria-label="Previous scene">←</button>
   <button class="btn btn--sm" id="playBtn">▶ Play</button>
-  <div class="track" id="track"><div class="track__line"></div><div class="track__fill" id="fill"></div></div>
+  <button class="btn btn--glass btn--sm" id="restartBtn" aria-label="Start over">↺</button>
+  <span class="clock" id="clock">0:00</span>
+  <div class="track" id="track"><div class="track__line"></div><div class="track__fill" id="fill"></div><div class="track__head" id="head"></div></div>
   <button class="btn btn--glass btn--sm" id="next" aria-label="Next scene">→</button>
   <button class="btn btn--glass btn--sm" id="logBtn" aria-controls="drawer" aria-expanded="false">≡ Log</button>
 </div></div></nav>
@@ -450,13 +460,15 @@ function ctaHTML(i, sc) {
   if (sc.needs && !ST[sc.needs]) return `<div class="scene-cta"><button class="btn" onclick="playFrom(1)">▶ ${tx('Play from scene 1', '1. sahneden oynat')}</button></div>`;
   if (!done) return `<div class="scene-cta"><button class="btn" onclick="playOne()">▶ ${doneOf(i).length ? tx('Continue this scene', 'Bu sahneye devam et') : tx('Play this scene', 'Bu sahneyi oynat')}</button>
     <button class="link" style="color:var(--mute)" onclick="playFrom(at)">${tx('or play everything from here', 'ya da buradan sonuna kadar oynat')}</button></div>`;
-  return i < N - 1 ? `<div class="scene-cta"><button class="btn btn--glass" onclick="go(${i + 1})">${tx('Next scene →', 'Sonraki sahne →')}</button></div>` : '';
+  return i < N - 1 ? `<div class="scene-cta"><button class="btn btn--glass" onclick="go(${i + 1})">${tx('Next scene →', 'Sonraki sahne →')}</button>
+    <button class="link" style="color:var(--mute)" onclick="replayFrom(${i})">↺ ${tx('Replay this scene', 'Bu sahneyi tekrar oynat')}</button></div>` : '';
 }
 
 function coverCTA() {
   if (playing) return '';
   const fresh = !doneOf(0).length;
   return `<button class="btn btn--xl" onclick="${fresh ? 'playFrom(0)' : allDone() ? 'restart(true)' : 'playFrom(firstOpen())'}">▶ ${fresh ? tx('Play the demo', 'Demoyu oynat') : allDone() ? tx('Play again', 'Yeniden oynat') : tx('Continue the demo', 'Demoya devam et')}</button>
+    ${!fresh && !allDone() ? `<button class="btn btn--glass" onclick="restart(true)">↺ ${tx('Start over', 'Baştan başla')}</button>` : ''}
     <a class="btn btn--glass" href="app.html">${tx('Open the full app ↗', 'Uygulamanın tamamını aç ↗')}</a>
     <span class="note">${tx(`One click · about a minute · ${mock() ? 'simulated in your browser' : 'real Solana devnet transactions'}`, `Tek tıklama · yaklaşık bir dakika · ${mock() ? 'tarayıcında simülasyon' : 'gerçek Solana devnet işlemleri'}`)}</span>`;
 }
@@ -509,7 +521,9 @@ function railUpdate() {
   const CH = scenes();
   $('prev').disabled = at === 0; $('next').disabled = at === N - 1;
   $('playBtn').textContent = playing ? (paused ? '▶ ' + tx('Resume', 'Devam') : '❚❚ ' + tx('Pause', 'Duraklat')) : allDone() ? '↺ ' + tx('Replay', 'Yeniden') : '▶ ' + tx('Play', 'Oynat');
-  $('fill').style.width = (at / (N - 1)) * 80 + '%';
+  $('restartBtn').title = $('restartBtn').ariaLabel = tx('Start over', 'Baştan başla');
+  if (!playing) { const sc = CH[at]; setFill(at + Math.min(1, doneOf(at).length / sc.beats.length)); }
+  $('track').classList.toggle('is-live', playing);
   const n = logCount(); $('logBtn').textContent = '≡ ' + tx('Log', 'Kayıt') + (n ? ` · ${n}` : '');
   $('drawerTitle').textContent = tx('On-chain log', 'Zincir kaydı');
   if (drawerOpen) $('drawerBody').innerHTML = drawerHTML();
@@ -523,6 +537,29 @@ function railUpdate() {
 const allDone = () => scenes().every((sc, i) => doneOf(i).length >= sc.beats.length);
 const firstOpen = () => { const s = scenes(); const i = s.findIndex((sc, k) => doneOf(k).length < sc.beats.length); return i < 0 ? 0 : i; };
 const readTime = (b) => Math.min(5200, (b.run ? 600 : 900) + (sayText(b) + (b.card || '')).replace(/<[^>]+>/g, '').length * (b.run ? 22 : 27)); // enough to read the line
+// Video feel: the rail fills continuously while a beat plays, and a clock counts the playing time.
+let prog = null, clockMs = 0, clockFrom = 0;
+const now = () => performance.now();
+const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const elapsed = () => clockMs + (playing && !paused ? now() - clockFrom : 0);
+function setFill(pos) { const w = (Math.max(0, Math.min(N - 1, pos)) / (N - 1)) * 80; $('fill').style.width = w + '%'; $('head').style.left = 10 + w + '%'; }
+function tickRail() {
+  requestAnimationFrame(tickRail);
+  if (!playing) return;
+  if (prog && prog.i === at) {
+    const t = paused ? prog.pausedAt : now(), n = scenes()[at].beats.length;
+    setFill(at + Math.min(1, (prog.k + Math.min(1, (t - prog.start) / prog.dur)) / n));
+  }
+  $('clock').textContent = fmt(elapsed());
+}
+function startClock() { clockMs = 0; clockFrom = now(); }
+function setPaused(p) {
+  if (p === paused) return;
+  const t = now();
+  if (p) { clockMs += t - clockFrom; if (prog) prog.pausedAt = t; }
+  else { clockFrom = t; if (prog) prog.start += t - prog.pausedAt; }
+  paused = p; railUpdate();
+}
 async function holdWhilePaused(my) { while (paused && my === token) await sleep(150); }
 async function wait(ms, my) { let left = ms; while (left > 0 && my === token) { await holdWhilePaused(my); await sleep(100); left -= 100; } }
 
@@ -532,7 +569,7 @@ async function playScene(i, my) {
   for (let k = doneOf(i).length; k < sc0.beats.length; k++) {
     await holdWhilePaused(my); if (my !== token) return false;
     const b = scenes()[i].beats[k], t0 = Date.now();
-    current = k; await update();
+    current = k; prog = { i, k, start: now(), dur: Math.max(readTime(b), b.run ? (mock() ? 800 : 2600) : 0) }; await update();
     let res = { said: true };
     if (b.skip && b.skip()) res = { skipped: true };
     else if (b.run) {
@@ -549,7 +586,7 @@ async function playScene(i, my) {
 }
 function showFail(code) { const f = $('feed'); if (f) f.insertAdjacentHTML('beforeend', `<p class="placeholder bad" style="text-align:left">✗ ${esc(msg(code))}</p>`); }
 async function playFrom(i) {
-  const my = ++token; playing = true; paused = false;
+  const my = ++token; playing = true; paused = false; startClock();
   await go(i, true);
   for (let s = i; s < N && my === token; s++) {
     if (s !== at) await go(s, true);
@@ -559,12 +596,20 @@ async function playFrom(i) {
   if (my === token && playing) { playing = false; current = -1; await update(); }
 }
 async function playOne() {
-  const my = ++token; playing = true; paused = false;
+  const my = ++token; playing = true; paused = false; startClock();
   await update();
   await playScene(at, my);
   if (my === token && playing) { playing = false; current = -1; await update(); }
 }
-function stop() { token++; playing = false; paused = false; current = -1; }
+function stop() { if (playing && !paused) clockMs += now() - clockFrom; token++; playing = false; paused = false; current = -1; prog = null; }
+// Replay from scene i: its results and everything after it are cleared, then the story plays on from there.
+function resetFrom(i) {
+  for (let j = i; j < N; j++) delete ST.done[j];
+  if (i <= 1) { ST.rec = null; ST.vtext = {}; hist = { key: '', data: [] }; }
+  if (i <= 3) { ST.note = null; ST.noteText = null; ST.noteFp = null; }
+  persist();
+}
+function replayFrom(i) { stop(); resetFrom(i); playFrom(i); }
 
 async function go(i, fromPlayer = false) {
   if (!fromPlayer && playing) stop();
@@ -573,16 +618,20 @@ async function go(i, fromPlayer = false) {
   await renderScene(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
 }
 function restart(play) { stop(); ST = { done: {}, vtext: {} }; persist(); if (play) playFrom(0); else go(0); }
-function togglePlay() {
-  if (playing) { paused = !paused; railUpdate(); return; }
-  if (allDone()) return restart(true);
-  playFrom(doneOf(at).length >= scenes()[at].beats.length ? firstOpen() : at);
+function togglePlay() { // like a video: play from where you are, replay a finished scene, pause/resume while playing
+  if (playing) return setPaused(!paused);
+  const done = doneOf(at).length >= scenes()[at].beats.length;
+  if (done && at === 0) return restart(true);
+  if (done) return replayFrom(at);
+  playFrom(at);
 }
 window.onLang = () => { if (S) renderScene(); };
 
 $('prev').onclick = () => go(at - 1);
 $('next').onclick = () => go(at + 1);
 $('playBtn').onclick = togglePlay;
+$('restartBtn').onclick = () => restart(true);
+requestAnimationFrame(tickRail);
 $('logBtn').onclick = () => setDrawer(!drawerOpen);
 addEventListener('resize', () => fit(true));
 $('drawerX').onclick = () => setDrawer(false);

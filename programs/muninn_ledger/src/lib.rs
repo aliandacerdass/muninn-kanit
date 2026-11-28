@@ -29,6 +29,10 @@ pub mod muninn_ledger {
         crate::instructions::org::handle_revoke_expert(ctx)
     }
 
+    pub fn reinstate_expert(ctx: Context<ReinstateExpert>) -> Result<()> {
+        crate::instructions::org::handle_reinstate_expert(ctx)
+    }
+
     pub fn record_change(
         ctx: Context<RecordChange>,
         record_id: [u8; 32],

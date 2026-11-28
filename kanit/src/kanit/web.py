@@ -108,3 +108,8 @@ def history(did: str):
 @app.post("/api/experts/{name}/revoke")
 def revoke(name: str):
     return ok(kanit().revoke(name))
+
+
+@app.post("/api/experts/{name}/reinstate")
+def reinstate(name: str):
+    return ok(kanit().reinstate(name))

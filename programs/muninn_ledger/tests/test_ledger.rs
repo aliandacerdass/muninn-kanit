@@ -105,6 +105,16 @@ fn revoke(w: &mut World, key: &Pubkey) {
     send(&mut w.svm, ix, &admin).expect("revoke");
 }
 
+fn reinstate(w: &mut World, admin: &Keypair, key: &Pubkey) -> Result<(), String> {
+    let ix = Instruction::new_with_bytes(
+        muninn_ledger::id(),
+        &muninn_ledger::instruction::ReinstateExpert {}.data(),
+        muninn_ledger::accounts::ReinstateExpert { admin: admin.pubkey(), org: w.org, expert: expert_pda(&w.org, key) }
+            .to_account_metas(None),
+    );
+    send(&mut w.svm, ix, admin)
+}
+
 fn change(w: &mut World, org: Pubkey, expert: &Keypair, id: [u8; 32], action: u8, prev: [u8; 32], new: [u8; 32]) -> Result<(), String> {
     let ix = Instruction::new_with_bytes(
         muninn_ledger::id(),
@@ -259,4 +269,25 @@ fn unknown_action_is_rejected() {
     let org = w.org;
     let err = change(&mut w, org, &ayse, h(1), 42, EMPTY, h(10)).unwrap_err();
     assert!(err.contains("InvalidAction"), "{err}");
+}
+
+#[test]
+fn admin_can_reinstate_a_revoked_expert_and_only_the_admin() {
+    let mut w = world();
+    let can = new_expert(&mut w);
+    let org = w.org;
+    change(&mut w, org, &can, h(1), ACTION_CREATE, EMPTY, h(10)).expect("create");
+    revoke(&mut w, &can.pubkey());
+    let err = change(&mut w, org, &can, h(1), ACTION_EDIT, h(10), h(11)).unwrap_err();
+    assert!(err.contains("ExpertInactive"), "{err}");
+    // someone who is not the admin cannot give the authorization back
+    let intruder = Keypair::new();
+    w.svm.airdrop(&intruder.pubkey(), 1_000_000_000).unwrap();
+    let err = reinstate(&mut w, &intruder, &can.pubkey()).unwrap_err();
+    assert!(err.contains("ConstraintHasOne"), "{err}");
+    let admin = w.admin.insecure_clone();
+    reinstate(&mut w, &admin, &can.pubkey()).expect("reinstate");
+    change(&mut w, org, &can, h(1), ACTION_EDIT, h(10), h(11)).expect("writes again");
+    let e: Expert = read(&w.svm, &expert_pda(&org, &can.pubkey()));
+    assert!(e.active && e.changes == 2);
 }

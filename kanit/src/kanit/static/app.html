@@ -77,8 +77,9 @@
   .mockbar { margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 16px; border:1px solid rgba(242,182,50,.3); border-radius:16px; background:var(--gold-soft); font-size:14px; color:var(--mute); }
   label.note { display:block; margin-top:10px; }
 
-  @media (max-width:1020px) { .layout, .hero { grid-template-columns:1fr; } .side, .treecol { position:static; } .side { max-height:none; overflow:visible; } }
-  @media (max-width:560px) { .stats { grid-template-columns:1fr; } .stat { border-right:0; border-bottom:1px solid var(--line); } .stat:last-child { border-bottom:0; } .actions .link { margin-left:0; } }
+  @media (max-width:1020px) { .layout, .hero { grid-template-columns:1fr; } .side, .treecol { position:static; } .side, .treepanel { max-height:none; overflow:visible; padding-right:0; } }
+  @media (max-width:560px) { .stat { padding:14px 12px; } .stat b { font-size:30px; } .stat span { font-size:9.5px; letter-spacing:1px; } .actions .link { margin-left:0; }
+    .graph { height:380px; } .graph canvas { touch-action:pan-y; } .graph__hint { right:14px; } }
 </style>
 </head>
 <body>
@@ -193,6 +194,7 @@ const save = (id, btn) => { const t = $('edit-' + id).value; editing = null; act
 const attack = (id, btn) => { const t = $('atk-' + id).value.trim(); attacking = null;
   if (t) call(`/api/decisions/${id}/tamper`, { text: t }, tx('Database edited directly, bypassing the app (nothing went on-chain)', 'Veritabanı uygulama atlanarak doğrudan değiştirildi (zincire hiçbir şey gitmedi)'), btn); else render(); };
 const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, tx(`Admin revoked ${nm(name)}'s authorization`, `Yönetici ${nm(name)} adlı uzmanın yetkisini aldı`), btn);
+const reinstate = (name, btn) => call(`/api/experts/${name}/reinstate`, {}, tx(`Admin gave ${nm(name)}'s authorization back`, `Yönetici ${nm(name)} adlı uzmana yetkisini geri verdi`), btn);
 const pick = (name) => { me = name; try { localStorage.setItem('kanit-expert', name); } catch {} render(); };
 const toggleHistory = (id) => { open.has(id) ? open.delete(id) : open.add(id); render(); };
 function pickRecord(id) { picked = id; editing = attacking = null; render(); requestAnimationFrame(() => $('pick').scrollIntoView({ block: 'nearest', behavior: 'smooth' })); }
@@ -223,7 +225,8 @@ function render() {
       <div><div class="expert__name">${nm(e.name)}</div>
         <div class="expert__meta">${role(e.name)} · ${e.active ? `<span class="ok">${tx('authorized', 'yetkili')}</span>` : `<span class="bad">${tx('revoked', 'yetkisi alındı')}</span>`} · ${e.changes} ${tx('signatures', 'imza')} · ${e.explorer ? `<a href="${e.explorer}" target="_blank" rel="noopener">${tx('key', 'anahtar')} ↗</a>` : `<span class="mono" title="${e.key}">${short(e.key, 6)}</span>`}</div></div>
       <div class="expert__btns">${me === e.name ? `<button class="btn btn--sm btn--sel" disabled>${tx('Acting', 'Seçili')}</button>` : `<button class="btn btn--glass btn--sm" onclick="pick('${e.name}')">${tx('Switch', 'Seç')}</button>`}
-        ${e.active ? `<button class="btn btn--bad btn--sm" title="${tx('Admin action', 'Yönetici işlemi')}" onclick="revoke('${e.name}', this)">${tx('Revoke', 'Yetkiyi al')}</button>` : ''}</div></div>`).join('');
+        ${e.active ? `<button class="btn btn--bad btn--sm" title="${tx('Admin action', 'Yönetici işlemi')}" onclick="revoke('${e.name}', this)">${tx('Revoke', 'Yetkiyi al')}</button>`
+          : `<button class="btn btn--glass btn--sm" title="${tx('Admin action', 'Yönetici işlemi')}" onclick="reinstate('${e.name}', this)">${tx('Reinstate', 'Yetki ver')}</button>`}</div></div>`).join('');
 
   const nodes = Object.fromEntries(S.nodes.map((n) => [n.id, n]));
   const path = (n) => (n.parent_id ? path(nodes[n.parent_id]) + ' › ' + n.title : n.title);

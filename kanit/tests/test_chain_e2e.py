@@ -66,6 +66,9 @@ def test_revoked_expert_is_refused(k):
         k.change("mehmet", d["id"], ch.EDIT, text="Hardness 50 HRC")
     assert e.value.code == "ExpertInactive"
     assert k.store.get_decision(d["id"])["text"] == "Hardness 58 HRC"
+    k.reinstate("mehmet")  # authorization given back: the same key can write again
+    k.change("mehmet", d["id"], ch.EDIT, text="Hardness 60 HRC")
+    assert k.verify(d["id"])["status"] == "ok"
 
 
 def test_kvkk_erase_removes_content_and_salt_and_freezes_record(k):
