@@ -40,6 +40,7 @@ def not_found(_, e: KeyError):
 
 
 @app.get("/", response_class=HTMLResponse)
+@app.get("/index.html", response_class=HTMLResponse)  # the pages link to each other by file name, as on GitHub Pages
 def index():
     return INDEX.read_text(encoding="utf-8")
 
