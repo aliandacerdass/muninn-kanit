@@ -9,7 +9,10 @@
 | `chain.py` | `kanit/src/kanit/` | Builds and signs transactions with `solders`, JSON-RPC calls, event decoding. |
 | `store.py` | `kanit/src/kanit/` | Subset of the Muninn-Core schema: `nodes`, `decisions`, plus `kanit_salts`. |
 | `service.py` | `kanit/src/kanit/` | Writes each change to the chain first, then to the database. Verification and history. |
-| `web.py` + `static/index.html` | `kanit/src/kanit/` | Demo UI (FastAPI, bound to 127.0.0.1). |
+| `ask.py` | `kanit/src/kanit/` | Ask Muninn: ranks matching records, verifies each against the chain, sends only verified ones to the local model (Ollama). |
+| `web.py` | `kanit/src/kanit/` | FastAPI demo server, bound to 127.0.0.1. |
+| `static/index.html` | `kanit/src/kanit/` | Self-playing guided demo (6 scenes). |
+| `static/app.html` + `static/graph.js` | `kanit/src/kanit/` | Full app: memory tree as list or graph, record actions, expert keys, Ask Muninn. |
 | `static/mock.js` | `kanit/src/kanit/` | In-browser simulation used by the GitHub Pages live demo. |
 
 ## The path of one change
@@ -39,6 +42,17 @@
 ## Why "chain first, then database"
 
 The other order would let a change the chain rejected stay in the database. With this order, every approved content in the database has a signed counterpart on-chain. If it does not, that is tampering.
+
+## Expert keys
+
+The admin binds an expert's key with `add_expert`, can revoke it with `revoke_expert` (new changes are refused, past ones stay attributable) and can give it back with `reinstate_expert`. All three are signed by the admin; the program checks `has_one = admin`.
+
+## Ask Muninn: answers from verified memory only
+
+1. `rank()` scores records by word overlap with the question (record text and branch path). Erased records are never candidates.
+2. Each candidate goes through `verify(id)`. Records whose fingerprint matches the chain are **trusted**; tampered or unanchored ones are **excluded** and listed as such.
+3. Only trusted records are sent to the local model (Ollama, default `gemma4:e4b`, thinking off). The prompt asks it to answer only from them and cite them. Without a running model, the best trusted record is the answer.
+4. Nothing is written on-chain and the model runs on the same machine, so the content never leaves the company.
 
 ## Relation to Muninn-Core
 

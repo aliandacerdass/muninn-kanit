@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Live demo | https://aliandacerdass.github.io/muninn-kanit/ : a self-playing guided demo (one click, about a minute), plus the full app (`app.html`). It runs as an in-browser simulation, see [What is simulated](#what-is-simulated). Run it locally against devnet for real transactions. |
+| Live demo | https://aliandacerdass.github.io/muninn-kanit/ : a self-playing guided demo (one click, about a minute and a half), plus the full app (`app.html`). It runs as an in-browser simulation, see [What is simulated](#what-is-simulated). Run it locally against devnet for real transactions. |
 | Demo video | _added before submission_ |
 | Program (devnet) | `muninn_ledger` · Program ID [`HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5`](https://explorer.solana.com/address/HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5?cluster=devnet) · [deploy transaction](https://explorer.solana.com/tx/5ojVJThLhaeHPkX4Z3meXY5BAbKoeArpn1E33s21tkfGJF5wE4S6A4j1qR3zVDaE3y6MLRPSkjuBuTDiP9iz2j4L?cluster=devnet) |
 | On-chain example | Demo organization [`AEFqHYLk…`](https://explorer.solana.com/address/AEFqHYLkVtBxu5xNQA6ThuaTcFrh7zdBBj91Ym7Vx7aP?cluster=devnet) (13 demo records, each signed) · an expert-signed [create](https://explorer.solana.com/tx/37k34FUPiEt4HPnGiuQVf9QWTXc97HJD1jHCb1PF1zasNctbc4ViWUDsQ1ztMoVw8QqGgv3rTYF83fAq2MesZL7y?cluster=devnet) and the [approval](https://explorer.solana.com/tx/Cn2sFoUhuhR8xezsqj32vxN24ohqn3qvv5Yz9arWjJeZJW1rkkJi2yVwMnLt4Nq7XUHFDMLkC2DzoYK6pSpp94Q?cluster=devnet) by a second expert |
@@ -25,14 +25,14 @@ Today the only evidence is the database's own log. Anyone with database access c
 
 ## What works today
 
-- **Expert-signed changes.** Each expert has their own key on their own device. An admin binds that key to the organization on-chain. Every create, edit, approve, reject, move or erase is a Solana transaction signed by the expert's key.
+- **Expert-signed changes.** Each expert signs with their own key; the design keeps that key on the expert's own device (in this demo one local server holds the demo keys, see [What is simulated](#what-is-simulated)). An admin binds each key to the organization on-chain. Every create, edit, approve, reject, move or erase is a Solana transaction signed by the expert's key.
 - **Content stays in-house.** Only a salted fingerprint goes on-chain: `sha256(salt ‖ record)`. The text, the names and the raw record IDs do not.
 - **Tamper detection.** "Verify" recomputes the fingerprint of each record in the database and compares it with the latest signed fingerprint on-chain. A record edited directly in the database shows as **Tampered**.
 - **Tampered data cannot be extended.** A change must quote the current on-chain fingerprint (`prev_hash`). If the database was edited behind the app's back, the program rejects the next change with `StaleHead`.
 - **Revocation.** The admin can revoke an expert. Their new changes are rejected (`ExpertInactive`); their past signatures stay attributable. The admin can also give the authorization back (`reinstate_expert`).
 - **GDPR/KVKK erasure.** Erasing deletes the content and its salt on the device. The record is frozen on-chain (`RecordErased`), and its last fingerprint can no longer be linked to any text.
 - **Full history.** The per-record version chain (who, when, which fingerprint) is read back from the `ChangeRecorded` events in the transaction logs.
-- **Ask Muninn (the AI memory).** Ask a question; Muninn ranks the matching records, checks each one's fingerprint against the chain, and the **local model** (Muninn's own `gemma4:e4b` via Ollama, on the company's machine) answers **only from the records the chain still confirms**, citing them. A record whose database text was secretly changed is left out, and the answer says so. If no model is running, the answer is the best verified record. See `kanit/src/kanit/ask.py`.
+- **Ask Muninn (the AI memory).** Ask a question; Muninn ranks the matching records, checks each one's fingerprint against the chain, and the **local model** (Muninn's own `gemma4:e4b` via Ollama, on the company's machine) answers **only from the records the chain still confirms**, citing them. A record whose database text was secretly changed is left out, and the answer says so. If no model is running, the answer is the best verified record. Ranking is lexical (word overlap on the record text and its branch). Only verified records are given to the model; that it cites them is asked in the prompt, not enforced by code. See `kanit/src/kanit/ask.py`.
 - **Memory tree graph.** The full app shows Muninn's memory tree (organization → areas → topics → records) as a live graph, each record coloured by its on-chain proof: matches the chain, tampered or erased. Click a record to open it.
 
 ## How it works
@@ -43,6 +43,8 @@ flowchart LR
     DB[("Memory tree<br/>SQLite: branches, records, salts")]
     SVC["kanit service<br/>1. prev = fingerprint(current record)<br/>2. new = fingerprint(changed record)<br/>3. sign with the expert key<br/>4. write to DB only if the chain accepts"]
     UI["Web UI<br/>Verify: DB vs chain"]
+    ASK["Ask Muninn (ask.py)<br/>1. rank matching records<br/>2. verify each against the chain<br/>3. only verified ones go to the model"]
+    LLM["Local model<br/>gemma4:e4b via Ollama"]
   end
   subgraph Solana["Solana"]
     P["muninn_ledger program"]
@@ -55,6 +57,9 @@ flowchart LR
   SVC -- "record_change(record_id, action, prev_hash, new_hash)" --> P
   P --> ORG & EXP & REC & EV
   UI -- "read head + history" --> REC
+  UI --> ASK --> DB
+  ASK -- "verify: head_hash" --> REC
+  ASK -- "trusted records only" --> LLM
 ```
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · Costs: [docs/COSTS.md](docs/COSTS.md)
@@ -183,7 +188,7 @@ All code in this repository was written during the Dev3pack hackathon, on 28 Nov
 | Program + 11 LiteSVM tests | done |
 | Python service + 10 tests (4 end-to-end on a local Solana fork of devnet) | done |
 | Ask Muninn: local model (gemma4:e4b via Ollama) answering only from chain-verified records | done |
-| Web UI: self-playing guided demo (one click: 5 signed devnet transactions + 3 rejected attempts, about a minute) + full app, English/Turkish; live simulation on GitHub Pages | done |
+| Web UI: self-playing guided demo (6 scenes, one click: 5 signed devnet transactions + 3 rejected attempts + one Ask Muninn answer, about a minute and a half) + full app with memory-tree graph, English/Turkish; live simulation on GitHub Pages | done |
 | devnet deployment | done, 28 November 2026 (links at the top) |
 | Demo video | pending |
 

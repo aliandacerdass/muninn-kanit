@@ -487,7 +487,7 @@ function coverCTA() {
   return `<button class="btn btn--xl" onclick="${fresh ? 'playFrom(0)' : allDone() ? 'restart(true)' : 'playFrom(firstOpen())'}">▶ ${fresh ? tx('Play the demo', 'Demoyu oynat') : allDone() ? tx('Play again', 'Yeniden oynat') : tx('Continue the demo', 'Demoya devam et')}</button>
     ${!fresh && !allDone() ? `<button class="btn btn--glass" onclick="restart(true)">↺ ${tx('Start over', 'Baştan başla')}</button>` : ''}
     <a class="btn btn--glass" href="app.html">${tx('Open the full app ↗', 'Uygulamanın tamamını aç ↗')}</a>
-    <span class="note">${tx(`One click · about a minute · ${mock() ? 'simulated in your browser' : 'real Solana devnet transactions'}`, `Tek tıklama · yaklaşık bir dakika · ${mock() ? 'tarayıcında simülasyon' : 'gerçek Solana devnet işlemleri'}`)}</span>`;
+    <span class="note">${tx(`One click · about a minute and a half · ${mock() ? 'simulated in your browser' : 'real Solana devnet transactions'}`, `Tek tıklama · yaklaşık bir buçuk dakika · ${mock() ? 'tarayıcında simülasyon' : 'gerçek Solana devnet işlemleri'}`)}</span>`;
 }
 function coverHTML(sc) {
   const P = (art, tag, t, sub, foot) => poster({ art, tag, ptitle: t, psub: sub, pfoot: () => foot });
