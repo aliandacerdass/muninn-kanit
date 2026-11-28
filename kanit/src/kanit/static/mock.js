@@ -7,7 +7,19 @@
 // fingerprints match kanit/fingerprint.py byte for byte: sha256(salt ‖ canonical_json{id,node_id,status,text}).
 // State lives in this browser's localStorage.
 (() => {
-  const STORE = 'muninn-kanit-mock-v2';
+  const STORE = 'muninn-kanit-mock-v3';
+  // Simulated signatures are not on any chain. Each one links to a REAL transaction of the same kind that this
+  // program signed on Solana devnet, so a visitor can open one on Explorer (the UI labels it as an example).
+  const DEVNET = 'https://explorer.solana.com';
+  const EXAMPLE = {
+    create: '3ERKJCxM1JQVmQ1m6PvisRJNtHtNsSUcf3kkEjRh4ZGx3VMRBJVhmfFeTt4pRqdMYZzobhGvgR9wp3EvaokDZk72',
+    edit: '4R7vUAtRgzDcerJBSbQBbWq7ebQmfhbMthMgwq83bj2U1ihWdQdcAd9e5q3K5Lx884nEyT9WxsxEfPWD8yPedXtJ',
+    approve: '2ZQ94ZPijQYAZerrLnCTirZyxYZfW2d3JGgD27f1bX3yJTChn8uGq47MA2FguKv7NhbnEQpHQ4RAWNBtiTswqRsz',
+    erase: '4Ym4VMKyNb2Wzir7BJchcCijSZSSipYSLxupqDR4KH9kRUUJEkvrznVC7H7myS6Dm7x5quLnPMoR9PfE5iwHbeVi',
+    revoke: '5Ts3MPjUt5p6QXh783Z8CYQaurdAgJXaboB3YLcrunxXbzsMxQP8A91xLwaoD4jmdpvhU2nBfGqw66punFifriWH',
+  };
+  const example = (a) => (EXAMPLE[a] ? `${DEVNET}/tx/${EXAMPLE[a]}?cluster=devnet` : null);
+  const PROGRAM_ON_DEVNET = `${DEVNET}/address/HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5?cluster=devnet`;
   const REPO = 'https://github.com/aliandacerdass/muninn-kanit';
   const ACTIONS = ['create', 'edit', 'approve', 'reject', 'move', 'erase'];
   const STATUS_FOR = { approve: 'approved', reject: 'rejected' };
@@ -117,19 +129,35 @@
     return { ...base, status: local === h.head ? 'ok' : 'tampered', local_hash: local };
   }
 
-  // ---- demo data (same as the seed in kanit/__init__.py) ----
+  // ---- demo data (same as SEED in kanit/__init__.py) ----
+  const SEED = [
+    ['Quality', 'Mold K-12', 'ayse', 'Mold K-12 cycle time is 42 s. Above 45 s the risk of flash rises.', 'mehmet'],
+    ['Quality', 'Mold K-12', 'ayse', 'Mold K-12 temperature is kept between 180 and 190 °C.', null],
+    ['Quality', 'Mold K-12', 'mehmet', 'Mold K-12 cooling time never goes below 8 s.', 'ayse'],
+    ['Quality', 'Hardness testing', 'mehmet', 'Rockwell hardness: take 3 readings per sample and report the average.', 'ayse'],
+    ['Quality', 'Hardness testing', 'ayse', 'Hardness target for part B-7 is 58 to 62 HRC.', 'mehmet'],
+    ['Quality', 'Visual inspection', 'ayse', 'Flash longer than 0.3 mm on the parting line is a reject.', 'mehmet'],
+    ['Quality', 'Visual inspection', 'mehmet', 'Check the first 5 parts of every shift under the inspection lamp.', null],
+    ['Production', 'Shift handover', 'mehmet', 'At shift handover, open nonconformities are handed over in the system, not verbally.', null],
+    ['Production', 'Shift handover', 'ayse', 'Scrap counts are entered before the shift ends.', 'mehmet'],
+    ['Production', 'Press P-3', 'ayse', 'Press P-3 holding pressure is 650 bar for PA66 parts.', 'mehmet'],
+    ['Materials', 'Raw material', 'mehmet', 'Dry PA66 granules at 80 °C for 4 hours before use.', 'ayse'],
+    ['Materials', 'Raw material', 'ayse', 'Recycled material share stays below 20%.', null],
+    ['Maintenance', 'Preventive maintenance', 'mehmet', 'Mold K-12 ejector pins are checked every 50,000 cycles.', 'ayse'],
+  ];
   async function seed() {
     W = { org: { name: 'Bursa Kalıp A.Ş.' }, admin: await newKey(), experts: {}, nodes: [], decisions: [], salts: {}, heads: {}, events: [] };
     for (const n of ['ayse', 'mehmet', 'can']) W.experts[n] = { key: await newKey(), active: true, changes: 0, added_at: now() };
-    const node = (title, kind, parent) => { const n = { id: uuid(), parent_id: parent?.id || null, title, kind, created_at: new Date().toISOString() }; W.nodes.push(n); return n; };
+    const node = (title, kind, parent) => {
+      const found = W.nodes.find((n) => n.title === title && n.parent_id === (parent?.id || null)); if (found) return found;
+      const n = { id: uuid(), parent_id: parent?.id || null, title, kind, created_at: new Date().toISOString() }; W.nodes.push(n); return n;
+    };
     const root = node('Bursa Kalıp A.Ş.', 'root');
-    const kalite = node('Quality', 'area', root), uretim = node('Production', 'area', root);
-    const k12 = node('Mold K-12', 'topic', kalite), sertlik = node('Hardness testing', 'topic', kalite), vardiya = node('Shift handover', 'topic', uretim);
-    const last = () => W.decisions.at(-1).id;
-    await create('ayse', k12.id, "Mold K-12 cycle time is 42 s. Above 45 s the risk of flash rises."); await change('mehmet', last(), 'approve');
-    await create('ayse', k12.id, 'Mold K-12 temperature is kept between 180 and 190 °C.');
-    await create('mehmet', sertlik.id, 'Rockwell hardness: take 3 readings per sample and report the average.'); await change('ayse', last(), 'approve');
-    await create('mehmet', vardiya.id, 'At shift handover, open nonconformities are handed over in the system, not verbally.');
+    for (const [area, topic, author, text, approver] of SEED) {
+      const t = node(topic, 'topic', node(area, 'area', root));
+      const { d } = await create(author, t.id, text);
+      if (approver) await change(approver, d.id, 'approve');
+    }
     save();
   }
 
@@ -146,7 +174,7 @@
       if (base === '/api/state') {
         return {
           org_name: W.org.name, cluster: 'mock', org: null, org_explorer: null,
-          program_explorer: `${REPO}/tree/main/programs/muninn_ledger`,
+          program_explorer: PROGRAM_ON_DEVNET,
           experts: Object.entries(W.experts).map(([name, e]) => ({ name, key: e.key.pub, active: e.active, changes: e.changes, explorer: null })),
           nodes: W.nodes,
           decisions: await Promise.all(W.decisions.filter((d) => !ids || ids.includes(d.id)).map(async (d) => ({ ...d, proof: await verify(d) }))),
@@ -155,25 +183,25 @@
       const m = path.match(/^\/api\/decisions\/([^/]+)\/history$/);
       if (m) {
         const rid = await recordId(m[1]);
-        return W.events.filter((e) => e.rid === rid).map((e) => ({ ...e, expert_name: nameOf(e.expert), explorer: null }));
+        return W.events.filter((e) => e.rid === rid).map((e) => ({ ...e, expert_name: nameOf(e.expert), explorer: example(e.action) }));
       }
       return { ok: false, code: 'Unknown path' };
     },
     async post(path, b = {}) {
       if (!W) { load(); if (!W) await seed(); }
-      if (path === '/api/decisions') return guard(async () => { const { sig, d } = await create(b.expert, b.node_id, b.text.trim()); return ok(sig, { decision: { ...d } }); });
+      if (path === '/api/decisions') return guard(async () => { const { sig, d } = await create(b.expert, b.node_id, b.text.trim()); return ok(sig, { decision: { ...d }, explorer: example('create') }); });
       let m = path.match(/^\/api\/experts\/([^/]+)\/revoke$/);
       if (m) return guard(async () => { // muninn_ledger::revoke_expert: signed by the admin
         const e = W.experts[m[1]]; e.active = false; e.revoked_at = now();
-        return ok(b58(await sign(W.admin, enc.encode(`revoke:${e.key.pub}:${e.revoked_at}`))));
+        return ok(b58(await sign(W.admin, enc.encode(`revoke:${e.key.pub}:${e.revoked_at}`))), { explorer: example('revoke') });
       });
       m = path.match(/^\/api\/decisions\/([^/]+)\/(\w+)$/);
       if (!m) return { ok: false, code: 'Unknown path' };
       const [, id, action] = m;
       if (action === 'tamper') return guard(async () => { getD(id).text = b.text; return { ok: true }; });
-      if (action === 'erase') return guard(async () => ok(await erase(b.expert, id)));
+      if (action === 'erase') return guard(async () => ok(await erase(b.expert, id), { explorer: example('erase') }));
       const fields = action === 'edit' && b.text ? { text: b.text.trim() } : action === 'move' && b.node_id ? { node_id: b.node_id } : {};
-      return guard(async () => ok(await change(b.expert, id, action, fields)));
+      return guard(async () => ok(await change(b.expert, id, action, fields), { explorer: example(action) }));
     },
   };
 })();

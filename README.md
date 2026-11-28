@@ -7,7 +7,7 @@
 | Live demo | https://aliandacerdass.github.io/muninn-kanit/ : a self-playing guided demo (one click, about a minute), plus the full app (`app.html`). It runs as an in-browser simulation, see [What is simulated](#what-is-simulated). Run it locally against devnet for real transactions. |
 | Demo video | _added before submission_ |
 | Program (devnet) | `muninn_ledger` · Program ID [`HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5`](https://explorer.solana.com/address/HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5?cluster=devnet) · [deploy transaction](https://explorer.solana.com/tx/5ojVJThLhaeHPkX4Z3meXY5BAbKoeArpn1E33s21tkfGJF5wE4S6A4j1qR3zVDaE3y6MLRPSkjuBuTDiP9iz2j4L?cluster=devnet) |
-| On-chain example | Demo organization [`Drru4mnX…`](https://explorer.solana.com/address/Drru4mnXhfECX72tdh4LYyQKGcNc2BZ1TkFXpVDv6H8Q?cluster=devnet) · an expert-signed [create](https://explorer.solana.com/tx/3dTzmgyqLY6a4m4PCM38XXkiXgVCJKKbX5RpzF6AsA8rYkYPi342WEfEnRKqkpMrVFbR1LfRWjG4591s5fA3kNEd?cluster=devnet) and the [approval](https://explorer.solana.com/tx/64UhdJNkBE37SCCpNky6cU8euo1DRfxGg8XXxWzDbSpLKh8fFWwbkCfw3Keo35LfywzsGiCCmtFfZJXXo3c3i4Cq?cluster=devnet) by a second expert |
+| On-chain example | Demo organization [`AEFqHYLk…`](https://explorer.solana.com/address/AEFqHYLkVtBxu5xNQA6ThuaTcFrh7zdBBj91Ym7Vx7aP?cluster=devnet) (13 demo records, each signed) · an expert-signed [create](https://explorer.solana.com/tx/37k34FUPiEt4HPnGiuQVf9QWTXc97HJD1jHCb1PF1zasNctbc4ViWUDsQ1ztMoVw8QqGgv3rTYF83fAq2MesZL7y?cluster=devnet) and the [approval](https://explorer.solana.com/tx/Cn2sFoUhuhR8xezsqj32vxN24ohqn3qvv5Yz9arWjJeZJW1rkkJi2yVwMnLt4Nq7XUHFDMLkC2DzoYK6pSpp94Q?cluster=devnet) by a second expert |
 | Repository | https://github.com/aliandacerdass/muninn-kanit |
 
 ## Problem
@@ -136,7 +136,8 @@ solana program deploy target/deploy/muninn_ledger.so \
 # 3. Muninn side: tests, demo data, UI
 cd kanit
 uv run pytest                            # 8 tests (4 end-to-end against the local Solana)
-uv run kanit setup                       # organization, experts, demo memory tree, all on-chain
+uv run kanit setup                       # organization, experts, 13-record demo memory tree, all on-chain
+uv run kanit seed                        # (optional) add any missing demo records
 uv run kanit serve                       # http://127.0.0.1:8787 (guided demo), /app.html (full app)
 ```
 
@@ -156,7 +157,7 @@ Live demo build: `bash scripts/build-site.sh` writes `site/`; GitHub Actions pub
 
 ## What is simulated
 
-- **The live demo page (GitHub Pages)** is an in-browser simulation (`kanit/src/kanit/static/mock.js`). There is no chain and no server behind it. It mirrors the program's change rules, signs with real Ed25519 (WebCrypto; browsers without Ed25519 fall back to a SHA-256 MAC), and computes the same SHA-256 fingerprints as the Python code (checked against `fingerprint.py`). The page says so in a banner.
+- **The live demo page (GitHub Pages)** is an in-browser simulation (`kanit/src/kanit/static/mock.js`). There is no chain and no server behind it. It mirrors the program's change rules, signs with real Ed25519 (WebCrypto; browsers without Ed25519 fall back to a SHA-256 MAC), and computes the same SHA-256 fingerprints as the Python code (checked against `fingerprint.py`). The page says so in a banner. Next to each simulated signature, a link labelled "real one on devnet" opens a real transaction of the same kind (create, edit, approve, erase, revoke) that this program signed on devnet; the simulated signature itself is not on any chain.
 - **Demo identities.** In the local demo, one server holds the keys of the admin and of three experts (Ayşe, Mehmet, Can), so a single screen can switch between them. Its admin actions are not authenticated; the server binds to 127.0.0.1 only. In a real deployment each expert's key stays on their own device.
 - **Demo data.** "Bursa Kalıp A.Ş." and its records are fictional seed data.
 - **Fees** are paid by each expert key. Fee sponsorship by the organization is on the roadmap.

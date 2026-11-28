@@ -368,7 +368,7 @@ function whyVis(sc) {
   return `<div class="why">${sc.beats.map((b, k) => `<div class="card${k < n ? '' : ' is-hidden'}"><h3>${sayText(b)}</h3><p>${b.card}</p></div>`).join('')}</div>
     ${`<div class="cta why-cta${n >= sc.beats.length ? '' : ' is-hidden'}">
       <a class="btn" href="app.html">${tx('Open the full app →', 'Uygulamanın tamamını aç →')}</a>
-      <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? tx('Program source', 'Program kaynağı') : tx('Program on Explorer', 'Explorer’da program')} ↗</a>
+      <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? tx('The real program on devnet', 'Devnet’teki gerçek program') : tx('Program on Explorer', 'Explorer’da program')} ↗</a>
       ${S.org_explorer ? `<a class="btn btn--glass" href="${S.org_explorer}" target="_blank" rel="noopener">${tx('Organization account', 'Kurum hesabı')} ↗</a>` : ''}
       <a class="btn btn--glass" href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener">GitHub ↗</a>
       <button class="link" onclick="restart()">${tx('Restart the story', 'Hikâyeyi baştan başlat')}</button></div>`}`;
@@ -408,7 +408,7 @@ function drawerHTML() { // every on-chain result of the story, the current scene
   if (!parts.length) parts.push(`<p class="note">${tx('Nothing on-chain yet. Press Play.', 'Henüz zincirde bir şey yok. Oynat’a bas.')}</p>`);
   const sc = all[at];
   if (sc.behind) parts.push(`<h4>${tx('Behind the scenes', 'Perde arkası')} · ${sc.label}</h4><code>${esc(sc.behind())}</code>`);
-  if (mock()) parts.push(`<p class="note" style="margin-top:16px">${tx('Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet for real transactions and Explorer links.', 'Simülasyon: programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Gerçek işlemler ve Explorer linkleri için yerelde Solana devnet’e karşı çalıştır.')}</p>`);
+  if (mock()) parts.push(`<p class="note" style="margin-top:16px">${tx('Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Each step links to a real transaction of the same kind that this program signed on Solana devnet. Run it locally against devnet to sign your own.', 'Simülasyon: programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Her adım, bu programın Solana devnet’te imzaladığı aynı türden gerçek bir işleme bağlanıyor. Kendi işlemlerini imzalamak için yerelde devnet’e karşı çalıştır.')}</p>`);
   return parts.join('');
 }
 let drawerOpen = false;

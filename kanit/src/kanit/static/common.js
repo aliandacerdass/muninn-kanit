@@ -50,9 +50,11 @@ const locale = () => (LANG === 'tr' ? 'tr-TR' : 'en-GB');
 const time = (ts) => new Date(ts * 1000).toLocaleString(locale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const clock = () => new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const short = (h, n = 10) => (h ? h.slice(0, n) + '…' : '–');
-const proofLink = (explorer, sig, label) => explorer
-  ? `<a class="txlink" href="${explorer}" target="_blank" rel="noopener">${label || tx('view transaction ↗', 'işlemi gör ↗')}</a>`
-  : `<span class="mono" title="${sig}">${tx('sig', 'imza')} ${short(sig, 10)} (${tx('simulated', 'simülasyon')})</span>`;
+// In the simulation the signature is not on any chain; the link opens a real devnet transaction of the same kind.
+const proofLink = (explorer, sig, label) => window.KANIT_MOCK
+  ? `<span class="mono" title="${sig}">${tx('sig', 'imza')} ${short(sig, 10)} (${tx('simulated', 'simülasyon')})</span>${explorer ? ` · <a class="txlink" href="${explorer}" target="_blank" rel="noopener" title="${tx('A real transaction of the same kind, signed by this program on Solana devnet', 'Bu programın Solana devnet’te imzaladığı aynı türden gerçek bir işlem')}">${tx('real one on devnet ↗', 'devnet’te gerçeği ↗')}</a>` : ''}`
+  : explorer ? `<a class="txlink" href="${explorer}" target="_blank" rel="noopener">${label || tx('view transaction ↗', 'işlemi gör ↗')}</a>`
+  : `<span class="mono" title="${sig}">${tx('sig', 'imza')} ${short(sig, 10)}</span>`;
 const chip = (p) => ({
   ok: `<span class="chip chip--ok">${tx('Matches chain', 'Zincirle eşleşiyor')} · v${p.version}</span>`,
   tampered: `<span class="chip chip--bad">${tx('Tampered', 'Değiştirilmiş')}</span>`,
