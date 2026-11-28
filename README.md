@@ -32,6 +32,7 @@ Today the only evidence is the database's own log. Anyone with database access c
 - **Revocation.** The admin can revoke an expert. Their new changes are rejected (`ExpertInactive`); their past signatures stay attributable.
 - **GDPR/KVKK erasure.** Erasing deletes the content and its salt on the device. The record is frozen on-chain (`RecordErased`), and its last fingerprint can no longer be linked to any text.
 - **Full history.** The per-record version chain (who, when, which fingerprint) is read back from the `ChangeRecorded` events in the transaction logs.
+- **Memory tree graph.** The full app shows Muninn's memory tree (organization → areas → topics → records) as a live graph, each record coloured by its on-chain proof: matches the chain, tampered or erased. Click a record to open it.
 
 ## How it works
 
@@ -67,7 +68,8 @@ kanit/                         Python: Muninn memory tree + Solana client + demo
   src/kanit/store.py           SQLite memory tree (subset of the Muninn-Core schema)
   src/kanit/service.py         chain first, then database; verify; history
   src/kanit/web.py             FastAPI demo server
-  src/kanit/static/            web UI: guided demo (index.html), full app (app.html), shared style.css + common.js,
+  src/kanit/static/            web UI: guided demo (index.html), full app (app.html), memory tree graph (graph.js),
+                               shared style.css + common.js,
                                in-browser simulation (mock.js)
   tests/                       pytest: fingerprint unit tests + end-to-end on a local Solana
 scripts/build-site.sh          builds the GitHub Pages live demo into site/

@@ -25,6 +25,19 @@
   .tree-head h2 { font-size:clamp(26px,2.6vw,36px); font-weight:900; letter-spacing:-.02em; margin-top:8px; }
   .treecol { position:sticky; top:92px; }
   .treepanel { max-height:calc(100dvh - 210px); margin-top:14px; padding-right:12px; border-top:1px solid var(--line); }
+  .tree-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+  .seg { display:inline-flex; padding:3px; border:1px solid var(--line-2); border-radius:999px; background:rgba(244,242,236,.04); }
+  .seg button { font-family:var(--f-mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; padding:6px 12px; border:0; border-radius:999px; background:transparent; color:var(--dim); cursor:pointer; transition:background .2s, color .2s; }
+  .seg button:hover { color:var(--cream); }
+  .seg button[aria-pressed="true"] { background:var(--cream); color:#111110; }
+  .seg button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  .graph { position:relative; height:clamp(300px, calc(100dvh - 260px), 560px); margin-top:12px; border:1px solid var(--line); border-radius:22px; overflow:hidden;
+    background:radial-gradient(55% 55% at 50% 50%, rgba(242,182,50,.07), transparent 70%), rgba(0,0,0,.28); }
+  .graph canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+  .graph__hint { position:absolute; left:14px; top:12px; font-family:var(--f-mono); font-size:10.5px; letter-spacing:1px; color:var(--dim); pointer-events:none; }
+  .graph__legend { position:absolute; left:14px; bottom:12px; display:flex; gap:14px; flex-wrap:wrap; font-family:var(--f-mono); font-size:10.5px; letter-spacing:1px; color:var(--mute); pointer-events:none; }
+  .graph__legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  #pick { margin:12px 0 14px; }
   .branch { margin-top:6px; padding-bottom:14px; }
   .branch__path { position:sticky; top:0; z-index:2; padding:12px 0 10px; background:linear-gradient(var(--bg) 75%, rgba(10,10,9,0)); font-family:var(--f-mono); font-size:12px; letter-spacing:1px; color:var(--dim); display:flex; gap:10px; align-items:center; }
   .branch__path::before { content:""; width:16px; height:1px; background:var(--line-3); }
@@ -101,8 +114,17 @@
 
 <main class="wrap layout">
   <section aria-labelledby="treeTitle" class="treecol">
-    <div class="tree-head"><span class="tag" data-i18n="tree">Memory tree</span><h2 id="treeTitle" class="glow">…</h2></div>
-    <div id="tree" class="scroll treepanel"><p class="note" data-i18n="reading">Reading from the chain…</p></div>
+    <div class="tree-head"><div><span class="tag" data-i18n="tree">Memory tree</span><h2 id="treeTitle" class="glow">…</h2></div>
+      <span class="seg" role="group" aria-label="View"><button type="button" data-v="graph" data-i18n="vGraph">Graph</button><button type="button" data-v="list" data-i18n="vList">List</button></span></div>
+    <div class="scroll treepanel" id="panel">
+      <div id="graphView" hidden>
+        <div class="graph"><canvas id="graphCv" aria-label="Memory tree graph"></canvas>
+          <span class="graph__hint" data-i18n="gHint">Drag · hover · click a dot to open its record</span>
+          <span class="graph__legend" id="legend"></span></div>
+        <div id="pick"></div>
+      </div>
+      <div id="tree"><p class="note" data-i18n="reading">Reading from the chain…</p></div>
+    </div>
   </section>
   <aside class="side scroll">
     <div class="card"><h3 data-i18n="acting">Acting expert</h3><p class="note" data-i18n="actingNote"></p><div id="experts"></div></div>
@@ -120,6 +142,7 @@
 <footer class="foot"><div class="wrap"><span data-i18n="foot">Muninn Proof · hackathon demo · MIT</span><a href="index.html" data-i18n="back">← Guided demo</a></div></footer>
 
 <script src="static/common.js"></script>
+<script src="static/graph.js"></script>
 <script>
 Object.assign(I18N, {
   mock: ['<b style="color:var(--cream)">Simulation.</b> The program\'s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. The Anchor program and the devnet setup are on GitHub.',
@@ -130,7 +153,8 @@ Object.assign(I18N, {
   heroP: ["Every change to the memory is signed on Solana by the expert's own device key. Only a fingerprint goes on-chain, never the text. If someone edits the database behind the app's back, Muninn catches it.",
     'Hafızadaki her değişikliği uzman kendi cihaz anahtarıyla Solana\'da imzalar. Zincire metin değil, sadece parmak izi gider. Biri veritabanını uygulamanın arkasından değiştirirse Muninn yakalar.'],
   sTotal: ['Records', 'Kayıt'], sOk: ['Match chain', 'Zincirle eşleşen'], sBad: ['Tampered', 'Değiştirilmiş'],
-  tree: ['Memory tree', 'Hafıza ağacı'], reading: ['Reading from the chain…', 'Zincirden okunuyor…'],
+  tree: ['Memory tree', 'Hafıza ağacı'], vGraph: ['Graph', 'Grafik'], vList: ['List', 'Liste'],
+  gHint: ['Drag · hover · click a dot to open its record', 'Sürükle · üstüne gel · kaydı açmak için bir noktaya tıkla'], reading: ['Reading from the chain…', 'Zincirden okunuyor…'],
   acting: ['Acting expert', 'İşlem yapan uzman'], actingNote: ["Each expert's key lives on their own device. They sign every change.", 'Her uzmanın anahtarı kendi cihazında durur. Her değişikliği o imzalar.'],
   newRec: ['New memory record', 'Yeni hafıza kaydı'], branch: ['Branch', 'Dal'], knowledge: ['Knowledge', 'Bilgi'],
   ph: ['e.g. Mold K-12 cooling time never goes below 8 s.', 'ör. K-12 kalıbının soğuma süresi 8 sn\'nin altına inmez.'],
@@ -138,7 +162,8 @@ Object.assign(I18N, {
   txlog: ['Transaction log', 'İşlem kaydı'], noTx: ['No transactions yet.', 'Henüz işlem yok.'],
   foot: ['Muninn Proof · hackathon demo · MIT', 'Muninn Proof · hackathon demosu · MIT'], back: ['← Guided demo', '← Rehberli demo'],
 });
-let S = null, me = 'ayse', open = new Set(), editing = null, attacking = null;
+let S = null, me = 'ayse', open = new Set(), editing = null, attacking = null, graph = null, picked = null;
+let view = (() => { try { return localStorage.getItem('kanit-view') || 'graph'; } catch { return 'graph'; } })();
 try { me = localStorage.getItem('kanit-expert') || 'ayse'; } catch {}
 
 function hasList() {
@@ -170,6 +195,9 @@ const attack = (id, btn) => { const t = $('atk-' + id).value.trim(); attacking =
 const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, tx(`Admin revoked ${nm(name)}'s authorization`, `Yönetici ${nm(name)} adlı uzmanın yetkisini aldı`), btn);
 const pick = (name) => { me = name; try { localStorage.setItem('kanit-expert', name); } catch {} render(); };
 const toggleHistory = (id) => { open.has(id) ? open.delete(id) : open.add(id); render(); };
+function pickRecord(id) { picked = id; editing = attacking = null; render(); requestAnimationFrame(() => $('pick').scrollIntoView({ block: 'nearest', behavior: 'smooth' })); }
+function setView(v) { view = v; try { localStorage.setItem('kanit-view', v); } catch {} render(); }
+document.querySelector('.seg').onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.v !== view) setView(b.dataset.v); };
 
 async function loadHistory(id) {
   const h = await API.get(`/api/decisions/${id}/history`);
@@ -205,9 +233,19 @@ function render() {
     $('newNode').innerHTML = topics.map((n) => `<option value="${n.id}">${esc(path(n))}</option>`).join('');
     if (v) $('newNode').value = v;
   }
-  $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
+  $('graphView').hidden = view !== 'graph'; $('tree').hidden = view !== 'list';
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === view)));
+  if (view === 'graph') { // only one view is in the DOM at a time, so card ids stay unique
+    $('tree').innerHTML = '';
+    if (!graph) graph = new MemoryGraph($('graphCv'), { onSelect: pickRecord,
+      label: (n) => (n.kind === 'record' ? (n.data.status === 'erased' ? tx('Erased (GDPR/KVKK)', 'Silindi (KVKK)') : n.data.text) : n.data.title) });
+    graph.setData(S.nodes, S.decisions); graph.select(picked);
+    $('legend').innerHTML = `<span><i style="background:var(--gold)"></i>${tx('Matches chain', 'Zincirle eşleşiyor')}</span><span><i style="background:var(--bad)"></i>${tx('Tampered', 'Değiştirilmiş')}</span><span><i style="border:1.5px solid var(--dim)"></i>${tx('Erased', 'Silindi')}</span>`;
+    const d = picked && S.decisions.find((x) => x.id === picked);
+    $('pick').innerHTML = d ? card(d) : `<p class="note">${tx('Click a dot to open its record here.', 'Kaydı burada açmak için bir noktaya tıkla.')}</p>`;
+  } else { $('pick').innerHTML = ''; $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
     <div class="branch"><div class="branch__path">${esc(path(n))}</div><div class="stack">
-    ${S.decisions.filter((d) => d.node_id === n.id).reverse().map(card).join('')}</div></div>`).join('') || `<p class="note">${tx('No records yet. Add the first one on the right.', 'Henüz kayıt yok. İlkini sağdan ekle.')}</p>`;
+    ${S.decisions.filter((d) => d.node_id === n.id).reverse().map(card).join('')}</div></div>`).join('') || `<p class="note">${tx('No records yet. Add the first one on the right.', 'Henüz kayıt yok. İlkini sağdan ekle.')}</p>`; }
   for (const id of open) loadHistory(id);
 }
 
