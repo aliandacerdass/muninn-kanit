@@ -107,7 +107,7 @@ class Kanit:
             if action in STATUS_FOR_ACTION:
                 fields["status"] = STATUS_FOR_ACTION[action]
             nxt = {**cur, **fields}
-            sig = self._send(expert, did, action, self._fp(cur), fingerprint(nxt, self.store.salt(did)))
+            sig = self._send(expert, did, action, self._fp(cur), self._fp(nxt))  # erased: no salt -> EMPTY, chain says RecordErased
             return self.store._set(did, **fields), sig
 
     def erase(self, expert: str, did: str) -> tuple[dict, str]:

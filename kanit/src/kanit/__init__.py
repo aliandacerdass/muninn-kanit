@@ -8,7 +8,7 @@ import argparse
 from pathlib import Path
 
 ORG_NAME = "Bursa Kalıp A.Ş."
-EXPERTS = ["ayse", "mehmet"]
+EXPERTS = ["ayse", "mehmet", "can"]
 
 
 def seed(k) -> None:

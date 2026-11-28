@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muninn Proof · full app</title>
+<meta name="description" content="The full Muninn Proof app: a company AI memory where every change is signed on Solana by the expert's own key.">
+<link rel="icon" href="static/img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
+<style>
+  .hero { padding-top:clamp(28px,5vh,56px); padding-bottom:28px; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:40px; align-items:end; }
+  .hero h1 { font-size:clamp(36px,5vw,72px); margin:14px 0 12px; }
+  .hero p { color:var(--mute); max-width:60ch; margin:0; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; background:rgba(0,0,0,.25); }
+  .stat { padding:20px 18px; border-right:1px solid var(--line); }
+  .stat:last-child { border-right:0; }
+  .stat b { display:block; font-family:var(--f-head); font-weight:900; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; }
+  .stat span { font-family:var(--f-mono); font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); }
+  .stat--ok b { color:var(--gold); text-shadow:0 0 22px var(--gold-glow); } .stat--bad b { color:var(--bad); text-shadow:0 0 22px var(--bad-glow); }
+
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:28px; align-items:start; padding-bottom:40px; }
+  .tree-head h2 { font-size:clamp(26px,2.6vw,36px); font-weight:900; letter-spacing:-.02em; margin-top:8px; }
+  .branch { margin-top:26px; }
+  .branch__path { font-family:var(--f-mono); font-size:12px; letter-spacing:1px; color:var(--dim); margin-bottom:10px; display:flex; gap:10px; align-items:center; }
+  .branch__path::before { content:""; width:16px; height:1px; background:var(--line-3); }
+  .stack { display:grid; gap:12px; }
+
+  .rec__top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .label { font-family:var(--f-mono); font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--dim); }
+  .label--approved { color:var(--cream); } .label--rejected { color:#FFB3AA; } .label--candidate { color:var(--gold); }
+  .rec__text { font-size:18px; line-height:1.5; margin:12px 0 10px; max-width:720px; }
+  .rec__meta { font-family:var(--f-mono); font-size:12px; color:var(--dim); display:flex; flex-wrap:wrap; gap:4px 14px; }
+  .rec__meta b { color:var(--mute); font-weight:500; }
+  .rec.is-tampered { border-color:rgba(255,107,91,.45); background:linear-gradient(180deg, rgba(255,107,91,.08), var(--card)); }
+  .rec.is-erased .rec__text { color:var(--dim); font-style:italic; }
+  .alarm { margin-top:14px; padding:12px 14px; border-radius:14px; background:var(--bad-soft); border:1px solid rgba(255,107,91,.35); color:#FFD2CC; font-size:14px; }
+  .alarm .mono { font-size:12px; }
+  .attack { margin-top:12px; padding:12px; border:1px dashed rgba(255,107,91,.5); border-radius:14px; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; }
+  .actions .link { margin-left:auto; }
+  .hist { margin-top:14px; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .hist__bar { padding:9px 14px; font-family:var(--f-mono); font-size:11px; letter-spacing:1.5px; color:var(--dim); border-bottom:1px solid var(--line); background:rgba(0,0,0,.25); }
+
+  .side { display:grid; gap:14px; position:sticky; top:96px; }
+  .expert { display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .expert:first-of-type { border-top:0; }
+  .avatar { width:40px; height:40px; border-radius:13px; display:grid; place-items:center; font-family:var(--f-head); font-weight:900; font-size:17px; background:rgba(244,242,236,.08); }
+  .avatar--me { background:var(--gold); color:#111110; box-shadow:0 0 18px var(--gold-glow); }
+  .expert__name { font-family:var(--f-head); font-weight:800; }
+  .expert__meta { font-size:12px; color:var(--dim); }
+  .expert__meta a { color:var(--mute); }
+  .expert__btns { display:grid; gap:6px; }
+  .has { display:grid; grid-template-columns:1fr auto; gap:7px 12px; font-size:14px; margin-top:12px; color:var(--mute); }
+  .has span:nth-child(even) { font-family:var(--f-mono); font-size:11px; letter-spacing:1px; }
+  .yes { color:var(--gold); } .no { color:var(--bad); }
+  .log { max-height:260px; overflow:auto; font-family:var(--f-mono); font-size:12px; margin:10px -24px -22px; border-top:1px solid var(--line); }
+  .log div { padding:9px 24px; border-top:1px solid var(--line); color:var(--mute); }
+  .log div:first-child { border-top:0; }
+  .mockbar { margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 16px; border:1px solid rgba(242,182,50,.3); border-radius:16px; background:var(--gold-soft); font-size:14px; color:var(--mute); }
+  label.note { display:block; margin-top:10px; }
+
+  @media (max-width:1020px) { .layout, .hero { grid-template-columns:1fr; } .side { position:static; } }
+  @media (max-width:560px) { .stats { grid-template-columns:1fr; } .stat { border-right:0; border-bottom:1px solid var(--line); } .stat:last-child { border-bottom:0; } .actions .link { margin-left:0; } }
+</style>
+</head>
+<body>
+<header class="wrap top"><div class="top__in">
+  <a class="brand" href="index.html" aria-label="Muninn Proof, guided demo">
+    <img src="static/img/kuzgun-beyaz.png" alt="" width="34" height="31"><img src="static/img/muninn-yazi.svg" alt="Muninn" width="84" height="18"><span class="brand__tag">Proof</span>
+  </a>
+  <nav class="nav">
+    <span class="net" id="net">connecting…</span>
+    <a href="index.html">Guided demo</a>
+    <a href="app.html" aria-current="page" class="hide-sm">Full app</a>
+    <a id="progLink" target="_blank" rel="noopener" class="hide-sm">Program ↗</a>
+  </nav>
+</div></header>
+<div class="wrap"><div class="mockbar" id="mockBar" hidden>
+  <span><b style="color:var(--cream)">Simulation.</b> The program's rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. The Anchor program and the devnet setup are on GitHub.</span>
+  <button class="btn btn--glass btn--sm" onclick="KANIT_MOCK.reset().then(refresh)">Reset demo</button>
+</div></div>
+
+<section class="wrap hero">
+  <div>
+    <span class="tag">Solana · Expert-signed · Content stays in-house</span>
+    <h1 class="glow display">Who changed what, and <span class="gold">when?</span></h1>
+    <p>Every change to the memory is signed on Solana by the expert's own device key. Only a fingerprint goes on-chain, never the text. If someone edits the database behind the app's back, Muninn catches it.</p>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="sTotal">–</b><span>Records</span></div>
+    <div class="stat stat--ok"><b id="sOk">–</b><span>Match chain</span></div>
+    <div class="stat stat--bad"><b id="sBad">–</b><span>Tampered</span></div>
+  </div>
+</section>
+
+<main class="wrap layout">
+  <section aria-labelledby="treeTitle">
+    <div class="tree-head"><span class="tag">Memory tree</span><h2 id="treeTitle" class="glow">…</h2></div>
+    <div id="tree"><p class="note">Reading from the chain…</p></div>
+  </section>
+  <aside class="side">
+    <div class="card"><h3>Acting expert</h3><p class="note">Each expert's key lives on their own device. They sign every change.</p><div id="experts"></div></div>
+    <div class="card">
+      <h3>New memory record</h3>
+      <label class="note" for="newNode">Branch</label><select id="newNode"></select>
+      <label class="note" for="newText">Knowledge</label>
+      <textarea id="newText" placeholder="e.g. Mold K-12 cooling time never goes below 8 s."></textarea>
+      <div class="actions"><button class="btn btn--sm" onclick="create(this)">Save and sign →</button></div>
+    </div>
+    <div class="card"><h3>What is on-chain?</h3><div class="has">
+      <span>Fingerprint (32 bytes)</span><span class="yes">YES</span><span>Expert key and signature</span><span class="yes">YES</span>
+      <span>Time and version</span><span class="yes">YES</span><span>Record text</span><span class="no">NO</span>
+      <span>Expert and company names</span><span class="no">NO</span><span>Raw record ID</span><span class="no">NO</span></div></div>
+    <div class="card"><h3>Transaction log</h3><div class="log" id="log"><div>No transactions yet.</div></div></div>
+  </aside>
+</main>
+<footer class="foot"><div class="wrap"><span>Muninn Proof · hackathon demo · MIT</span><a href="index.html">← Guided demo</a></div></footer>
+
+<script src="static/common.js"></script>
+<script>
+let S = null, me = 'ayse', open = new Set(), editing = null, attacking = null;
+try { me = localStorage.getItem('kanit-expert') || 'ayse'; } catch {}
+
+function log(html) {
+  const box = $('log'); if (box.dataset.used !== '1') { box.innerHTML = ''; box.dataset.used = '1'; }
+  const d = document.createElement('div'); d.innerHTML = `<span style="color:var(--dim)">${clock()}</span> ${html}`; box.prepend(d);
+}
+async function call(url, body, label, btn) {
+  if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
+  try {
+    const r = await API.post(url, body || {});
+    if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · ${proofLink(r.explorer, r.sig, 'tx ↗')}`);
+    else if (r.ok) log(`<span class="bad">!</span> ${label}`);
+    else log(`<span class="bad">✗ ${MSG[r.code] || esc(r.code)}</span>`);
+  } catch (e) { log('<span class="bad">✗ Could not reach the server.</span>'); }
+  await refresh();
+}
+const create = (btn) => { const t = $('newText').value.trim(); if (!t) { $('newText').focus(); return; }
+  call('/api/decisions', { expert: me, node_id: $('newNode').value, text: t }, `${nm(me)} created a record`, btn).then(() => ($('newText').value = '')); };
+const act = (id, action, btn, extra = {}) => call(`/api/decisions/${id}/${action}`, { expert: me, ...extra }, `${nm(me)} ${ACTION[action]} a record`, btn);
+const save = (id, btn) => { const t = $('edit-' + id).value; editing = null; act(id, 'edit', btn, { text: t }); };
+const attack = (id, btn) => { const t = $('atk-' + id).value.trim(); attacking = null; if (t) call(`/api/decisions/${id}/tamper`, { text: t }, 'Database edited directly, bypassing the app (nothing went on-chain)', btn); else render(); };
+const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, `Admin revoked ${nm(name)}'s authorization`, btn);
+const pick = (name) => { me = name; try { localStorage.setItem('kanit-expert', name); } catch {} render(); };
+const toggleHistory = (id) => { open.has(id) ? open.delete(id) : open.add(id); render(); };
+
+async function loadHistory(id) {
+  const h = await API.get(`/api/decisions/${id}/history`);
+  const el = $('hist-' + id); if (!el) return;
+  el.innerHTML = Array.isArray(h) && h.length ? '<table class="tbl"><tr><th>VER</th><th>TIME</th><th>EXPERT</th><th>ACTION · FINGERPRINT</th></tr>' + h.map((e) => `<tr>
+      <td class="mono"><b>v${e.version}</b></td><td>${time(e.ts)}</td><td><b>${nm(e.expert_name)}</b></td>
+      <td>${ACTION[e.action]} · <span class="mono">${short(e.new, 12)}</span> · ${proofLink(e.explorer, e.sig, 'tx ↗')}</td></tr>`).join('') + '</table>'
+    : '<p class="note" style="padding:10px 14px">No on-chain history.</p>';
+}
+
+function render() {
+  $('treeTitle').textContent = S.org_name;
+  $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', S.cluster === 'mock');
+  $('mockBar').hidden = S.cluster !== 'mock';
+  $('progLink').href = S.program_explorer;
+  const c = S.decisions.reduce((a, d) => ((a[d.proof.status] = (a[d.proof.status] || 0) + 1), a), {});
+  $('sTotal').textContent = S.decisions.filter((d) => d.status !== 'erased').length; $('sOk').textContent = c.ok || 0; $('sBad').textContent = c.tampered || 0;
+
+  $('experts').innerHTML = S.experts.map((e) => `<div class="expert">
+      <div class="avatar ${me === e.name ? 'avatar--me' : ''}">${nm(e.name)[0]}</div>
+      <div><div class="expert__name">${nm(e.name)}</div>
+        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">authorized</span>' : '<span class="bad">revoked</span>'} · ${e.changes} signatures · ${e.explorer ? `<a href="${e.explorer}" target="_blank" rel="noopener">key ↗</a>` : `<span class="mono" title="${e.key}">${short(e.key, 6)}</span>`}</div></div>
+      <div class="expert__btns">${me === e.name ? '<button class="btn btn--sm btn--sel" disabled>Acting</button>' : `<button class="btn btn--glass btn--sm" onclick="pick('${e.name}')">Switch</button>`}
+        ${e.active ? `<button class="btn btn--bad btn--sm" title="Admin action" onclick="revoke('${e.name}', this)">Revoke</button>` : ''}</div></div>`).join('');
+
+  const nodes = Object.fromEntries(S.nodes.map((n) => [n.id, n]));
+  const path = (n) => (n.parent_id ? path(nodes[n.parent_id]) + ' › ' + n.title : n.title);
+  const topics = S.nodes.filter((n) => n.kind !== 'root');
+  if (document.activeElement !== $('newNode')) {
+    const v = $('newNode').value;
+    $('newNode').innerHTML = topics.map((n) => `<option value="${n.id}">${esc(path(n))}</option>`).join('');
+    if (v) $('newNode').value = v;
+  }
+  $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
+    <div class="branch"><div class="branch__path">${esc(path(n))}</div><div class="stack">
+    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || '<p class="note">No records yet. Add the first one on the right.</p>';
+  for (const id of open) loadHistory(id);
+}
+
+function card(d) {
+  const p = d.proof, live = d.status !== 'erased';
+  const meta = p.status === 'ok' || p.status === 'tampered'
+    ? `<span>last signed by <b>${nm(p.last_expert)}</b></span><span>${time(p.updated_at)}</span><span>fingerprint ${short(p.chain_hash, 12)}</span>`
+    : p.status === 'erased' ? '<span>content and salt deleted · only the erase event stays on-chain</span>' : '';
+  const text = editing === d.id
+    ? `<textarea id="edit-${d.id}" aria-label="Edit record">${esc(d.text)}</textarea>`
+    : `<p class="rec__text">${live ? esc(d.text) : 'This record was erased on a GDPR/KVKK request.'}</p>`;
+  const btns = !live ? '' : editing === d.id
+    ? `<button class="btn btn--sm" onclick="save('${d.id}', this)">Save and sign →</button><button class="btn btn--glass btn--sm" onclick="editing=null;render()">Cancel</button>`
+    : `${d.status !== 'approved' ? `<button class="btn btn--sm" onclick="act('${d.id}','approve',this)">Approve</button>` : ''}
+       <button class="btn btn--glass btn--sm" onclick="editing='${d.id}';attacking=null;render()">Edit</button>
+       ${d.status === 'candidate' ? `<button class="btn btn--glass btn--sm" onclick="act('${d.id}','reject',this)">Reject</button>` : ''}
+       <button class="btn btn--glass btn--sm" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? 'Hide history' : 'On-chain history'}</button>
+       <button class="btn btn--glass btn--sm" onclick="act('${d.id}','erase',this)">GDPR erase</button>
+       <button class="link" title="Demo: edits the database directly, bypassing the app" onclick="attacking='${d.id}';editing=null;render()">Simulate attack</button>`;
+  return `<article class="card rec is-${p.status}">
+    <div class="rec__top"><span class="label label--${d.status}">${STATUS[d.status]}</span>${chip(p)}</div>
+    ${text}
+    <div class="rec__meta">${meta}</div>
+    ${p.status === 'tampered' ? `<div class="alarm"><b>No authorized expert signed this text.</b> Database fingerprint <span class="mono">${short(p.local_hash, 12)}</span>, signed version on-chain <span class="mono">${short(p.chain_hash, 12)}</span>. No new version can be written on top of it.</div>` : ''}
+    ${attacking === d.id ? `<div class="attack"><label class="note" for="atk-${d.id}" style="margin-top:0">An attacker bypasses the app and writes straight to the database:</label>
+      <input type="text" id="atk-${d.id}" value="${esc(d.text.replace(/\d+(?=\s*s\b)/, (n) => String(+n + 10)))}">
+      <div class="actions"><button class="btn btn--bad btn--sm" onclick="attack('${d.id}', this)">Write to the database</button><button class="btn btn--glass btn--sm" onclick="attacking=null;render()">Cancel</button></div></div>` : ''}
+    <div class="actions">${attacking === d.id ? '' : btns}</div>
+    ${open.has(d.id) ? `<div class="hist"><div class="hist__bar">ON-CHAIN HISTORY · RECORD ${d.id.slice(0, 8)}</div><div class="scroll-x" id="hist-${d.id}"><p class="note" style="padding:10px 14px">Reading from the chain…</p></div></div>` : ''}
+  </article>`;
+}
+
+async function refresh() {
+  try { S = await API.get('/api/state'); render(); }
+  catch (e) { $('tree').innerHTML = '<p class="note bad">Could not reach the server. Is “uv run kanit serve” running?</p>'; }
+}
+refresh();
+</script>
+</body>
+</html>

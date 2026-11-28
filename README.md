@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Live demo | https://aliandacerdass.github.io/muninn-kanit/ (in-browser simulation, see [What is simulated](#what-is-simulated)) |
+| Live demo | https://aliandacerdass.github.io/muninn-kanit/ : a guided demo in 7 chapters, plus the full app (`app.html`). It runs as an in-browser simulation, see [What is simulated](#what-is-simulated). Run it locally against devnet for real transactions. |
 | Demo video | _added before submission_ |
 | Program (devnet) | `muninn_ledger` · Program ID [`HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5`](https://explorer.solana.com/address/HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5?cluster=devnet) · [deploy transaction](https://explorer.solana.com/tx/5ojVJThLhaeHPkX4Z3meXY5BAbKoeArpn1E33s21tkfGJF5wE4S6A4j1qR3zVDaE3y6MLRPSkjuBuTDiP9iz2j4L?cluster=devnet) |
 | On-chain example | Demo organization [`Drru4mnX…`](https://explorer.solana.com/address/Drru4mnXhfECX72tdh4LYyQKGcNc2BZ1TkFXpVDv6H8Q?cluster=devnet) · an expert-signed [create](https://explorer.solana.com/tx/3dTzmgyqLY6a4m4PCM38XXkiXgVCJKKbX5RpzF6AsA8rYkYPi342WEfEnRKqkpMrVFbR1LfRWjG4591s5fA3kNEd?cluster=devnet) and the [approval](https://explorer.solana.com/tx/64UhdJNkBE37SCCpNky6cU8euo1DRfxGg8XXxWzDbSpLKh8fFWwbkCfw3Keo35LfywzsGiCCmtFfZJXXo3c3i4Cq?cluster=devnet) by a second expert |
@@ -67,7 +67,8 @@ kanit/                         Python: Muninn memory tree + Solana client + demo
   src/kanit/store.py           SQLite memory tree (subset of the Muninn-Core schema)
   src/kanit/service.py         chain first, then database; verify; history
   src/kanit/web.py             FastAPI demo server
-  src/kanit/static/            web UI (index.html) + in-browser simulation (mock.js)
+  src/kanit/static/            web UI: guided demo (index.html), full app (app.html), shared style.css + common.js,
+                               in-browser simulation (mock.js)
   tests/                       pytest: fingerprint unit tests + end-to-end on a local Solana
 scripts/build-site.sh          builds the GitHub Pages live demo into site/
 docs/                          architecture, threat model, costs
@@ -134,7 +135,7 @@ solana program deploy target/deploy/muninn_ledger.so \
 cd kanit
 uv run pytest                            # 8 tests (4 end-to-end against the local Solana)
 uv run kanit setup                       # organization, experts, demo memory tree, all on-chain
-uv run kanit serve                       # http://127.0.0.1:8787
+uv run kanit serve                       # http://127.0.0.1:8787 (guided demo), /app.html (full app)
 ```
 
 For devnet (about 1.1 SOL for the program, 0.15 SOL for the demo keys):
@@ -154,7 +155,7 @@ Live demo build: `bash scripts/build-site.sh` writes `site/`; GitHub Actions pub
 ## What is simulated
 
 - **The live demo page (GitHub Pages)** is an in-browser simulation (`kanit/src/kanit/static/mock.js`). There is no chain and no server behind it. It mirrors the program's change rules, signs with real Ed25519 (WebCrypto; browsers without Ed25519 fall back to a SHA-256 MAC), and computes the same SHA-256 fingerprints as the Python code (checked against `fingerprint.py`). The page says so in a banner.
-- **Demo identities.** In the local demo, one server holds the keys of the admin and of two experts (Ayşe, Mehmet), so a single screen can switch between them. Its admin actions are not authenticated; the server binds to 127.0.0.1 only. In a real deployment each expert's key stays on their own device.
+- **Demo identities.** In the local demo, one server holds the keys of the admin and of three experts (Ayşe, Mehmet, Can), so a single screen can switch between them. Its admin actions are not authenticated; the server binds to 127.0.0.1 only. In a real deployment each expert's key stays on their own device.
 - **Demo data.** "Bursa Kalıp A.Ş." and its records are fictional seed data.
 - **Fees** are paid by each expert key. Fee sponsorship by the organization is on the roadmap.
 
@@ -171,7 +172,7 @@ All code in this repository was written during the Dev3pack hackathon, on 28 Nov
 |---|---|
 | Program + 10 LiteSVM tests | done |
 | Python service + 8 tests (4 end-to-end on a local Solana fork of devnet) | done |
-| Web UI + live simulation on GitHub Pages | done |
+| Web UI: guided demo (7 chapters, each step a real transaction on devnet) + full app; live simulation on GitHub Pages | done |
 | devnet deployment | done, 28 November 2026 (links at the top) |
 | Demo video | pending |
 

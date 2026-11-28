@@ -75,3 +75,6 @@ def test_kvkk_erase_removes_content_and_salt_and_freezes_record(k):
     assert k.store.get_decision(d["id"])["text"] == ""
     assert k.store.salt(d["id"]) is None
     assert k.verify(d["id"])["status"] == "erased"
+    with pytest.raises(ch.ChainError) as e:
+        k.change("ayse", d["id"], ch.EDIT, text="Operator shift note")
+    assert e.value.code == "RecordErased"

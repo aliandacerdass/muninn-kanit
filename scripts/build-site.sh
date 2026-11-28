@@ -7,7 +7,11 @@ OUT="$ROOT/site"
 rm -rf "$OUT" && mkdir -p "$OUT/static"
 cp -R "$SRC/img" "$OUT/static/img"
 cp "$SRC/mock.js" "$OUT/mock.js"
-awk '{ if ($0 == "<script>" && !done) { print "<script src=\"mock.js\"></script>"; done = 1 } print }' "$SRC/index.html" > "$OUT/index.html"
-grep -q 'src="mock.js"' "$OUT/index.html" || { echo "could not inject mock.js" >&2; exit 1; }
+cp "$SRC/style.css" "$SRC/common.js" "$OUT/static/"
+# mock.js must load before common.js, which picks window.KANIT_MOCK as the API
+for page in index.html app.html; do
+  awk '{ if ($0 == "<script src=\"static/common.js\"></script>" && !done) { print "<script src=\"mock.js\"></script>"; done = 1 } print }' "$SRC/$page" > "$OUT/$page"
+  grep -q 'src="mock.js"' "$OUT/$page" || { echo "could not inject mock.js into $page" >&2; exit 1; }
+done
 touch "$OUT/.nojekyll"
 echo "site/ ready"

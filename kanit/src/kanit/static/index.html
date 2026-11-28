@@ -3,350 +3,386 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muninn Proof · expert-signed change history on Solana</title>
-<meta name="description" content="Who changed your company's AI memory, what changed and when? Every change is signed by the expert's own key on Solana. The content never leaves the company.">
+<title>Muninn Proof · guided demo</title>
+<meta name="description" content="Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers. A guided demo: each step sends a real transaction.">
 <link rel="icon" href="static/img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
 <style>
-  /* muninnhq.com design language (Muninn/assets/css/style.css) */
-  :root {
-    --ink:#111110; --ink-2:#1D1C1A; --night-line:#3A3833; --night-line-2:#5A574F;
-    --cream:#F4F2EC; --paper:#FBFAF6; --stone:#E9E6DD; --line:#D9D5CA; --line-2:#CFCABE;
-    --mute-dark:#C9C6BD; --mute:#4A4843; --dot:#6B675E;
-    --gold:#F2B632; --gold-soft:#F6E7B8; --ok:#2E7A4E; --bad:#B2352B;
-    --f-body:'DM Sans','Segoe UI',sans-serif; --f-head:'Nunito','Trebuchet MS',sans-serif;
-    --f-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --gutter:clamp(20px,5vw,72px); --radius:20px;
+  .stage { min-height:calc(100dvh - 190px); padding-bottom:120px; }
+  .fade-in { animation:rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+
+  /* cover */
+  .cover { padding:clamp(28px,6vh,72px) 0 24px; }
+  .cover__h { font-size:clamp(44px,7.4vw,112px); margin:18px 0 14px; }
+  .cover__lead { font-size:clamp(17px,1.5vw,20px); color:var(--mute); max-width:60ch; margin:0 0 30px; }
+  .posters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,26px); }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:30px; }
+
+  /* chapter */
+  .ch { display:grid; grid-template-columns:minmax(0,400px) minmax(0,1fr); gap:clamp(24px,4.5vw,64px); align-items:start; padding:clamp(26px,5vh,56px) 0 12px; }
+  .ch__art { position:sticky; top:96px; }
+  .ch__title { font-size:clamp(34px,4.6vw,62px); margin:14px 0 18px; }
+  .lead { font-size:17px; line-height:1.65; color:var(--mute); max-width:64ch; margin:0 0 12px; }
+  .lead b { color:var(--cream); font-weight:500; }
+  .steps { list-style:none; padding:0; margin:26px 0 18px; display:grid; gap:10px; }
+  .step { display:grid; grid-template-columns:30px minmax(0,1fr); gap:14px; padding:14px 16px; border:1px solid var(--line); border-radius:18px; background:rgba(244,242,236,.02); transition:border-color .3s, background .3s, opacity .3s; }
+  .step__n { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-family:var(--f-mono); font-size:12px; border:1px solid var(--line-2); color:var(--mute); }
+  .step.is-next { border-color:rgba(242,182,50,.45); background:var(--gold-soft); }
+  .step.is-next .step__n { border-color:var(--gold); color:var(--gold); box-shadow:0 0 14px var(--gold-glow); }
+  .step.is-done .step__n { background:var(--gold); border-color:var(--gold); color:#111110; }
+  .step.is-locked { opacity:.45; }
+  .step__head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  .step__label { font-weight:500; }
+  .step__who { display:block; font-family:var(--f-mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); margin-top:2px; }
+  .step__res { font-size:14px; margin-top:10px; color:var(--mute); }
+  .step__res .expected { display:block; margin-top:4px; color:var(--dim); font-size:13px; }
+  .panel { margin-top:6px; }
+  .behind { margin-top:16px; border:1px dashed var(--line-2); border-radius:16px; padding:12px 16px; }
+  .behind summary { cursor:pointer; font-family:var(--f-mono); font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--dim); }
+  .behind code { display:block; margin-top:10px; font-family:var(--f-mono); font-size:12.5px; line-height:1.7; color:var(--mute); white-space:pre-wrap; word-break:break-word; }
+
+  /* panels */
+  .flow { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px; align-items:stretch; }
+  .flow__box { border:1px solid var(--line); border-radius:18px; padding:14px 16px; background:rgba(0,0,0,.25); min-width:0; }
+  .flow__box--gold { border-color:rgba(242,182,50,.4); background:var(--gold-soft); }
+  .flow__box--bad { border-color:rgba(255,107,91,.45); background:var(--bad-soft); }
+  .flow__arrow { align-self:center; font-family:var(--f-mono); font-size:11px; color:var(--dim); text-align:center; }
+  .flow__text { margin:8px 0 6px; font-size:17px; }
+  .fp { margin:8px 0 6px; font-family:var(--f-mono); font-size:12.5px; line-height:1.55; color:var(--gold); word-break:break-all; }
+  .fp--bad { color:var(--bad); }
+  .has { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .has ul { margin:8px 0 0; padding-left:18px; color:var(--mute); font-size:14px; }
+  .answer { margin-top:14px; padding:14px 16px; border-left:3px solid var(--gold); background:rgba(244,242,236,.03); border-radius:0 14px 14px 0; font-size:15px; }
+  .person { display:grid; grid-template-columns:52px 1fr auto; gap:14px; align-items:center; }
+  .avatar { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-family:var(--f-head); font-weight:900; font-size:22px; background:rgba(244,242,236,.08); }
+  .why { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:22px 0; }
+  .why h3 { font-size:18px; margin-bottom:6px; }
+  .why p { margin:0; color:var(--mute); font-size:14.5px; }
+  .placeholder { color:var(--dim); font-size:14px; text-align:center; padding:26px 16px; border:1px dashed var(--line-2); border-radius:18px; }
+
+  /* the rail: 4Vision-style timeline */
+  .rail { position:fixed; left:0; right:0; bottom:12px; z-index:40; }
+  .rail__in { display:flex; align-items:center; gap:14px; padding:10px 12px; background:rgba(17,17,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line-2); border-radius:20px; }
+  .track { position:relative; flex:1; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:center; min-width:0; }
+  .track__line, .track__fill { position:absolute; left:6.25%; height:2px; top:9px; border-radius:2px; }
+  .track__line { right:6.25%; background:var(--line-2); }
+  .track__fill { background:linear-gradient(90deg, var(--gold), #F7DDA0 60%, var(--cream)); box-shadow:0 0 12px var(--gold-glow); transition:width .5s cubic-bezier(.2,.7,.2,1); }
+  .dot { position:relative; display:grid; justify-items:center; gap:6px; background:none; border:0; padding:0; color:var(--dim); cursor:pointer; font:inherit; min-width:0; }
+  .dot i { width:20px; height:20px; border-radius:50%; background:#141412; border:2px solid var(--line-3); transition:all .3s; }
+  .dot span { font-family:var(--f-mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; }
+  .dot.is-past i { border-color:var(--gold); background:var(--gold); }
+  .dot.is-now i { border-color:var(--cream); background:var(--cream); box-shadow:0 0 0 5px rgba(244,242,236,.12), 0 0 18px rgba(244,242,236,.6); }
+  .dot.is-now span { color:var(--cream); }
+  .sim { margin-top:14px; font-size:13px; color:var(--dim); }
+
+  @media (max-width:900px) {
+    .ch { grid-template-columns:1fr; } .ch__art { position:static; max-width:380px; width:100%; }
+    .posters { grid-template-columns:1fr; max-width:420px; }
+    .flow { grid-template-columns:1fr; } .flow__arrow { padding:2px 0; }
   }
-  * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--f-body); -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:1320px; margin:0 auto; padding:0 var(--gutter); }
-  h1,h2,h3 { font-family:var(--f-head); margin:0; text-wrap:balance; }
-  a { color:inherit; }
-  .mono { font-family:var(--f-mono); }
-  .eyebrow { font-size:13px; font-weight:700; letter-spacing:3px; color:var(--mute); text-transform:uppercase; }
-  .eyebrow--dot { display:flex; align-items:center; gap:10px; }
-  .eyebrow--dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--gold); }
-  .dark .eyebrow { color:var(--gold); }
-
-  .site-header { position:sticky; top:0; z-index:60; background:var(--ink); border-bottom:1px solid var(--night-line); }
-  .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:16px 0; }
-  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--cream); }
-  .brand img:first-child { width:40px; height:auto; } .brand img:nth-child(2) { width:94px; height:auto; }
-  .brand__tag { font-family:var(--f-head); font-weight:900; font-size:15px; color:var(--ink); background:var(--gold); padding:3px 10px; border-radius:8px; margin-left:4px; }
-  .net { display:flex; align-items:center; gap:14px; color:var(--mute-dark); font-size:14px; }
-  .net__live { display:flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:13px; }
-  .net__live::before { content:""; width:8px; height:8px; border-radius:50%; background:#5BD08A; box-shadow:0 0 0 4px rgba(91,208,138,.15); }
-  .net a { color:var(--cream); text-decoration:none; border-bottom:1px solid var(--night-line-2); }
-  .net a:hover { border-color:var(--gold); }
-  .net__live--mock::before { background:var(--gold); box-shadow:0 0 0 4px rgba(242,182,50,.18); }
-  .mockbar { background:var(--gold-soft); border-bottom:1px solid #E8D28E; font-size:14px; }
-  .mockbar__in { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:10px 0; flex-wrap:wrap; }
-  .mockbar .btn { padding:6px 12px; font-size:13px; }
-
-  .dark { background:var(--ink); color:var(--cream); }
-  .hero { padding:56px 0 64px; }
-  .hero__grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:48px; align-items:end; }
-  .hero h1 { font-size:clamp(38px,4.6vw,64px); font-weight:900; line-height:1.04; letter-spacing:-1px; margin:18px 0; }
-  .hero h1 em { font-style:normal; color:var(--gold); }
-  .lead { font-size:clamp(17px,1.35vw,19px); line-height:1.55; color:var(--mute-dark); max-width:640px; margin:0; }
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--night-line); border-radius:var(--radius); overflow:hidden; }
-  .stat { padding:22px 20px; border-right:1px solid var(--night-line); }
-  .stat:last-child { border-right:0; }
-  .stat b { display:block; font-family:var(--f-head); font-weight:900; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; }
-  .stat span { font-size:13px; color:var(--mute-dark); }
-  .stat--ok b { color:#5BD08A; } .stat--bad b { color:#FF8A80; }
-
-  .body { padding:48px 0 80px; }
-  .layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:32px; align-items:start; }
-  .tree-head h2 { font-size:clamp(28px,2.6vw,38px); font-weight:900; letter-spacing:-.5px; margin-top:8px; }
-  .branch { margin-top:28px; }
-  .branch__path { font-family:var(--f-mono); font-size:13px; color:var(--dot); margin-bottom:10px; display:flex; gap:8px; align-items:center; }
-  .branch__path::before { content:""; width:14px; height:1px; background:var(--line-2); }
-  .stack { display:grid; gap:14px; }
-
-  .card { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; transition:border-color .2s; }
-  .card:hover { border-color:var(--line-2); }
-  .card--ink { background:var(--ink); color:var(--cream); border-color:var(--ink); }
-  .card h3 { font-size:18px; font-weight:800; }
-
-  .rec__top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
-  .rec__text { font-size:19px; line-height:1.45; margin:12px 0 10px; max-width:720px; }
-  .rec__meta { font-family:var(--f-mono); font-size:12.5px; color:var(--dot); display:flex; flex-wrap:wrap; gap:4px 14px; }
-  .rec__meta b { color:var(--ink); }
-  .rec.is-tampered { border-color:var(--bad); background:#FFF8F6; }
-  .rec.is-erased .rec__text { color:var(--dot); font-style:italic; }
-  .label { display:inline-block; font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:4px 10px; border-radius:8px; background:var(--stone); color:var(--mute); }
-  .label--approved { background:#E3EFE7; color:var(--ok); } .label--rejected { background:#F6E3E0; color:var(--bad); } .label--candidate { background:var(--gold-soft); color:#7A5A0B; }
-
-  .stamp { display:inline-block; padding:3px 12px; border:4px double currentColor; border-radius:6px; font-family:var(--f-head); font-size:16px; font-weight:900; letter-spacing:2.5px; transform:rotate(-4deg); white-space:nowrap; text-transform:uppercase; }
-  .stamp small { display:block; font-family:var(--f-mono); font-size:10px; letter-spacing:1px; text-align:center; }
-  .stamp--ok { color:var(--ok); } .stamp--bad { color:var(--bad); } .stamp--mute { color:var(--dot); }
-
-  .alarm { margin-top:14px; padding:12px 14px; border-radius:12px; background:#FBE9E6; border:1px solid #EBC3BD; color:#5E1D17; font-size:14.5px; }
-  .alarm .mono { font-size:12px; }
-
-  .btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 18px; border:0; border-radius:12px; background:var(--gold); color:var(--ink); font-family:var(--f-head); font-size:15px; font-weight:800; white-space:nowrap; cursor:pointer; transition:background .15s, transform .15s, border-color .15s; }
-  .btn:hover { background:#F5C451; } .btn:active { transform:translateY(1px); }
-  .btn:focus-visible, .link:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
-  .btn--line { background:transparent; border:1px solid var(--line-2); color:var(--ink); }
-  .btn--line:hover { background:var(--stone); border-color:var(--dot); }
-  .btn--sel { background:var(--ink); color:var(--cream); opacity:1 !important; cursor:default !important; }
-  .btn--warn { background:transparent; border:1px solid #E3B5AE; color:var(--bad); }
-  .btn--warn:hover { background:#FBE9E6; }
-  .btn:disabled { opacity:.5; cursor:progress; }
-  .link { background:none; border:0; padding:0; font:inherit; font-size:13.5px; color:var(--bad); text-decoration:underline dashed; text-underline-offset:4px; cursor:pointer; }
-  .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; }
-  .actions .link { margin-left:auto; }
-
-  textarea, select { width:100%; background:var(--paper); color:var(--ink); border:1px solid var(--line-2); border-radius:12px; padding:11px 13px; font:inherit; }
-  textarea { min-height:84px; resize:vertical; }
-  textarea:focus, select:focus { outline:2px solid var(--gold); border-color:var(--gold); }
-
-  .side { display:grid; gap:16px; position:sticky; top:92px; }
-  .expert { display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
-  .expert:first-of-type { border-top:0; }
-  .avatar { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-family:var(--f-head); font-weight:900; font-size:18px; background:var(--stone); }
-  .avatar--me { background:var(--gold); }
-  .expert__name { font-family:var(--f-head); font-weight:800; font-size:16px; }
-  .expert__meta { font-size:12.5px; color:var(--dot); }
-  .ok { color:var(--ok); } .bad { color:var(--bad); }
-  .expert__btns { display:grid; gap:6px; }
-  .expert__btns .btn { padding:7px 12px; font-size:13px; }
-  .note { font-size:13px; color:var(--dot); margin:4px 0 6px; }
-  .has { display:grid; grid-template-columns:1fr auto; gap:6px 12px; font-size:14px; margin-top:12px; }
-  .has span:nth-child(even) { font-family:var(--f-mono); font-size:12px; font-weight:700; }
-  .yes { color:#5BD08A; } .no { color:#FF8A80; }
-
-  .shot { overflow:hidden; background:#F3F2EE; border:1px solid var(--line); border-radius:16px; box-shadow:0 28px 56px -32px rgba(17,17,16,.45); }
-  .shot__bar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--ink); color:var(--mute-dark); font-family:var(--f-mono); font-size:12.5px; }
-  .shot__bar::before { content:""; flex-shrink:0; width:8px; height:8px; border-radius:50%; background:var(--gold); }
-  .log { max-height:280px; overflow:auto; font-family:var(--f-mono); font-size:12.5px; }
-  .log div { padding:9px 14px; border-top:1px solid var(--line); }
-  .log div:first-child { border-top:0; }
-  .timeline { margin-top:16px; box-shadow:none; }
-  .timeline table { width:100%; border-collapse:collapse; font-size:13px; }
-  .timeline th { text-align:left; font-family:var(--f-mono); font-size:11px; letter-spacing:1px; color:var(--dot); padding:8px 12px; background:#fff; border-bottom:1px solid var(--line); }
-  .timeline td { padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
-  .timeline tr:last-child td { border-bottom:0; }
-  .timeline .mono { font-size:12px; color:var(--mute); }
-
-  footer { padding:28px 0; color:var(--mute-dark); font-size:13px; }
-  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-
-  @media (max-width:1020px) { .layout, .hero__grid { grid-template-columns:1fr; } .side { position:static; } }
-  @media (max-width:560px) { .stats { grid-template-columns:1fr; } .stat { border-right:0; border-bottom:1px solid var(--night-line); } .net a { display:none; } .actions .link { margin-left:0; } }
-  @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+  @media (max-width:640px) {
+    .dot span { display:none; } .rail__in { gap:8px; } .rail .btn { padding:9px 12px; }
+    .has, .why { grid-template-columns:1fr; }
+    .person { grid-template-columns:44px 1fr; } .person .chip { grid-column:1 / -1; justify-self:start; }
+  }
 </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap topbar">
-    <a class="brand" href="https://muninnhq.com" target="_blank" aria-label="Muninn">
-      <img src="static/img/kuzgun-beyaz.png" alt="" width="40" height="37">
-      <img src="static/img/muninn-yazi.svg" alt="Muninn" width="94" height="20">
-      <span class="brand__tag">Proof</span>
-    </a>
-    <div class="net"><span class="net__live" id="cluster">connecting…</span><a id="progLink" target="_blank">program</a><a id="orgLink" target="_blank">organization account</a></div>
-  </div>
-</header>
-<div class="mockbar" id="mockBar" hidden>
-  <div class="wrap mockbar__in">
-    <span><b>Live simulation.</b> The Solana program's rules run in your browser; signatures are real Ed25519, fingerprints real SHA-256. The real Anchor program and the devnet setup are on GitHub.</span>
-    <button class="btn btn--line" onclick="KANIT_MOCK.reset().then(refresh)">Reset demo</button>
-  </div>
-</div>
+<header class="wrap top"><div class="top__in">
+  <a class="brand" href="#0" aria-label="Muninn Proof, start">
+    <img src="static/img/kuzgun-beyaz.png" alt="" width="34" height="31"><img src="static/img/muninn-yazi.svg" alt="Muninn" width="84" height="18"><span class="brand__tag">Proof</span>
+  </a>
+  <nav class="nav">
+    <span class="net" id="net">connecting…</span>
+    <a href="#0" aria-current="page" class="hide-sm">Guided demo</a>
+    <a href="app.html">Full app</a>
+    <a href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener" class="hide-sm">GitHub ↗</a>
+  </nav>
+</div></header>
 
-<section class="dark hero">
-  <div class="wrap hero__grid">
-    <div>
-      <div class="eyebrow eyebrow--dot">Solana · Expert-signed · Content stays in-house</div>
-      <h1>Who changed what, and <em>when</em>?</h1>
-      <p class="lead">Every change to Muninn's shared memory is signed on Solana by the expert's own device key. Only a fingerprint goes on-chain, never the text. If someone edits the database behind the app's back, Muninn catches it.</p>
-    </div>
-    <div class="stats" aria-live="polite">
-      <div class="stat"><b id="sTotal">–</b><span>memory records</span></div>
-      <div class="stat stat--ok"><b id="sOk">–</b><span>match the chain</span></div>
-      <div class="stat stat--bad"><b id="sBad">–</b><span>tampered</span></div>
-    </div>
-  </div>
-</section>
+<main class="wrap stage" id="stage" aria-live="polite"><p class="note" style="padding:60px 0">Loading…</p></main>
 
-<main class="body">
-  <div class="wrap layout">
-    <section aria-labelledby="treeTitle">
-      <div class="tree-head"><div class="eyebrow">Memory tree</div><h2 id="treeTitle">…</h2></div>
-      <div id="tree"><p class="note">Reading from the chain…</p></div>
-    </section>
+<nav class="rail" aria-label="Chapters"><div class="wrap"><div class="rail__in">
+  <button class="btn btn--glass btn--sm" id="prev" aria-label="Previous chapter">←</button>
+  <div class="track" id="track"><div class="track__line"></div><div class="track__fill" id="fill"></div></div>
+  <button class="btn btn--sm" id="next" aria-label="Next chapter">Next →</button>
+</div></div></nav>
 
-    <aside class="side">
-      <div class="card">
-        <h3>Acting expert</h3>
-        <p class="note">Each expert's key lives on their own device. They sign every change.</p>
-        <div id="experts"></div>
-      </div>
-      <div class="card">
-        <h3>New memory record</h3>
-        <label class="note" for="newNode" style="display:block;margin-top:10px">Branch</label>
-        <select id="newNode"></select>
-        <label class="note" for="newText" style="display:block;margin-top:10px">Knowledge</label>
-        <textarea id="newText" placeholder="e.g. Mold K-12 cooling time never goes below 8 s."></textarea>
-        <div class="actions"><button class="btn" onclick="create(this)">Save and sign</button></div>
-      </div>
-      <div class="card card--ink">
-        <h3>What is on-chain?</h3>
-        <div class="has">
-          <span>Fingerprint (32 bytes)</span><span class="yes">YES</span>
-          <span>Expert key and signature</span><span class="yes">YES</span>
-          <span>Time and version</span><span class="yes">YES</span>
-          <span>Record text</span><span class="no">NO</span>
-          <span>Expert and company names</span><span class="no">NO</span>
-          <span>Raw record ID</span><span class="no">NO</span>
-        </div>
-      </div>
-      <div class="shot">
-        <div class="shot__bar">Transaction log · verifiable on Explorer</div>
-        <div class="log" id="log"><div>No transactions yet.</div></div>
-      </div>
-    </aside>
-  </div>
-</main>
-
-<footer class="dark">
-  <div class="wrap"><span>Muninn Proof · hackathon demo · MIT</span><span>The expert's knowledge, with their approval, for everyone. Now with proof.</span></div>
-</footer>
-
+<script src="static/common.js"></script>
 <script>
-const API = window.KANIT_MOCK || {
-  get: async (p) => (await fetch(p)).json(),
-  post: async (p, b) => (await fetch(p, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(b) })).json(),
-};
-const proofLink = (explorer, sig) => explorer ? `<a href="${explorer}" target="_blank">signed tx</a>` : `<span class="mono" title="${sig}">sig ${sig.slice(0, 10)}…</span>`;
-const NAMES = { ayse: ['Ayşe', 'Quality engineer'], mehmet: ['Mehmet', 'Quality lead'] };
-const STATUS = { candidate:'Candidate', approved:'Approved', rejected:'Rejected', erased:'Erased' };
-const ACTION = { create:'created', edit:'edited', approve:'approved', reject:'rejected', move:'moved', erase:'erased (GDPR/KVKK)' };
-const MSG = {
-  StaleHead:'Rejected on-chain (StaleHead): the record in the database does not match the signed version on-chain. No new version can be built on tampered data.',
-  ExpertInactive:'Rejected on-chain (ExpertInactive): this expert\'s authorization was revoked by the organization.',
-  AccountNotInitialized:'Rejected on-chain: this key is not a registered expert of the organization.',
-  RecordErased:'This record was erased (GDPR/KVKK) and is frozen.',
-};
-let S = null, me = localStorage.getItem('kanit-expert') || 'ayse', open = new Set(), editing = null;
-const $ = (id) => document.getElementById(id);
-const nm = (n) => (NAMES[n] || [n])[0];
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-const time = (ts) => new Date(ts * 1000).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-const clock = () => new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+const K12 = 'Mold K-12', SHIFT = 'Shift handover';
+const T = { v1: 'Mold K-12 cycle time is 42 s.', v2: 'Mold K-12 cycle time is 45 s.', can: 'Mold K-12 ejector pins replaced. Next check after 50,000 cycles.',
+  canTry: 'Mold K-12 cycle time is 40 s.', attack: 'Mold K-12 cycle time is 52 s.', onTop: 'Mold K-12 cycle time is 48 s.',
+  note: 'Operator Elif K. completed Mold K-12 training on 28 Nov.' };
+const KEY = 'muninn-story-v1';
+let S = null, at = 0, busy = false;
+let ST = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+ST.done = ST.done || {};
+const persist = () => { try { sessionStorage.setItem(KEY, JSON.stringify(ST)); } catch {} };
+const mock = () => S && S.cluster === 'mock';
+const dec = (id) => S.decisions.find((d) => d.id === id);
+const node = (title) => (S.nodes.find((n) => n.title === title) || S.nodes.find((n) => n.kind !== 'root')).id;
+const expert = (n) => S.experts.find((e) => e.name === n) || {};
+const sent = () => mock() ? 'a simulated transaction, right in your browser' : 'a real Solana devnet transaction';
 
-function log(html) {
-  const box = $('log'); if (box.dataset.used !== '1') { box.innerHTML = ''; box.dataset.used = '1'; }
-  const d = document.createElement('div'); d.innerHTML = `<span style="color:var(--dot)">${clock()}</span> ${html}`; box.prepend(d);
+// ---- result lines ----
+const signed = (r, text) => `<span class="ok">✓</span> ${text} · ${proofLink(r.explorer, r.sig)}`;
+const rejected = (r, why) => `<span class="bad">✗ Rejected on-chain · <span class="mono">${esc(r.code)}</span></span><span class="expected">${why}</span>`;
+function expect(r, code, why) { // a rejection is the point of this step
+  if (r.ok) return { html: '<span class="bad">Unexpected: the change was accepted.</span>' };
+  return r.code === code ? { html: rejected(r, why) } : { fail: r.code };
+}
+const okOr = (r, text) => (r.ok ? { html: r.sig ? signed(r, text) : `<span class="ok">✓</span> ${text}` } : { fail: r.code });
+
+// ---- chapters ----
+const CH = [
+  { label: 'Start', cover: true },
+  { label: 'Problem', art: 'doc', tag: 'Audit day', ptitle: 'Who changed it?', psub: '42 s → 45 s. Nobody remembers.', pfoot: () => `${K12} · ${esc(S.org_name)}`,
+    title: '42 s became 45 s. Who changed it?',
+    lead: () => `<p class="lead">A quality team keeps its know-how in <b>Muninn</b>, a company AI memory that experts approve. A record says <b>${K12} runs at a 42 s cycle</b>. One day it says 45 s. Months later a batch fails, and the audit asks four questions: <b>who</b> changed it, <b>what</b> was it before, <b>when</b>, and was the database <b>edited behind the app's back</b>?</p>
+      <p class="lead">Today the only evidence is the database's own log, and anyone with database access can rewrite it. Muninn Proof answers all four questions with Solana. Every button in this story sends ${sent()}.</p>` },
+  { label: 'Fingerprint', art: 'fingerprint', tag: 'Salt · SHA-256 · 32 bytes', ptitle: 'Fingerprint', psub: 'The text stays home.', pfoot: () => 'Only 32 bytes go to Solana',
+    title: 'Only a fingerprint leaves the company.',
+    lead: () => `<p class="lead"><b>Ayşe</b>, a quality engineer, saves the record. The text stays in the company's database. Solana receives only a <b>fingerprint</b>: a salted SHA-256 hash, 32 bytes. The salt never leaves the company, so nobody can guess the text from the fingerprint.</p>`,
+    steps: [{ label: `Ayşe saves “${T.v1}”`, who: 'Signed with Ayşe’s key', run: async () => {
+      const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(K12), text: T.v1 });
+      if (r.ok && r.decision) { ST.rec = r.decision.id; ST.done = { 2: ST.done[2] }; }
+      return okOr(r, 'Ayşe signed the first version');
+    } }],
+    panel: () => {
+      const d = ST.rec && dec(ST.rec);
+      if (!d) return '<div class="placeholder">The record and its fingerprint appear here.</div>';
+      const p = d.proof;
+      return `<div class="flow">
+        <div class="flow__box"><span class="tag">In the company's database</span><p class="flow__text">“${esc(d.text)}”</p><span class="note">+ salt: 32 random bytes, kept here</span></div>
+        <div class="flow__arrow">sha256(salt ‖ record)<br>→</div>
+        <div class="flow__box flow__box--gold"><span class="tag">On Solana</span><p class="fp">${p.chain_hash || ''}</p><span class="note">v${p.version} · signed by ${nm(p.last_expert)} · ${p.updated_at ? time(p.updated_at) : ''}</span></div>
+      </div>
+      <div class="has card"><div><span class="tag">On-chain</span><ul><li>fingerprint (32 bytes)</li><li>expert key and signature</li><li>time and version</li></ul></div>
+        <div><span class="tag">Never on-chain</span><ul><li>the record text</li><li>expert and company names</li><li>the raw record ID</li></ul></div></div>`;
+    },
+    behind: () => `record_change(\n  record_id = sha256("muninn-record:" + id),\n  action    = CREATE,\n  prev_hash = 0x00…00,\n  new_hash  = ${ST.rec && dec(ST.rec) ? dec(ST.rec).proof.chain_hash.slice(0, 16) + '…' : 'sha256(salt ‖ record)'}\n)  signed by Ayşe's device key` },
+  { label: 'Signed', art: 'chain', tag: 'Who · What · When', ptitle: 'Signed', psub: 'Every change, every expert.', pfoot: () => 'v1 → v2 → v3',
+    title: 'Every change is signed by a person.',
+    lead: () => `<p class="lead">Ayşe changes the cycle time to <b>45 s</b>. <b>Mehmet</b>, the quality lead, approves it. Each change is a transaction signed with that expert's own key. The program accepts a change only if it quotes the current fingerprint, so the versions form one chain that cannot fork.</p>`,
+    needs: 'rec',
+    steps: [
+      { label: `Ayşe changes it to “${T.v2}”`, who: 'Signed with Ayşe’s key', run: async () => okOr(await API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: T.v2 }), 'Ayşe signed version 2') },
+      { label: 'Mehmet approves the change', who: 'Signed with Mehmet’s key', run: async () => okOr(await API.post(`/api/decisions/${ST.rec}/approve`, { expert: 'mehmet' }), 'Mehmet signed version 3') },
+    ],
+    panel: async () => {
+      if (!ST.rec) return '<div class="placeholder">Save the record in chapter 2 first.</div>';
+      const h = await API.get(`/api/decisions/${ST.rec}/history`);
+      if (!Array.isArray(h) || !h.length) return '<div class="placeholder">Reading the history from the chain…</div>';
+      const by = (a) => h.find((e) => e.action === a);
+      const ed = by('edit'), ap = by('approve');
+      return `<div class="card scroll-x" style="padding:6px 8px"><table class="tbl"><tr><th>VER</th><th>EXPERT</th><th>ACTION</th><th>TIME</th><th>FINGERPRINT</th><th>PROOF</th></tr>
+        ${h.map((e) => `<tr><td class="mono"><b>v${e.version}</b></td><td><b>${nm(e.expert_name)}</b></td><td>${ACTION[e.action]}</td><td>${time(e.ts)}</td><td class="mono">${short(e.new, 12)}</td><td>${proofLink(e.explorer, e.sig, 'tx ↗')}</td></tr>`).join('')}</table></div>
+        ${ed ? `<div class="answer"><b>The audit's answer:</b> ${nm(ed.expert_name)} changed the record at ${time(ed.ts)}${ap ? `, and ${nm(ap.expert_name)} approved it at ${time(ap.ts)}` : ''}. The previous version's fingerprint is part of the chain, and Solana timestamps every signature.</div>` : ''}`;
+    },
+    behind: () => 'record_change(record_id, EDIT,    prev_hash = v1, new_hash = v2)  signed by Ayşe\nrecord_change(record_id, APPROVE, prev_hash = v2, new_hash = v3)  signed by Mehmet\n\nThe program checks: the signer is an active expert of this organization,\nand require!(prev_hash == record.head_hash, StaleHead).' },
+  { label: 'Access', art: 'key', tag: 'Admin · Revoke', ptitle: 'Access ends', psub: 'Old signatures stay.', pfoot: () => 'Can · maintenance contractor',
+    title: 'When access ends, it ends on-chain.',
+    lead: () => `<p class="lead"><b>Can</b> is a maintenance contractor. While his contract runs, he signs his own notes. When it ends, the admin revokes his key <b>on-chain</b>. From then on the program rejects anything he signs. His past signatures stay valid and attributable.</p>`,
+    needs: 'rec',
+    steps: [
+      { label: `Can logs “${T.can}”`, who: 'Signed with Can’s key', skip: () => !expert('can').active, run: async () => {
+        const r = await API.post('/api/decisions', { expert: 'can', node_id: node(K12), text: T.can });
+        return okOr(r, 'Can signed a maintenance note');
+      } },
+      { label: 'The admin revokes Can’s access', who: 'Signed with the admin key', skip: () => !expert('can').active, run: async () => okOr(await API.post('/api/experts/can/revoke', {}), 'Can’s key was revoked on-chain') },
+      { label: `Can tries to change the cycle time to 40 s`, who: 'Signed with Can’s revoked key', run: async () => expect(
+        await API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'can', text: T.canTry }), 'ExpertInactive',
+        'That is the point: a revoked key cannot write, no matter who runs the server.') },
+    ],
+    panel: () => { const e = expert('can'); return `<div class="card person">
+      <div class="avatar">C</div>
+      <div><b>Can</b> <span class="note">· maintenance contractor</span><div class="note" style="margin:2px 0 0">${e.changes || 0} signed change${e.changes === 1 ? '' : 's'} on record · key ${e.explorer ? `<a class="txlink" href="${e.explorer}" target="_blank" rel="noopener">${short(e.key, 8)} ↗</a>` : `<span class="mono">${short(e.key, 8)}</span>`}</div></div>
+      ${e.active ? '<span class="chip chip--ok">Authorized</span>' : '<span class="chip chip--bad">Revoked</span>'}</div>`; },
+    behind: () => 'revoke_expert()  signed by the admin  →  Expert { active: false, revoked_at }\n\nrecord_change(…)  signed by Can\n  #[account(constraint = expert.active @ ExpertInactive)]  →  rejected' },
+  { label: 'Tamper', art: 'crack', tag: 'Database ≠ chain', ptitle: 'Caught', psub: 'A secret edit can’t hide.', pfoot: () => 'StaleHead',
+    title: 'A secret database edit gets caught.',
+    lead: () => `<p class="lead">Someone with database access edits the record directly: <b>45 s becomes 52 s</b>. Nothing goes on-chain. <b>Verify</b> recomputes the fingerprint and compares it with the last signed one. They don't match. And nobody can sign a new version on top of the tampered text.</p>`,
+    needs: 'rec',
+    steps: [
+      { label: `Edit the database directly: “${T.attack}”`, who: 'No key · bypasses the app', run: async () => {
+        const r = await API.post(`/api/decisions/${ST.rec}/tamper`, { text: T.attack });
+        return r.ok ? { html: '<span class="bad">!</span> The database now says 52 s. Nothing was sent to Solana.' } : { fail: r.code };
+      } },
+      { label: 'Verify the record against Solana', who: 'Read-only · no signature', run: async () => {
+        S = await API.get('/api/state'); const p = dec(ST.rec).proof;
+        return p.status === 'tampered' ? { html: '<span class="bad">✗ Tampered</span> · the database fingerprint does not match the last signed one.' } : { html: `Status: ${p.status}` };
+      } },
+      { label: `Ayşe tries to sign “${T.onTop}” on top`, who: 'Signed with Ayşe’s key', run: async () => expect(
+        await API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: T.onTop }), 'StaleHead',
+        'The program only builds on the signed version. Tampered data is a dead end.') },
+    ],
+    panel: () => {
+      const d = ST.rec && dec(ST.rec); if (!d) return '';
+      const p = d.proof, bad = p.status === 'tampered';
+      return `<div class="flow">
+        <div class="flow__box ${bad ? 'flow__box--bad' : ''}"><span class="tag">Database now</span><p class="flow__text">“${esc(d.text)}”</p><p class="fp ${bad ? 'fp--bad' : ''}">${p.local_hash || ''}</p></div>
+        <div class="flow__arrow">${bad ? '≠' : '='}</div>
+        <div class="flow__box flow__box--gold"><span class="tag">Last signed on Solana · v${p.version}</span><p class="flow__text">by ${nm(p.last_expert)}</p><p class="fp">${p.chain_hash || ''}</p></div>
+      </div><div style="margin-top:12px">${chip(p)}</div>`;
+    },
+    behind: () => 'verify:  sha256(salt ‖ database record)  vs  RecordHead.head_hash\n\nrecord_change(record_id, EDIT, prev_hash = <fingerprint of the tampered text>, …)\n  require!(prev_hash == record.head_hash, StaleHead)  →  rejected' },
+  { label: 'Erase', art: 'fade', tag: 'GDPR · KVKK', ptitle: 'Forgotten', psub: 'Content and salt deleted.', pfoot: () => 'Record frozen on-chain',
+    title: 'Erased means erased.',
+    lead: () => `<p class="lead">A record names a person, and that person asks to be forgotten. Erasing deletes the text <b>and the salt</b> in the database, and closes the record on-chain with an empty fingerprint. The old fingerprint can no longer be linked to anything, and the record is frozen.</p>`,
+    steps: [
+      { label: `Ayşe saves “${T.note}”`, who: 'Signed with Ayşe’s key', run: async () => {
+        const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(SHIFT), text: T.note });
+        if (r.ok && r.decision) ST.note = r.decision.id;
+        return okOr(r, 'Ayşe signed the note');
+      } },
+      { label: 'Elif asks to be forgotten: erase', who: 'Signed with Ayşe’s key', run: async () => okOr(await API.post(`/api/decisions/${ST.note}/erase`, { expert: 'ayse' }), 'Erased: text and salt deleted, record closed on-chain') },
+      { label: 'Anyone tries to write to it again', who: 'Signed with Ayşe’s key', run: async () => expect(
+        await API.post(`/api/decisions/${ST.note}/edit`, { expert: 'ayse', text: T.note }), 'RecordErased',
+        'An erased record is frozen for good.') },
+    ],
+    panel: () => {
+      const d = ST.note && dec(ST.note);
+      if (!d) return '<div class="placeholder">The note appears here.</div>';
+      const p = d.proof, gone = d.status === 'erased';
+      return `<div class="flow">
+        <div class="flow__box"><span class="tag">In the company's database</span><p class="flow__text">${gone ? '<span class="note">(empty) · salt deleted</span>' : `“${esc(d.text)}”`}</p></div>
+        <div class="flow__arrow">→</div>
+        <div class="flow__box ${gone ? '' : 'flow__box--gold'}"><span class="tag">On Solana · v${p.version || 1}</span><p class="fp" style="${gone ? 'color:var(--dim)' : ''}">${gone ? '00'.repeat(32) : p.chain_hash || ''}</p><span class="note">${gone ? 'the earlier fingerprint points to nothing without the salt' : ''}</span></div>
+      </div><div style="margin-top:12px">${chip(p)}</div>`;
+    },
+    behind: () => 'record_change(record_id, ERASE, prev_hash = v1, new_hash = 0x00…00)\n  require!(action != ERASE || new_hash == 0, EraseMustClearFingerprint)\n\nAny later change:\n  require!(record.last_action != ERASE, RecordErased)  →  rejected' },
+  { label: 'Solana', art: 'network', tag: 'Why Solana', ptitle: 'Why Solana', psub: 'A signature is an identity.', pfoot: () => '0.000005 SOL per change',
+    title: 'Why Solana?', why: true },
+];
+
+// ---- rendering ----
+function stepsDone(i) { return ST.done[i] || []; }
+function poster(c, cls = '') {
+  return `<div class="poster ${cls}"><canvas data-art="${c.art}"></canvas>
+    <span class="tag">${c.tag}</span><h2 class="poster__title glow display" style="margin-top:12px">${c.ptitle}</h2>
+    <p class="poster__sub">${c.psub}</p><div class="poster__foot">${c.pfoot()}</div></div>`;
 }
 
-async function call(url, body, label, btn) {
-  if (btn) btn.disabled = true;
-  try {
-    const r = await API.post(url, body || {});
-    if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · ${proofLink(r.explorer, r.sig)}`);
-    else if (r.ok) log(`<span class="bad">!</span> ${label}`);
-    else log(`<span class="bad">✗ ${MSG[r.code] || r.code}</span>`);
-  } catch (e) { log('<span class="bad">✗ Could not reach the server.</span>'); }
-  if (btn) btn.disabled = false;
-  await refresh();
+function coverHTML() {
+  const P = (art, tag, t, sub, foot) => poster({ art, tag, ptitle: t, psub: sub, pfoot: () => foot });
+  return `<section class="cover fade-in">
+    <span class="tag">Quality teams · Manufacturers · Solana</span>
+    <h1 class="cover__h glow display">Who changed what,<br>and <span class="gold">when?</span></h1>
+    <p class="cover__lead">Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.</p>
+    <div class="posters">
+      ${P('raven', 'Muninn · Proof', 'Muninn Proof', 'Expert-signed memory on Solana.', `${esc(S.org_name)} · demo`)}
+      ${P('chain', 'Who · What · When', 'Signed', 'Every change carries the expert’s key.', 'v1 → v2 → v3')}
+      ${P('fingerprint', 'Private by design', 'In-house', 'Only a 32-byte fingerprint leaves.', 'Text, names, IDs stay home')}
+    </div>
+    <div class="cta"><button class="btn" onclick="go(1)">Start the story →</button><a class="btn btn--glass" href="app.html">Open the full app ↗</a>
+      <span class="note">7 short chapters · each button sends ${sent()}</span></div>
+  </section>`;
 }
 
-const create = (btn) => { const t = $('newText').value.trim(); if (!t) { $('newText').focus(); return; }
-  call('/api/decisions', { expert: me, node_id: $('newNode').value, text: t }, `${nm(me)} created a record`, btn).then(() => $('newText').value = ''); };
-const act = (id, action, btn, extra = {}) => call(`/api/decisions/${id}/${action}`, { expert: me, ...extra }, `${nm(me)} ${ACTION[action]} a record`, btn);
-const save = (id, btn) => { const t = $('edit-' + id).value; editing = null; act(id, 'edit', btn, { text: t }); };
-const tamper = (id, btn) => { const t = prompt('An attacker bypasses the app and silently changes the text in the database to:', 'Mold K-12 cycle time is 52 s.');
-  if (t) call(`/api/decisions/${id}/tamper`, { text: t }, 'Database edited directly, bypassing the app (nothing went on-chain)', btn); };
-const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, `Admin revoked ${nm(name)}\'s authorization`, btn);
-const pick = (name) => { me = name; localStorage.setItem('kanit-expert', name); render(); };
-
-async function toggleHistory(id) {
-  if (open.has(id)) { open.delete(id); return render(); }
-  open.add(id); render();
-}
-async function loadHistory(id) {
-  const h = await API.get(`/api/decisions/${id}/history`);
-  const el = $('hist-' + id); if (!el) return;
-  el.innerHTML = h.length ? '<table><tr><th>VERSION</th><th>TIME</th><th>EXPERT</th><th>ACTION · FINGERPRINT</th></tr>' + h.map((e) => `<tr>
-      <td class="mono"><b>v${e.version}</b></td><td>${time(e.ts)}</td><td><b>${nm(e.expert_name)}</b></td>
-      <td>${ACTION[e.action]} · <span class="mono">${e.new.slice(0, 12)}…</span> · ${proofLink(e.explorer, e.sig)}</td></tr>`).join('') + '</table>'
-    : '<p class="note" style="padding:10px 12px">No on-chain history.</p>';
+function whyHTML(c) {
+  return `<section class="ch fade-in"><div class="ch__art">${poster(c)}</div><div>
+    <div class="kicker">07 / 07 · SOLANA</div><h1 class="ch__title glow display">${c.title}</h1>
+    <div class="why">
+      <div class="card"><h3>A signature is an identity.</h3><p>Every Solana transaction carries an Ed25519 signature. The expert's device key is the proof of “who”.</p></div>
+      <div class="card"><h3>The rule runs on the network.</h3><p>The <span class="mono">prev_hash == head</span> check runs inside the program. Neither Muninn nor the company's IT can skip a version.</p></div>
+      <div class="card"><h3>Cheap enough to sign every change.</h3><p>0.000005 SOL per change. History lives in transaction logs. One record's account is a one-time 0.0015 SOL deposit.</p></div>
+      <div class="card"><h3>Outsiders can check.</h3><p>An auditor or a customer can verify a record against the chain without trusting Muninn.</p></div>
+    </div>
+    <div class="cta" style="margin-top:6px">
+      <a class="btn" href="app.html">Open the full app →</a>
+      <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? 'Program source' : 'Program on Explorer'} ↗</a>
+      ${S.org_explorer ? `<a class="btn btn--glass" href="${S.org_explorer}" target="_blank" rel="noopener">Organization account ↗</a>` : ''}
+      <a class="btn btn--glass" href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="link" onclick="restart()">Restart the story</button>
+    </div></div></section>`;
 }
 
-function render() {
-  $('treeTitle').textContent = S.org_name;
-  $('cluster').textContent = { devnet:'Solana devnet', local:'Local Solana', mock:'Simulation · in-browser' }[S.cluster] || S.cluster;
-  $('cluster').classList.toggle('net__live--mock', S.cluster === 'mock');
-  $('mockBar').hidden = S.cluster !== 'mock';
-  $('progLink').href = S.program_explorer;
-  $('orgLink').hidden = !S.org_explorer; if (S.org_explorer) $('orgLink').href = S.org_explorer;
-  const c = S.decisions.reduce((a, d) => (a[d.proof.status] = (a[d.proof.status] || 0) + 1, a), {});
-  $('sTotal').textContent = S.decisions.filter((d) => d.status !== 'erased').length; $('sOk').textContent = c.ok || 0; $('sBad').textContent = c.tampered || 0;
+async function chapterHTML(i) {
+  const c = CH[i], done = stepsDone(i), missing = c.needs && !ST[c.needs];
+  const steps = (c.steps || []).map((s, k) => {
+    const d = done[k], next = !d && !missing && k === done.length;
+    return `<li class="step ${d ? 'is-done' : next ? 'is-next' : 'is-locked'}"><span class="step__n">${d ? '✓' : k + 1}</span><div>
+      <div class="step__head"><span class="step__label">${s.label}<span class="step__who">${s.who}</span></span>
+        ${d ? '' : `<button class="btn btn--sm" ${next && !busy ? '' : 'disabled'} onclick="runStep(${i},${k},this)">${k === 0 && i === 2 ? 'Save and sign' : 'Run'} →</button>`}</div>
+      ${d ? `<div class="step__res">${d}</div>` : ''}</div></li>`;
+  }).join('');
+  const panel = c.panel ? await c.panel() : '';
+  return `<section class="ch fade-in"><div class="ch__art">${poster(c)}</div><div>
+    <div class="kicker">${String(i).padStart(2, '0')} / 07 · ${c.label.toUpperCase()}</div>
+    <h1 class="ch__title glow display">${c.title}</h1>
+    ${c.lead()}
+    ${missing ? '<p class="placeholder">This chapter continues the record from chapter 2. <button class="link" onclick="go(2)">Go to chapter 2</button></p>' : ''}
+    ${steps ? `<ol class="steps">${steps}</ol>` : ''}
+    ${panel ? `<div class="panel">${panel}</div>` : ''}
+    ${c.behind ? `<details class="behind"${done.length ? ' open' : ''}><summary>Behind the scenes · what goes on-chain</summary><code>${esc(c.behind())}</code></details>` : ''}
+    ${mock() ? '<p class="sim">Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet to get Explorer links.</p>' : ''}
+  </div></section>`;
+}
 
-  $('experts').innerHTML = S.experts.map((e) => `<div class="expert">
-      <div class="avatar ${me === e.name ? 'avatar--me' : ''}">${nm(e.name)[0]}</div>
-      <div><div class="expert__name">${nm(e.name)}</div>
-        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">authorized</span>' : '<span class="bad">revoked</span>'} · ${e.changes} signatures · ${e.explorer ? `<a href="${e.explorer}" target="_blank">key</a>` : `<span class="mono" title="${e.key}">${e.key.slice(0, 6)}…</span>`}</div></div>
-      <div class="expert__btns">${me === e.name ? '<button class="btn btn--sel" disabled>Acting</button>' : `<button class="btn btn--line" onclick="pick('${e.name}')">Switch</button>`}
-        ${e.active ? `<button class="btn btn--warn" title="Admin action" onclick="revoke('${e.name}', this)">Revoke</button>` : ''}</div></div>`).join('');
+async function render() {
+  const c = CH[at];
+  $('stage').innerHTML = c.cover ? coverHTML() : c.why ? whyHTML(c) : await chapterHTML(at);
+  document.querySelectorAll('canvas[data-art]').forEach((cv) => paint(cv, cv.dataset.art));
+  $('prev').disabled = at === 0; $('next').textContent = at === CH.length - 1 ? 'Full app →' : 'Next →';
+  $('fill').style.width = (at / (CH.length - 1)) * 87.5 + '%';
+  document.querySelectorAll('.dot').forEach((d, k) => { d.classList.toggle('is-past', k < at); d.classList.toggle('is-now', k === at); d.setAttribute('aria-current', k === at ? 'step' : 'false'); });
+}
 
-  const nodes = Object.fromEntries(S.nodes.map((n) => [n.id, n]));
-  const path = (n) => n.parent_id ? path(nodes[n.parent_id]) + ' › ' + n.title : n.title;
-  const topics = S.nodes.filter((n) => n.kind !== 'root');
-  if (document.activeElement !== $('newNode')) {
-    const v = $('newNode').value;
-    $('newNode').innerHTML = topics.map((n) => `<option value="${n.id}">${esc(path(n))}</option>`).join('');
-    if (v) $('newNode').value = v;
+async function runStep(i, k, btn) {
+  if (busy) return; busy = true;
+  btn.classList.add('is-busy'); btn.textContent = CH[i].steps[k].who.startsWith('Signed') ? 'Signing…' : 'Working…';
+  document.querySelectorAll('.step button').forEach((b) => (b.disabled = true));
+  let out;
+  try { out = await CH[i].steps[k].run(); } catch (e) { out = { fail: 'Could not reach the server' }; }
+  if (out.html) { ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = out.html; }
+  persist();
+  try { S = await API.get('/api/state'); } catch {}
+  busy = false;
+  await render();
+  if (out.fail) {
+    const li = document.querySelectorAll('.step')[k];
+    li && li.insertAdjacentHTML('beforeend', `<div class="step__res bad" style="grid-column:2">✗ ${esc(MSG[out.fail] || out.fail)}</div>`);
   }
-  $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
-    <div class="branch"><div class="branch__path">${esc(path(n))}</div><div class="stack">
-    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || '<p class="note">No records yet. Add the first one on the right.</p>';
-  for (const id of open) loadHistory(id);
 }
 
-function card(d) {
-  const p = d.proof, live = d.status !== 'erased';
-  const stamp = {
-    ok: `<span class="stamp stamp--ok">On-chain ✓<small>v${p.version} · signed</small></span>`,
-    tampered: '<span class="stamp stamp--bad">Tampered<small>unsigned change</small></span>',
-    erased: `<span class="stamp stamp--mute">Erased<small>v${p.version}</small></span>`,
-    unanchored: '<span class="stamp stamp--bad">Not on-chain</span>',
-  }[p.status];
-  const meta = p.status === 'ok' || p.status === 'tampered'
-    ? `<span>last signed by <b>${nm(p.last_expert)}</b></span><span>${time(p.updated_at)}</span><span>v${p.version}</span><span>fingerprint ${p.chain_hash.slice(0, 12)}…</span>`
-    : p.status === 'erased' ? '<span>content and salt deleted · only the erase event stays on-chain</span>' : '';
-  const text = editing === d.id
-    ? `<textarea id="edit-${d.id}" aria-label="Edit record">${esc(d.text)}</textarea>`
-    : `<p class="rec__text">${live ? esc(d.text) : 'This record was erased on a GDPR/KVKK request.'}</p>`;
-  const btns = !live ? '' : editing === d.id
-    ? `<button class="btn" onclick="save('${d.id}', this)">Save and sign</button><button class="btn btn--line" onclick="editing=null;render()">Cancel</button>`
-    : `${d.status !== 'approved' ? `<button class="btn" onclick="act('${d.id}','approve',this)">Approve</button>` : ''}
-       <button class="btn btn--line" onclick="editing='${d.id}';render()">Edit</button>
-       ${d.status === 'candidate' ? `<button class="btn btn--line" onclick="act('${d.id}','reject',this)">Reject</button>` : ''}
-       <button class="btn btn--line" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? 'Hide history' : 'On-chain history'}</button>
-       <button class="btn btn--line" onclick="act('${d.id}','erase',this)">GDPR erase</button>
-       <button class="link" title="Demo: edits the database directly, bypassing the app" onclick="tamper('${d.id}', this)">Simulate attack</button>`;
-  return `<article class="card rec is-${p.status}">
-    <div class="rec__top"><span class="label label--${d.status}">${STATUS[d.status]}</span>${stamp}</div>
-    ${text}
-    <div class="rec__meta">${meta}</div>
-    ${p.status === 'tampered' ? `<div class="alarm"><b>No authorized expert signed this text.</b> Database fingerprint <span class="mono">${p.local_hash.slice(0, 12)}…</span>, signed version on-chain <span class="mono">${p.chain_hash.slice(0, 12)}…</span>. No new version can be written on top of it.</div>` : ''}
-    <div class="actions">${btns}</div>
-    ${open.has(d.id) ? `<div class="shot timeline"><div class="shot__bar">On-chain history · record ${d.id.slice(0, 8)}</div><div id="hist-${d.id}"><p class="note" style="padding:10px 12px">Reading from the chain…</p></div></div>` : ''}
-  </article>`;
+function autoSkip(i) { // steps that an earlier run already did on this chain (e.g. Can is already revoked)
+  const c = CH[i]; if (!c.steps) return;
+  c.steps.forEach((s, k) => {
+    if (s.skip && s.skip() && !stepsDone(i)[k] && stepsDone(i).length === k) {
+      ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = '<span class="ok">✓</span> Already done in an earlier run of this demo.';
+    }
+  });
+  persist();
 }
 
-async function refresh() {
-  try { S = await API.get('/api/state'); render(); }
-  catch (e) { $('tree').innerHTML = '<p class="note bad">Could not reach the server. Is "uv run kanit serve" running?</p>'; }
+function go(i) {
+  at = Math.max(0, Math.min(CH.length - 1, i));
+  if (location.hash !== '#' + at) history.replaceState(null, '', '#' + at);
+  autoSkip(at); render(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
 }
-refresh();
+function restart() { ST = { done: {} }; persist(); go(1); }
+
+$('prev').onclick = () => go(at - 1);
+$('next').onclick = () => (at === CH.length - 1 ? (location.href = 'app.html') : go(at + 1));
+addEventListener('keydown', (e) => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1);
+});
+addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (!isNaN(n) && n !== at) go(n); });
+
+(async () => {
+  $('track').insertAdjacentHTML('beforeend', CH.map((c, k) => `<button class="dot" onclick="go(${k})" aria-label="${c.label}"><i></i><span>${c.label}</span></button>`).join(''));
+  try { S = await API.get('/api/state'); }
+  catch { $('stage').innerHTML = '<p class="placeholder" style="margin-top:60px">Could not reach the server. Is “uv run kanit serve” running?</p>'; return; }
+  if (ST.rec && !dec(ST.rec)) ST = { done: {} }; // a different database: start fresh
+  $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', mock());
+  go(parseInt(location.hash.slice(1)) || 0);
+})();
 </script>
 </body>
 </html>

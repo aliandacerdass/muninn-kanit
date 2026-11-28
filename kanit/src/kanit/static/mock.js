@@ -7,7 +7,7 @@
 // fingerprints match kanit/fingerprint.py byte for byte: sha256(salt ‖ canonical_json{id,node_id,status,text}).
 // State lives in this browser's localStorage.
 (() => {
-  const STORE = 'muninn-kanit-mock-v1';
+  const STORE = 'muninn-kanit-mock-v2';
   const REPO = 'https://github.com/aliandacerdass/muninn-kanit';
   const ACTIONS = ['create', 'edit', 'approve', 'reject', 'move', 'erase'];
   const STATUS_FOR = { approve: 'approved', reject: 'rejected' };
@@ -91,14 +91,14 @@
   async function create(expert, nodeId, text) {
     const d = { id: uuid(), node_id: nodeId, text, status: 'candidate', created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     W.salts[d.id] = hex(crypto.getRandomValues(new Uint8Array(32)));
-    try { const sig = await recordChange(expert, d.id, 'create', ZERO, await fp(d)); W.decisions.push(d); return sig; }
+    try { const sig = await recordChange(expert, d.id, 'create', ZERO, await fp(d)); W.decisions.push(d); return { sig, d }; }
     catch (e) { delete W.salts[d.id]; throw e; }
   }
   async function change(expert, id, action, fields = {}) {
     const cur = getD(id);
     if (STATUS_FOR[action]) fields.status = STATUS_FOR[action];
     const next = { ...cur, ...fields };
-    const sig = await recordChange(expert, id, action, await fp(cur), await fingerprint(next, W.salts[id]));
+    const sig = await recordChange(expert, id, action, await fp(cur), await fp(next));
     Object.assign(cur, fields, { updated_at: new Date().toISOString() });
     return sig;
   }
@@ -120,7 +120,7 @@
   // ---- demo data (same as the seed in kanit/__init__.py) ----
   async function seed() {
     W = { org: { name: 'Bursa Kalıp A.Ş.' }, admin: await newKey(), experts: {}, nodes: [], decisions: [], salts: {}, heads: {}, events: [] };
-    for (const n of ['ayse', 'mehmet']) W.experts[n] = { key: await newKey(), active: true, changes: 0, added_at: now() };
+    for (const n of ['ayse', 'mehmet', 'can']) W.experts[n] = { key: await newKey(), active: true, changes: 0, added_at: now() };
     const node = (title, kind, parent) => { const n = { id: uuid(), parent_id: parent?.id || null, title, kind, created_at: new Date().toISOString() }; W.nodes.push(n); return n; };
     const root = node('Bursa Kalıp A.Ş.', 'root');
     const kalite = node('Quality', 'area', root), uretim = node('Production', 'area', root);
@@ -134,7 +134,7 @@
   }
 
   // ---- same API as web.py ----
-  const ok = (sig) => ({ ok: true, sig, explorer: null });
+  const ok = (sig, extra = {}) => ({ ok: true, sig, explorer: null, ...extra });
   async function guard(fn) { try { const r = await fn(); save(); return r; } catch (e) { return { ok: false, code: e.code || e.message }; } }
 
   window.KANIT_MOCK = {
@@ -159,7 +159,7 @@
     },
     async post(path, b = {}) {
       if (!W) { load(); if (!W) await seed(); }
-      if (path === '/api/decisions') return guard(async () => ok(await create(b.expert, b.node_id, b.text.trim())));
+      if (path === '/api/decisions') return guard(async () => { const { sig, d } = await create(b.expert, b.node_id, b.text.trim()); return ok(sig, { decision: { ...d } }); });
       let m = path.match(/^\/api\/experts\/([^/]+)\/revoke$/);
       if (m) return guard(async () => { // muninn_ledger::revoke_expert: signed by the admin
         const e = W.experts[m[1]]; e.active = false; e.revoked_at = now();

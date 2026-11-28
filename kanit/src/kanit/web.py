@@ -43,6 +43,11 @@ def index():
     return INDEX.read_text(encoding="utf-8")
 
 
+@app.get("/app.html", response_class=HTMLResponse)
+def full_app():
+    return (INDEX.parent / "app.html").read_text(encoding="utf-8")
+
+
 @app.get("/api/state")
 def state():
     kn = kanit()
