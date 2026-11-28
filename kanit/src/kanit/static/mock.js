@@ -162,6 +162,31 @@
     save();
   }
 
+  // ---- Ask Muninn (same ranking as kanit/ask.py; no model in the browser: the answer is the best verified record) ----
+  const STOP = new Set(('the and for are was were what who whom how which with that this does from into has have when where why can ' +
+    'should must our your their its about there bir için nedir kaç ile olan gibi daha çok nasıl hangi neden niye kim nerede zaman olarak olmalı gerekir').split(' '));
+  const words = (t) => new Set((t.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []).filter((w) => (w.length >= 3 || /^\d+$/.test(w)) && !STOP.has(w)));
+  const overlap = (a, b) => [...a].filter((w) => b.has(w)).length;
+  function pathOf(nid) { const parts = []; let n = W.nodes.find((x) => x.id === nid); while (n && n.parent_id) { parts.unshift(n.title); n = W.nodes.find((x) => x.id === n.parent_id); } return parts.join(' › '); }
+  const strong = (list) => { const best = Math.max(0, ...list.map((x) => x.score)); return list.filter((x) => x.score * 2 >= best).slice(0, 5); };
+  async function askMock(question) {
+    const q = words(question), scored = [];
+    for (const d of W.decisions) {
+      if (d.status === 'erased' || !d.text) continue;
+      const path = pathOf(d.node_id), score = overlap(q, words(d.text)) * 2 + overlap(q, words(path));
+      if (score) scored.push({ d, path, score });
+    }
+    scored.sort((a, b) => b.score - a.score || (b.d.updated_at > a.d.updated_at ? 1 : -1));
+    const trusted = [], excluded = [];
+    for (const x of scored.slice(0, 8)) { const v = await verify(x.d); (v.status === 'ok' ? trusted : excluded).push({ ...x, v }); }
+    const src = strong(trusted), ex = strong(excluded);
+    return {
+      answer: src[0] ? src[0].d.text : '', model: null,
+      sources: src.map((x) => ({ id: x.d.id, text: x.d.text, path: x.path, version: x.v.version, last_expert: x.v.last_expert, updated_at: x.v.updated_at, record_explorer: null })),
+      excluded: ex.map((x) => ({ id: x.d.id, text: x.d.text, path: x.path, status: x.v.status })),
+    };
+  }
+
   // ---- same API as web.py ----
   const ok = (sig, extra = {}) => ({ ok: true, sig, explorer: null, ...extra });
   async function guard(fn) { try { const r = await fn(); save(); return r; } catch (e) { return { ok: false, code: e.code || e.message }; } }
@@ -190,6 +215,7 @@
     },
     async post(path, b = {}) {
       if (!W) { load(); if (!W) await seed(); }
+      if (path === '/api/ask') return askMock(String(b.question || ''));
       if (path === '/api/decisions') return guard(async () => { const { sig, d } = await create(b.expert, b.node_id, b.text.trim()); return ok(sig, { decision: { ...d }, explorer: example('create') }); });
       let m = path.match(/^\/api\/experts\/([^/]+)\/revoke$/);
       if (m) return guard(async () => { // muninn_ledger::revoke_expert: signed by the admin

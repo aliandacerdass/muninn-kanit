@@ -6,6 +6,7 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import ask as asking
 from . import chain as ch
 from .service import Kanit
 
@@ -98,6 +99,12 @@ def act(did: str, action: str, expert: str = Body(), text: str | None = Body(Non
         fields["node_id"] = node_id
     _, sig = kanit().change(expert, did, ACTIONS[action], **fields)
     return ok(sig)
+
+
+@app.post("/api/ask")
+def ask(question: str = Body(embed=True)):
+    """Ask Muninn: the local model answers only from records whose fingerprint still matches the chain."""
+    return asking.ask(kanit(), question.strip())
 
 
 @app.get("/api/decisions/{did}/history")

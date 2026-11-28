@@ -146,3 +146,16 @@ async function paint(cv, art) {
     const w = N * 0.74, h = (img.height / img.width) * w; o.drawImage(img, (N - w) / 2, N * 0.52 - h / 2, w, h);
   });
 }
+
+// ---- Ask Muninn: the answer, its signed sources, and the records that were left out ----
+function askHTML(r) {
+  const model = r.model ? `${r.model} · ${tx('local model, on this machine', 'yerel model, bu makinede')}`
+    : window.KANIT_MOCK ? tx('simulation · no model in the browser', 'simülasyon · tarayıcıda model yok') : tx('no model running · best verified record', 'model çalışmıyor · en iyi doğrulanmış kayıt');
+  const answer = r.answer ? esc(r.answer).replace(/\[(\d+)\]/g, '<sup class="cite">[$1]</sup>') : tx('No signed record answers this question.', 'Bu soruyu cevaplayan imzalı bir kayıt yok.');
+  const src = r.sources.map((x, i) => `<li><span class="ask__n">[${i + 1}]</span><div><div>${esc(x.text)}</div><div class="note">${esc(x.path)} · v${x.version} · ${tx('signed by', 'imzalayan')} ${nm(x.last_expert)}${x.record_explorer ? ` · <a class="txlink" href="${x.record_explorer}" target="_blank" rel="noopener">${tx('on-chain record ↗', 'zincirdeki kayıt ↗')}</a>` : ''}</div></div></li>`).join('');
+  const ex = r.excluded.map((x) => `<li><span class="ask__n">✗</span><div><div>${esc(x.text)}</div><div class="note">${esc(x.path)} · ${x.status === 'tampered' ? tx('database text ≠ signed version', 'veritabanındaki metin ≠ imzalı sürüm') : tx('not on-chain', 'zincirde yok')}</div></div></li>`).join('');
+  return `<div class="ask__a"><div class="ask__model">${model}</div><p class="ask__text">${answer}</p></div>
+    ${src ? `<div class="ask__h">${tx('Sources · expert-signed, matching the chain', 'Kaynaklar · uzman imzalı, zincirle eşleşiyor')}</div><ol class="ask__src">${src}</ol>` : ''}
+    ${ex ? `<div class="ask__h ask__h--bad">${tx('Left out · the chain no longer confirms these', 'Dışarıda bırakıldı · zincir bunları artık doğrulamıyor')}</div><ol class="ask__src ask__src--bad">${ex}</ol>` : ''}
+    ${window.KANIT_MOCK ? `<p class="note">${tx('Simulation: no model runs in the browser, so the answer is the best verified record. Locally, Muninn’s own model (gemma4:e4b via Ollama) writes the answer from the same verified records.', 'Simülasyon: tarayıcıda model çalışmıyor; cevap en iyi doğrulanmış kayıt. Yerelde Muninn’in kendi modeli (Ollama ile gemma4:e4b) aynı doğrulanmış kayıtlardan cevap yazar.')}</p>` : ''}`;
+}

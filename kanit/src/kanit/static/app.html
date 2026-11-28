@@ -21,6 +21,18 @@
   .stat span { font-family:var(--f-mono); font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); }
   .stat--ok b { color:var(--gold); text-shadow:0 0 22px var(--gold-glow); } .stat--bad b { color:var(--bad); text-shadow:0 0 22px var(--bad-glow); }
 
+  .askbar { margin-bottom:26px; }
+  .ask { display:grid; gap:12px; }
+  .ask__top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .ask__top h3 { font-size:20px; }
+  .ask__form { display:flex; gap:10px; }
+  .ask__form input { flex:1; }
+  .ask__eg { display:flex; gap:8px; flex-wrap:wrap; }
+  .ask__eg button { font:inherit; font-size:12.5px; color:var(--mute); background:rgba(244,242,236,.04); border:1px solid var(--line-2); border-radius:999px; padding:5px 12px; cursor:pointer; }
+  .ask__eg button:hover { color:var(--cream); border-color:var(--line-3); }
+  .ask__busy { display:flex; align-items:center; gap:10px; color:var(--mute); font-size:14px; }
+  .ask__busy::before { content:""; width:12px; height:12px; border-radius:50%; border:2px solid rgba(242,182,50,.25); border-top-color:var(--gold); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
   .layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:28px; align-items:start; padding-bottom:40px; }
   .tree-head h2 { font-size:clamp(26px,2.6vw,36px); font-weight:900; letter-spacing:-.02em; margin-top:8px; }
   .treecol { position:sticky; top:92px; }
@@ -76,6 +88,7 @@
   .log div:first-child { border-top:0; }
   .mockbar { margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 16px; border:1px solid rgba(242,182,50,.3); border-radius:16px; background:var(--gold-soft); font-size:14px; color:var(--mute); }
   label.note { display:block; margin-top:10px; }
+  .mockbar[hidden] { display:none; }
 
   @media (max-width:1020px) { .layout, .hero { grid-template-columns:1fr; } .side, .treecol { position:static; } .side, .treepanel { max-height:none; overflow:visible; padding-right:0; } }
   @media (max-width:560px) { .stat { padding:14px 12px; } .stat b { font-size:30px; } .stat span { font-size:9.5px; letter-spacing:1px; } .actions .link { margin-left:0; }
@@ -112,6 +125,13 @@
     <div class="stat stat--bad"><b id="sBad">–</b><span data-i18n="sBad">Tampered</span></div>
   </div>
 </section>
+
+<section class="wrap askbar"><div class="card ask">
+  <div class="ask__top"><h3 data-i18n="askH">Ask Muninn</h3><span class="note" data-i18n="askSub"></span></div>
+  <form class="ask__form" id="askForm"><input type="text" id="askQ" data-i18n-ph="askPh" autocomplete="off"><button class="btn btn--sm" type="submit" data-i18n="askBtn">Ask →</button></form>
+  <div class="ask__eg" id="askEg"></div>
+  <div id="askOut"></div>
+</div></section>
 
 <main class="wrap layout">
   <section aria-labelledby="treeTitle" class="treecol">
@@ -161,6 +181,9 @@ Object.assign(I18N, {
   ph: ['e.g. Mold K-12 cooling time never goes below 8 s.', 'ör. K-12 kalıbının soğuma süresi 8 sn\'nin altına inmez.'],
   saveSign: ['Save and sign →', 'Kaydet ve imzala →'], onchain: ['What is on-chain?', 'Zincirde ne var?'],
   txlog: ['Transaction log', 'İşlem kaydı'], noTx: ['No transactions yet.', 'Henüz işlem yok.'],
+  askH: ['Ask Muninn', 'Muninn’e sor'], askBtn: ['Ask →', 'Sor →'],
+  askSub: ['Answers only from records an expert signed and the chain still confirms. Tampered records are left out.', 'Sadece uzmanın imzaladığı ve zincirin hâlâ doğruladığı kayıtlardan cevap verir. Değiştirilmiş kayıtlar dışarıda kalır.'],
+  askPh: ['e.g. What is the cycle time of Mold K-12?', 'ör. K-12 kalıbının çevrim süresi (cycle time) ne?'],
   foot: ['Muninn Proof · hackathon demo · MIT', 'Muninn Proof · hackathon demosu · MIT'], back: ['← Guided demo', '← Rehberli demo'],
 });
 let S = null, me = 'ayse', open = new Set(), editing = null, attacking = null, graph = null, picked = null;
@@ -287,7 +310,20 @@ async function refresh() {
   try { S = await API.get('/api/state'); render(); }
   catch (e) { $('tree').innerHTML = `<p class="note bad">${tx('Could not reach the server. Is “uv run kanit serve” running?', 'Sunucuya ulaşılamadı. “uv run kanit serve” çalışıyor mu?')}</p>`; }
 }
-window.onLang = () => { if (S) render(); };
+// ---- Ask Muninn ----
+const EXAMPLES = () => tx(['What is the cycle time of Mold K-12?', 'How long do we dry PA66?', 'What is the hardness target for part B-7?', 'Who won the World Cup?'],
+  ['K-12 kalıbının cycle time değeri ne?', 'PA66 granülü kaç saat kurutulmalı?', 'B-7 parçası için hardness hedefi ne?', 'Dünya Kupası’nı kim kazandı?']);
+function askExamples() { $('askEg').innerHTML = EXAMPLES().map((q) => `<button type="button">${esc(q)}</button>`).join(''); }
+$('askEg').onclick = (e) => { const b = e.target.closest('button'); if (b) { $('askQ').value = b.textContent; $('askForm').requestSubmit(); } };
+$('askForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $('askQ').value.trim(); if (!q) return $('askQ').focus();
+  $('askOut').innerHTML = `<div class="ask__busy">${tx('Checking the matching records against Solana, then asking the local model…', 'Eşleşen kayıtlar Solana ile karşılaştırılıyor, sonra yerel modele soruluyor…')}</div>`;
+  try { $('askOut').innerHTML = askHTML(await API.post('/api/ask', { question: q })); }
+  catch { $('askOut').innerHTML = `<p class="note bad">${tx('Could not reach the server.', 'Sunucuya ulaşılamadı.')}</p>`; }
+};
+window.onLang = () => { askExamples(); if (S) render(); };
+askExamples();
 mountLang();
 refresh();
 </script>

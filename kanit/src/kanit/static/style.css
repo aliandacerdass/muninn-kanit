@@ -128,3 +128,18 @@ footer.foot .wrap { display:flex; justify-content:space-between; gap:16px; flex-
 .scroll::-webkit-scrollbar-track { background:rgba(244,242,236,.04); border-radius:8px; }
 .scroll::-webkit-scrollbar-thumb { background:rgba(242,182,50,.42); border-radius:8px; border:2px solid transparent; background-clip:padding-box; }
 .scroll::-webkit-scrollbar-thumb:hover { background:rgba(242,182,50,.72); background-clip:padding-box; }
+
+/* Ask Muninn */
+.ask__a { border-left:3px solid var(--gold); background:rgba(244,242,236,.035); border-radius:0 16px 16px 0; padding:12px 16px; }
+.ask__model { font-family:var(--f-mono); font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); }
+.ask__text { margin:6px 0 0; font-size:17px; line-height:1.5; }
+.ask__text .cite { color:var(--gold); font-family:var(--f-mono); font-size:11px; margin-left:2px; }
+.ask__h { margin:14px 0 8px; font-family:var(--f-mono); font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); }
+.ask__h--bad { color:var(--bad); }
+.ask__src { list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:14px; }
+.ask__src li { display:grid; grid-template-columns:28px minmax(0,1fr); gap:6px; padding:9px 12px; border:1px solid rgba(242,182,50,.28); border-radius:12px; background:var(--gold-soft); }
+.ask__src .note { margin:3px 0 0; font-size:12px; }
+.ask__n { font-family:var(--f-mono); font-size:12px; color:var(--gold); }
+.ask__src--bad li { border-color:rgba(255,107,91,.35); background:var(--bad-soft); }
+.ask__src--bad .ask__n { color:var(--bad); }
+.ask__src--bad li > div > div:first-child { text-decoration:line-through; text-decoration-color:rgba(255,107,91,.6); }

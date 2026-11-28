@@ -97,6 +97,7 @@
   .ba__gone { color:var(--dim); font-style:italic; }
 
   /* visual 4: why */
+  .ask__q { margin-bottom:10px; font-size:15px; color:var(--mute); }
   .why { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0 22px; }
   .why .card { animation:rise .45s both; }
   .why .card.is-hidden, .why-cta.is-hidden { visibility:hidden; animation:none; }
@@ -108,9 +109,9 @@
   /* the rail: 4Vision-style timeline with a play button */
   .rail { position:fixed; left:0; right:0; bottom:12px; z-index:40; }
   .rail__in { display:flex; align-items:center; gap:12px; padding:10px 12px; background:rgba(17,17,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line-2); border-radius:20px; }
-  .track { position:relative; flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; min-width:0; }
-  .track__line, .track__fill { position:absolute; left:10%; height:2px; top:9px; border-radius:2px; }
-  .track__line { right:10%; background:var(--line-2); }
+  .track { position:relative; flex:1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:center; min-width:0; }
+  .track__line, .track__fill { position:absolute; left:8.3333%; height:2px; top:9px; border-radius:2px; }
+  .track__line { right:8.3333%; background:var(--line-2); }
   .track__fill { background:linear-gradient(90deg, var(--gold), #F7DDA0 60%, var(--cream)); box-shadow:0 0 12px var(--gold-glow); transition:width .6s cubic-bezier(.2,.7,.2,1); }
   .dot { position:relative; display:grid; justify-items:center; gap:6px; background:none; border:0; padding:0; color:var(--dim); cursor:pointer; font:inherit; min-width:0; }
   .dot i { width:20px; height:20px; border-radius:50%; background:#141412; border:2px solid var(--line-3); transition:all .3s; }
@@ -120,7 +121,7 @@
   .dot.is-now span { color:var(--cream); }
   #playBtn { min-width:118px; }
   .track.is-live .track__fill { transition:none; }
-  .track__head { position:absolute; top:4px; left:10%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--cream); z-index:2; pointer-events:none;
+  .track__head { position:absolute; top:4px; left:8.3333%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:var(--cream); z-index:2; pointer-events:none;
     box-shadow:0 0 0 4px rgba(244,242,236,.14), 0 0 16px rgba(242,182,50,.9); opacity:0; transition:opacity .3s; }
   .track.is-live .track__head { opacity:1; }
   .clock { font-family:var(--f-mono); font-size:12px; color:var(--mute); min-width:40px; text-align:center; font-variant-numeric:tabular-nums; }
@@ -202,7 +203,7 @@ const T = () => tx( // record texts are written in the language the story runs i
     attack: 'Mold K-12 cycle time is 52 s.', onTop: 'Mold K-12 cycle time is 48 s.', note: 'Operator Elif K. completed Mold K-12 training on 28 Nov.' },
   { v1: 'K-12 kalıbının çevrim süresi 42 sn.', v2: 'K-12 kalıbının çevrim süresi 45 sn.', canTry: 'K-12 kalıbının çevrim süresi 40 sn.',
     attack: 'K-12 kalıbının çevrim süresi 52 sn.', onTop: 'K-12 kalıbının çevrim süresi 48 sn.', note: 'Operatör Elif K., 28 Kasım\'da K-12 kalıbı eğitimini tamamladı.' });
-const KEY = 'muninn-story-v2', N = 5;
+const KEY = 'muninn-story-v3', N = 6;
 let S = null, at = 0, current = -1, playing = false, paused = false, token = 0;
 let ST = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 ST.done = ST.done || {}; ST.vtext = ST.vtext || {};
@@ -287,6 +288,17 @@ function scenes() {
         run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'can', text: t.canTry }) },
     ],
     behind: () => `verify:  sha256(salt ‖ database record)  vs  RecordHead.head_hash\nrecord_change(…, prev = <${tx('tampered', 'değiştirilmiş')}>)  →  require!(prev == head, StaleHead)\n\nrevoke_expert()  ${tx('signed by the admin', 'imzalayan: yönetici')}  →  Expert { active: false }\nrecord_change(…)  ${tx('signed by', 'imzalayan:')} Can  →  constraint = expert.active @ ExpertInactive` },
+  { label: tx('Ask', 'Sor'), art: 'raven', tag: tx('Local AI · verified memory', 'Yerel yapay zekâ · doğrulanmış hafıza'), ptitle: tx('Ask Muninn', 'Muninn’e sor'),
+    psub: tx('Only signed knowledge.', 'Sadece imzalı bilgi.'), pfoot: () => tx('Tampered records are left out', 'Değiştirilmiş kayıtlar dışarıda'),
+    title: tx('The AI only trusts signed memory.', 'Yapay zekâ sadece imzalı hafızaya güvenir.'),
+    beats: [
+      { say: tx('A new engineer asks Muninn, the company’s AI memory: “What is the cycle time of Mold K-12?”', 'Yeni bir mühendis şirketin yapay zekâ hafızası Muninn’e soruyor: “K-12 kalıbının cycle time değeri ne?”'), work: true,
+        res: () => { const a = ST.ask || {}; return `<span class="ok">✓</span> ${a.model ? tx(`Answered by ${a.model}, running locally`, `${a.model} cevapladı, yerelde çalışıyor`) : mock() ? tx('Answered from the best verified record (no model in the browser)', 'En iyi doğrulanmış kayıttan cevaplandı (tarayıcıda model yok)') : tx('Answered from the best verified record', 'En iyi doğrulanmış kayıttan cevaplandı')}`; },
+        run: async () => { const r = await API.post('/api/ask', { question: tx('What is the cycle time of Mold K-12?', 'K-12 kalıbının cycle time değeri ne?') }); if (!r || !r.sources) return { ok: false, code: 'ask failed' }; ST.ask = r; return { ok: true, status: 'asked' }; } },
+      { say: tx('Before answering, Muninn checked every matching record against Solana. The secretly edited one is left out.', 'Cevaplamadan önce Muninn eşleşen her kaydı Solana ile karşılaştırdı. Gizlice değiştirilen kayıt dışarıda bırakıldı.') },
+      { say: tx('The answer comes only from expert-signed, verified records, with sources. Nothing leaves the company.', 'Cevap sadece uzman imzalı, doğrulanmış kayıtlardan, kaynaklarıyla geliyor. Hiçbir şey şirketten çıkmıyor.') },
+    ],
+    behind: () => `ask(question):\n  candidates = rank(question, memory tree)\n  for each: verify(record)  →  sha256(salt ‖ record) == RecordHead.head_hash ?\n  trusted → local model (Ollama, gemma4:e4b) · tampered → left out\n\n${tx('Nothing is written on-chain; the model runs on the company’s machine.', 'Zincire bir şey yazılmaz; model şirketin makinesinde çalışır.')}` },
   { label: tx('Forget', 'Unut'), art: 'fade', tag: 'GDPR · KVKK', ptitle: tx('Forgotten', 'Unutuldu'),
     psub: tx('Content and salt deleted.', 'İçerik ve tuz silindi.'), pfoot: () => tx('Record frozen on-chain', 'Kayıt zincirde donduruldu'),
     title: tx('Erased means erased.', 'Silinen gerçekten silinir.'),
@@ -362,6 +374,11 @@ function cheatVis(sc) {
   </div>`;
 }
 
+function askVis() {
+  const a = ST.ask; if (!a) return '';
+  return `<div class="ask__q"><span class="tag">${tx('Question', 'Soru')}</span> ${tx('What is the cycle time of Mold K-12?', 'K-12 kalıbının cycle time değeri ne?')}</div>${askHTML(a)}`;
+}
+
 function forgetVis() {
   const d = ST.note && dec(ST.note); if (!d) return '';
   const gone = d.status === 'erased', before = ST.noteText || d.text, fp = ST.noteFp || d.proof.chain_hash;
@@ -374,7 +391,7 @@ function forgetVis() {
 }
 
 function whyVis(sc) {
-  const n = doneOf(4).length;
+  const n = doneOf(5).length;
   return `<div class="why">${sc.beats.map((b, k) => `<div class="card${k < n ? '' : ' is-hidden'}"><h3>${sayText(b)}</h3><p>${b.card}</p></div>`).join('')}</div>
     ${`<div class="cta why-cta${n >= sc.beats.length ? '' : ' is-hidden'}">
       <a class="btn" href="app.html">${tx('Open the full app →', 'Uygulamanın tamamını aç →')}</a>
@@ -489,8 +506,9 @@ function coverHTML(sc) {
 async function visHTML(i, sc) {
   if (i === 1) return ledgerVis();
   if (i === 2) return cheatVis(sc);
-  if (i === 3) return forgetVis();
-  if (i === 4) return whyVis(sc);
+  if (i === 3) return askVis();
+  if (i === 4) return forgetVis();
+  if (i === 5) return whyVis(sc);
   return '';
 }
 
@@ -500,7 +518,7 @@ async function renderScene() { // full render: when the scene changes or the lan
   if (sc.cover) $('stage').innerHTML = coverHTML(sc);
   const visNow = sc.cover ? '' : await visHTML(at, sc);
   if (!sc.cover) $('stage').innerHTML = `<section class="ch fade-in"><div class="ch__art">${poster(sc)}</div><div class="ch__body scroll" id="body"><div class="fit" id="fit">
-    <div class="kicker">${String(at).padStart(2, '0')} / 04 · ${sc.label.toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div>
+    <div class="kicker">${String(at).padStart(2, '0')} / 05 · ${sc.label.toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div>
     <h1 class="ch__title glow display">${sc.title}</h1>
     <div id="cap">${captionHTML(at, sc)}</div>
     <div id="cta">${ctaHTML(at, sc)}</div>
@@ -542,7 +560,8 @@ let prog = null, clockMs = 0, clockFrom = 0;
 const now = () => performance.now();
 const fmt = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const elapsed = () => clockMs + (playing && !paused ? now() - clockFrom : 0);
-function setFill(pos) { const w = (Math.max(0, Math.min(N - 1, pos)) / (N - 1)) * 80; $('fill').style.width = w + '%'; $('head').style.left = 10 + w + '%'; }
+const EDGE = 50 / N; // the first and last dot sit at the centre of their grid cell
+function setFill(pos) { const w = (Math.max(0, Math.min(N - 1, pos)) / (N - 1)) * (100 - 2 * EDGE); $('fill').style.width = w + '%'; $('head').style.left = EDGE + w + '%'; }
 function tickRail() {
   requestAnimationFrame(tickRail);
   if (!playing) return;
@@ -606,7 +625,8 @@ function stop() { if (playing && !paused) clockMs += now() - clockFrom; token++;
 function resetFrom(i) {
   for (let j = i; j < N; j++) delete ST.done[j];
   if (i <= 1) { ST.rec = null; ST.vtext = {}; hist = { key: '', data: [] }; }
-  if (i <= 3) { ST.note = null; ST.noteText = null; ST.noteFp = null; }
+  if (i <= 3) ST.ask = null;
+  if (i <= 4) { ST.note = null; ST.noteText = null; ST.noteFp = null; }
   persist();
 }
 function replayFrom(i) { stop(); resetFrom(i); playFrom(i); }

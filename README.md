@@ -32,6 +32,7 @@ Today the only evidence is the database's own log. Anyone with database access c
 - **Revocation.** The admin can revoke an expert. Their new changes are rejected (`ExpertInactive`); their past signatures stay attributable. The admin can also give the authorization back (`reinstate_expert`).
 - **GDPR/KVKK erasure.** Erasing deletes the content and its salt on the device. The record is frozen on-chain (`RecordErased`), and its last fingerprint can no longer be linked to any text.
 - **Full history.** The per-record version chain (who, when, which fingerprint) is read back from the `ChangeRecorded` events in the transaction logs.
+- **Ask Muninn (the AI memory).** Ask a question; Muninn ranks the matching records, checks each one's fingerprint against the chain, and the **local model** (Muninn's own `gemma4:e4b` via Ollama, on the company's machine) answers **only from the records the chain still confirms**, citing them. A record whose database text was secretly changed is left out, and the answer says so. If no model is running, the answer is the best verified record. See `kanit/src/kanit/ask.py`.
 - **Memory tree graph.** The full app shows Muninn's memory tree (organization → areas → topics → records) as a live graph, each record coloured by its on-chain proof: matches the chain, tampered or erased. Click a record to open it.
 
 ## How it works
@@ -67,6 +68,7 @@ kanit/                         Python: Muninn memory tree + Solana client + demo
   src/kanit/chain.py           instruction builders (solders), JSON-RPC, event decoding
   src/kanit/store.py           SQLite memory tree (subset of the Muninn-Core schema)
   src/kanit/service.py         chain first, then database; verify; history
+  src/kanit/ask.py             Ask Muninn: rank, verify against the chain, local model (Ollama) answers
   src/kanit/web.py             FastAPI demo server
   src/kanit/static/            web UI: guided demo (index.html), full app (app.html), memory tree graph (graph.js),
                                shared style.css + common.js,
@@ -136,10 +138,13 @@ solana program deploy target/deploy/muninn_ledger.so \
 
 # 3. Muninn side: tests, demo data, UI
 cd kanit
-uv run pytest                            # 8 tests (4 end-to-end against the local Solana)
+uv run pytest                            # 10 tests (4 end-to-end against the local Solana)
 uv run kanit setup                       # organization, experts, 13-record demo memory tree, all on-chain
 uv run kanit seed                        # (optional) add any missing demo records
 uv run kanit serve                       # http://127.0.0.1:8787 (guided demo), /app.html (full app)
+
+# 4. (optional) the local model for Ask Muninn
+ollama pull gemma4:e4b && ollama serve   # MUNINN_OLLAMA_URL / MUNINN_CHAT_MODEL to change
 ```
 
 For devnet (about 1.1 SOL for the program, 0.15 SOL for the demo keys):
@@ -159,6 +164,7 @@ Live demo build: `bash scripts/build-site.sh` writes `site/`; GitHub Actions pub
 ## What is simulated
 
 - **The live demo page (GitHub Pages)** is an in-browser simulation (`kanit/src/kanit/static/mock.js`). There is no chain and no server behind it. It mirrors the program's change rules, signs with real Ed25519 (WebCrypto; browsers without Ed25519 fall back to a SHA-256 MAC), and computes the same SHA-256 fingerprints as the Python code (checked against `fingerprint.py`). The page says so in a banner. Next to each simulated signature, a link labelled "real one on devnet" opens a real transaction of the same kind (create, edit, approve, erase, revoke) that this program signed on devnet; the simulated signature itself is not on any chain.
+- **Ask Muninn on the live page.** No model runs in the browser, so the simulated answer is the best verified record; the same ranking and the same chain check run as in `ask.py`. Locally, the answer is written by the local model.
 - **Demo identities.** In the local demo, one server holds the keys of the admin and of three experts (Ayşe, Mehmet, Can), so a single screen can switch between them. Its admin actions are not authenticated; the server binds to 127.0.0.1 only. In a real deployment each expert's key stays on their own device.
 - **Demo data.** "Bursa Kalıp A.Ş." and its records are fictional seed data.
 - **Fees** are paid by each expert key. Fee sponsorship by the organization is on the roadmap.
@@ -175,7 +181,8 @@ All code in this repository was written during the Dev3pack hackathon, on 28 Nov
 | | |
 |---|---|
 | Program + 11 LiteSVM tests | done |
-| Python service + 8 tests (4 end-to-end on a local Solana fork of devnet) | done |
+| Python service + 10 tests (4 end-to-end on a local Solana fork of devnet) | done |
+| Ask Muninn: local model (gemma4:e4b via Ollama) answering only from chain-verified records | done |
 | Web UI: self-playing guided demo (one click: 5 signed devnet transactions + 3 rejected attempts, about a minute) + full app, English/Turkish; live simulation on GitHub Pages | done |
 | devnet deployment | done, 28 November 2026 (links at the top) |
 | Demo video | pending |

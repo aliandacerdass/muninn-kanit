@@ -86,6 +86,10 @@ class Kanit:
     def revoke(self, name: str) -> str:
         return self.chain.send([self.admin], [ch.ix_revoke_expert(self.admin.pubkey(), self.key(name).pubkey())])
 
+    def record_account(self, did: str):
+        """The record's head account on-chain (holds its version and last fingerprint)."""
+        return ch.record_pda(self.org, record_id(did))
+
     def reinstate(self, name: str) -> str:
         return self.chain.send([self.admin], [ch.ix_reinstate_expert(self.admin.pubkey(), self.key(name).pubkey())])
 
