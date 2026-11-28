@@ -1,6 +1,6 @@
 # Muninn Proof
 
-**Muninn Proof lets quality teams at manufacturers prove who changed their company's AI memory, what changed and when: each expert signs every change on Solana, while the content itself never leaves the company.**
+**Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.**
 
 | | |
 |---|---|
@@ -91,6 +91,7 @@ The program rejects:
 - `ConstraintHasOne`: a non-admin adding experts.
 - `FirstChangeMustBeCreate` and `AlreadyCreated`: a record that is not started with "create", or is created twice.
 - `RecordErased`: a change to an erased record.
+- `EraseMustClearFingerprint`: an erase that does not set the fingerprint to zero.
 - `InvalidAction`: an unknown action.
 
 ## What is on-chain and what is not
@@ -121,7 +122,7 @@ Requirements: Solana CLI, Anchor 1.1.2, Surfpool, Rust, [uv](https://docs.astral
 ```bash
 # 1. Program + tests
 anchor build
-cargo test -p muninn_ledger              # 9 LiteSVM tests
+cargo test -p muninn_ledger              # 10 LiteSVM tests
 
 # 2. Local Solana (a fork of devnet) and deploy
 surfpool start -n devnet --ci --no-deploy
@@ -141,8 +142,8 @@ Live demo build: `bash scripts/build-site.sh` writes `site/`; GitHub Actions pub
 
 ## What is simulated
 
-- **The live demo page (GitHub Pages)** is an in-browser simulation (`kanit/src/kanit/static/mock.js`). There is no chain and no server behind it. It mirrors the program's rules, uses real Ed25519 signatures (WebCrypto), and computes the same SHA-256 fingerprints as the Python code (checked against `fingerprint.py`). The page says so in a banner.
-- **Demo identities.** In the local demo, one server holds the keys of the admin and of two experts (Ayşe, Mehmet), so a single screen can switch between them. In a real deployment each expert's key stays on their own device.
+- **The live demo page (GitHub Pages)** is an in-browser simulation (`kanit/src/kanit/static/mock.js`). There is no chain and no server behind it. It mirrors the program's change rules, signs with real Ed25519 (WebCrypto; browsers without Ed25519 fall back to a SHA-256 MAC), and computes the same SHA-256 fingerprints as the Python code (checked against `fingerprint.py`). The page says so in a banner.
+- **Demo identities.** In the local demo, one server holds the keys of the admin and of two experts (Ayşe, Mehmet), so a single screen can switch between them. Its admin actions are not authenticated; the server binds to 127.0.0.1 only. In a real deployment each expert's key stays on their own device.
 - **Demo data.** "Bursa Kalıp A.Ş." and its records are fictional seed data.
 - **Fees** are paid by each expert key. Fee sponsorship by the organization is on the roadmap.
 
@@ -157,7 +158,7 @@ All code in this repository was written during the Dev3pack hackathon, on 28 Nov
 
 | | |
 |---|---|
-| Program + 9 LiteSVM tests | done |
+| Program + 10 LiteSVM tests | done |
 | Python service + 8 tests (4 end-to-end on a local Solana fork of devnet) | done |
 | Web UI + live simulation on GitHub Pages | done |
 | devnet deployment | pending |

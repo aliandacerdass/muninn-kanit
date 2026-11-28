@@ -59,9 +59,9 @@ class Store:
         return [dict(r) for r in self.conn.execute("SELECT * FROM nodes ORDER BY created_at, title")]
 
     # ----- records -----
-    def insert_decision(self, node_id: str, text: str, salt: bytes) -> dict:
+    def insert_decision(self, node_id: str, text: str, salt: bytes, did: str | None = None) -> dict:
         self.get_node(node_id)
-        did, t = str(uuid.uuid4()), now()
+        did, t = did or str(uuid.uuid4()), now()
         self.conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)", (did, node_id, text, "candidate", t, t))
         self.conn.execute("INSERT INTO kanit_salts VALUES (?,?)", (did, salt))
         return self.get_decision(did)

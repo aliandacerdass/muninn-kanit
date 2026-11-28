@@ -8,6 +8,7 @@ no new version can be built on tampered data.
 
 import json
 import os
+import uuid
 from pathlib import Path
 
 from solders.keypair import Keypair
@@ -91,15 +92,13 @@ class Kanit:
         return fingerprint(d, salt) if salt else EMPTY
 
     def create(self, expert: str, node_id: str, text: str) -> tuple[dict, str]:
+        """Chain first: the record is written to the database only after the chain accepted it."""
         with self.store.lock:
-            d = self.store.insert_decision(node_id, text, new_salt())
-            try:
-                sig = self._send(expert, d["id"], ch.CREATE, EMPTY, self._fp(d))
-            except Exception:
-                self.store.conn.execute("DELETE FROM kanit_salts WHERE decision_id = ?", (d["id"],))
-                self.store.conn.execute("DELETE FROM decisions WHERE id = ?", (d["id"],))
-                raise
-            return d, sig
+            self.store.get_node(node_id)
+            draft = {"id": str(uuid.uuid4()), "node_id": node_id, "text": text, "status": "candidate"}
+            salt = new_salt()
+            sig = self._send(expert, draft["id"], ch.CREATE, EMPTY, fingerprint(draft, salt))
+            return self.store.insert_decision(node_id, text, salt, did=draft["id"]), sig
 
     def change(self, expert: str, did: str, action: int, **fields) -> tuple[dict, str]:
         """Edit / approve / reject / move: chain first, then database."""

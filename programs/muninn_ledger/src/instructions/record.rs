@@ -36,6 +36,7 @@ pub fn handle_record_change(
     new_hash: [u8; 32],
 ) -> Result<()> {
     require!(action <= ACTION_ERASE, LedgerError::InvalidAction);
+    require!(action != ACTION_ERASE || new_hash == [0u8; 32], LedgerError::EraseMustClearFingerprint);
     let now = Clock::get()?.unix_timestamp;
     let org_key = ctx.accounts.org.key();
     let record = &mut ctx.accounts.record;

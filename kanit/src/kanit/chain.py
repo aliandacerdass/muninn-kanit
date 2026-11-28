@@ -31,6 +31,10 @@ DISC = {
     "record_change": bytes([117, 85, 201, 96, 138, 119, 74, 78]),
 }
 EVENT_CHANGE = bytes([242, 95, 35, 61, 219, 243, 8, 200])
+ACCOUNT_DISC = {
+    "RecordHead": bytes([140, 51, 32, 22, 192, 28, 137, 155]),
+    "Expert": bytes([40, 65, 45, 195, 171, 5, 209, 184]),
+}
 
 ACTIONS = ["create", "edit", "approve", "reject", "move", "erase"]
 CREATE, EDIT, APPROVE, REJECT, MOVE, ERASE = range(6)
@@ -138,11 +142,19 @@ class Chain:
         v = self._rpc("getAccountInfo", [str(addr), {"encoding": "base64", "commitment": "confirmed"}])["value"]
         return base64.b64decode(v["data"][0]) if v else None
 
+    def program_account(self, addr: Pubkey, kind: str, min_len: int) -> bytes | None:
+        """Account data only if it is owned by muninn_ledger and carries the expected discriminator."""
+        v = self._rpc("getAccountInfo", [str(addr), {"encoding": "base64", "commitment": "confirmed"}])["value"]
+        if not v or v["owner"] != str(PROGRAM_ID):
+            return None
+        d = base64.b64decode(v["data"][0])
+        return d if len(d) >= min_len and d[:8] == ACCOUNT_DISC[kind] else None
+
     def balance(self, addr: Pubkey) -> int:
         return self._rpc("getBalance", [str(addr), {"commitment": "confirmed"}])["value"]
 
     def record_head(self, org: Pubkey, rid: bytes) -> dict | None:
-        d = self.account(record_pda(org, rid))
+        d = self.program_account(record_pda(org, rid), "RecordHead", 161)
         if not d:
             return None
         version, = struct.unpack_from("<Q", d, 72)
@@ -151,7 +163,7 @@ class Chain:
                 "last_expert": str(Pubkey.from_bytes(d[113:145])), "created_at": created, "updated_at": updated}
 
     def expert_info(self, org: Pubkey, key: Pubkey) -> dict | None:
-        d = self.account(expert_pda(org, key))
+        d = self.program_account(expert_pda(org, key), "Expert", 98)
         if not d:
             return None
         added, revoked = struct.unpack_from("<qq", d, 74)
@@ -160,7 +172,14 @@ class Chain:
 
     def history(self, org: Pubkey, rid: bytes) -> list[dict]:
         """Every signed change of a record, decoded from the event logs of the transactions that touched its account."""
-        sigs = self._rpc("getSignaturesForAddress", [str(record_pda(org, rid)), {"limit": 100, "commitment": "confirmed"}])
+        sigs, before = [], None
+        while True:  # page through every signature, 1000 at a time
+            opts = {"limit": 1000, "commitment": "confirmed", **({"before": before} if before else {})}
+            page = self._rpc("getSignaturesForAddress", [str(record_pda(org, rid)), opts])
+            sigs += page
+            if len(page) < 1000:
+                break
+            before = page[-1]["signature"]
         events = []
         for s in sigs:
             if s.get("err"):

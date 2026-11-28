@@ -2,6 +2,14 @@
 
 Source: `getMinimumBalanceForRentExemption` on 28 November 2026 (devnet and mainnet return the same value, 5,080 lamports per byte). 1 SOL = 1,000,000,000 lamports.
 
+Reproduce:
+
+```bash
+curl -s https://api.devnet.solana.com -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getMinimumBalanceForRentExemption","params":[162]}'
+# {"jsonrpc":"2.0","result":1473200,"id":1}
+```
+
 | Item | Size | When | Cost |
 |---|---|---|---|
 | Transaction fee (1 signature) | | every change | 5,000 lamports = 0.000005 SOL |

@@ -243,6 +243,16 @@ fn erased_record_is_frozen() {
 }
 
 #[test]
+fn erase_must_clear_the_fingerprint() {
+    let mut w = world();
+    let ayse = new_expert(&mut w);
+    let org = w.org;
+    change(&mut w, org, &ayse, h(1), ACTION_CREATE, EMPTY, h(10)).expect("create");
+    let err = change(&mut w, org, &ayse, h(1), ACTION_ERASE, h(10), h(11)).unwrap_err();
+    assert!(err.contains("EraseMustClearFingerprint"), "{err}");
+}
+
+#[test]
 fn unknown_action_is_rejected() {
     let mut w = world();
     let ayse = new_expert(&mut w);

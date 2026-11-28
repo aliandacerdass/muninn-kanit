@@ -1,8 +1,9 @@
 // Muninn Proof · in-browser simulation (powers the GitHub Pages live demo).
 //
-// SIMULATED: there is no chain and no server here. It mirrors the rules of
-// programs/muninn_ledger exactly: active expert, prev_hash == head, first change must be
-// "create", an erased record is frozen. Signatures are real Ed25519 (WebCrypto) and
+// SIMULATED: there is no chain and no server here. It mirrors the change rules of
+// programs/muninn_ledger: active expert, prev_hash == head, first change must be
+// "create", an erase must clear the fingerprint, an erased record is frozen. Signatures are
+// real Ed25519 (WebCrypto; older browsers fall back to a SHA-256 MAC) and
 // fingerprints match kanit/fingerprint.py byte for byte: sha256(salt ‖ canonical_json{id,node_id,status,text}).
 // State lives in this browser's localStorage.
 (() => {
@@ -63,6 +64,7 @@
     if (!e) throw new ChainError('AccountNotInitialized');
     if (!e.active) throw new ChainError('ExpertInactive');
     const a = ACTIONS.indexOf(action);
+    if (action === 'erase' && next !== ZERO) throw new ChainError('EraseMustClearFingerprint');
     const rid = await recordId(did);
     const h = W.heads[rid];
     if (!h) {

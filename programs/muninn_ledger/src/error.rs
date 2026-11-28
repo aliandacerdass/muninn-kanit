@@ -14,4 +14,6 @@ pub enum LedgerError {
     AlreadyCreated,
     #[msg("Record was erased (KVKK) and is frozen")]
     RecordErased,
+    #[msg("An erase must set the fingerprint to zero")]
+    EraseMustClearFingerprint,
 }
