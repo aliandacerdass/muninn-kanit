@@ -1,7 +1,7 @@
-"""Muninn hafıza ağacının küçük kopyası (Muninn-Core motor/src/muninn/db.py şemasının alt kümesi).
+"""A small copy of the Muninn memory tree (a subset of the Muninn-Core schema in motor/src/muninn/db.py).
 
-Dallar (nodes) ve içlerindeki hafıza kayıtları (decisions). Kanıt için tek ek: kayıt başına tuz.
-Muninn-Core'da olduğu gibi her kayıt yazımı tek noktadan (`_set`) geçer.
+Branches (nodes) and the memory records inside them (decisions). The only addition for proofs is a
+per-record salt. As in Muninn-Core, every record write goes through one place (`_set`).
 """
 
 import sqlite3
@@ -43,7 +43,7 @@ class Store:
         self.conn.executescript(SCHEMA)
         self.lock = threading.RLock()
 
-    # ----- dallar -----
+    # ----- branches -----
     def add_node(self, title: str, kind: str, parent_id: str | None = None) -> dict:
         nid = str(uuid.uuid4())
         self.conn.execute("INSERT INTO nodes VALUES (?,?,?,?,?)", (nid, parent_id, title, kind, now()))
@@ -52,13 +52,13 @@ class Store:
     def get_node(self, nid: str) -> dict:
         row = self.conn.execute("SELECT * FROM nodes WHERE id = ?", (nid,)).fetchone()
         if not row:
-            raise KeyError("Dal bulunamadı")
+            raise KeyError("Branch not found")
         return dict(row)
 
     def nodes(self) -> list[dict]:
         return [dict(r) for r in self.conn.execute("SELECT * FROM nodes ORDER BY created_at, title")]
 
-    # ----- kayıtlar -----
+    # ----- records -----
     def insert_decision(self, node_id: str, text: str, salt: bytes) -> dict:
         self.get_node(node_id)
         did, t = str(uuid.uuid4()), now()
@@ -69,7 +69,7 @@ class Store:
     def get_decision(self, did: str) -> dict:
         row = self.conn.execute("SELECT * FROM decisions WHERE id = ?", (did,)).fetchone()
         if not row:
-            raise KeyError("Kayıt bulunamadı")
+            raise KeyError("Record not found")
         return dict(row)
 
     def decisions(self) -> list[dict]:
@@ -86,10 +86,10 @@ class Store:
         return self.get_decision(did)
 
     def erase(self, did: str) -> dict:
-        """KVKK silmesi: içerik boşaltılır, tuz silinir; satır mezar taşı olarak kalır."""
+        """GDPR/KVKK erasure: content blanked, salt deleted; the row stays as a tombstone."""
         self.conn.execute("DELETE FROM kanit_salts WHERE decision_id = ?", (did,))
         return self._set(did, text="", status="erased")
 
     def raw_update_text(self, did: str, text: str) -> None:
-        """Demo için 'saldırgan': uygulamayı atlayıp veritabanını doğrudan değiştirir."""
+        """Demo 'attacker': edits the database directly, bypassing the app."""
         self.conn.execute("UPDATE decisions SET text = ? WHERE id = ?", (text, did))

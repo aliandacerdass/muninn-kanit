@@ -1,7 +1,7 @@
 [project]
 name = "kanit"
 version = "0.1.0"
-description = "Muninn Kanıt: uzman değişikliklerinin Solana kanıtı (demo sunucusu)"
+description = "Muninn Proof: expert-signed change history on Solana (demo server)"
 authors = [
     { name = "Ali Andaç Erdaş" }
 ]

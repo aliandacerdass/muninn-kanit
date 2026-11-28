@@ -19,6 +19,6 @@ def test_salt_hides_content_from_guessing():
     assert fingerprint(REC, b"a" * 32) != fingerprint(REC, b"b" * 32)
 
 
-def test_canonical_keeps_turkish_and_record_id_hides_raw_id():
+def test_canonical_keeps_non_ascii_text_and_record_id_hides_raw_id():
     assert "Çevrim".encode() in canonical(REC)
     assert len(record_id("a")) == 32 and record_id("a") != record_id("b")

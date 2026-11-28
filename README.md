@@ -1,125 +1,180 @@
-# Muninn Kanıt
+# Muninn Proof
 
-**Kurumun hafızasında kim, neyi, ne zaman değiştirdi? Solana'da imzalı kanıt. İçerik şirkette kalır.**
+**Muninn Proof lets quality teams at manufacturers prove who changed their company's AI memory, what changed and when: each expert signs every change on Solana, while the content itself never leaves the company.**
 
-**Canlı demo:** https://aliandacerdass.github.io/muninn-kanit/
-Sayfa tarayıcı içi simülasyondur: programın kuralları birebir uygulanır, imzalar gerçek Ed25519, parmak izleri gerçek SHA-256 ve Python tarafıyla aynıdır. Gerçek Anchor programı, testleri ve Solana üzerinde uçtan uca akış bu repodadır (bkz. Çalıştırma).
-
-[Muninn](https://muninnhq.com), şirketlere uzman onaylı ortak bir hafıza veriyor: bilgiler bir "Hafıza Ağacı"nda düğüm düğüm durur, uzmanlar ekler, düzeltir, onaylar. Muninn Kanıt bu hafızaya bir **kanıt katmanı** ekler: her uzman değişikliği, uzmanın kendi anahtarıyla Solana'ya imzalı bir kayıt olarak yazılır.
-
-## Sorun
-
-Bir uzman şirketin bilgi tabanında "K-12 kalıbında çevrim süresi 42 sn" kaydını "45 sn" yaptı. Üç ay sonra hatalı parti çıktı. Şu sorular sorulur:
-
-- Bu değişikliği **gerçekten kim** yaptı?
-- **Tam olarak neyi** değiştirdi, önceki hali neydi?
-- **Ne zaman** yaptı?
-- Veritabanı sonradan **gizlice** değiştirildi mi?
-
-Bugün bu soruların cevabı, aynı veritabanının kendi günlüğündedir. Veritabanına erişen biri günlüğü de değiştirebilir. Denetlenen taraf kendi raporunu yazar.
-
-## Çözüm
-
-1. **Kim:** Her uzmanın kendi cihazında bir Solana anahtarı var. Kurum yöneticisi bu anahtarı zincirde kuruma bağlar. Her değişikliği uzman bu anahtarla imzalar.
-2. **Ne:** Kaydın içeriği zincire çıkmaz. Zincire yalnız 32 baytlık bir **parmak izi** yazılır: `sha256(tuz ‖ kayıt)`. İçerik değişirse parmak izi değişir.
-3. **Ne zaman:** Zaman damgasını ve sürüm numarasını Solana programı yazar. Kimse geriye dönük değiştiremez.
-4. **Gizli değişiklik:** Her yeni sürüm, zincirdeki bir önceki parmak izini göstermek zorunda. Veritabanı gizlice değiştirildiyse parmak izi tutmaz. Ekran kaydı kırmızıya boyar ve program o kaydın üstüne yeni sürüm yazılmasını reddeder.
-
-## Zincirde ne var, ne yok
-
-| Zincirde VAR | Zincirde YOK |
+| | |
 |---|---|
-| Kaydın parmak izi (32 bayt) | Kaydın metni |
-| Uzmanın açık anahtarı ve imzası | Uzmanın adı, kurumun adı |
-| Sürüm numarası, zaman, eylem (oluştur/düzenle/onayla/reddet/taşı/sil) | Ham kayıt kimliği (özet olarak gider) |
+| Live demo | https://aliandacerdass.github.io/muninn-kanit/ (in-browser simulation, see [What is simulated](#what-is-simulated)) |
+| Demo video | _added before submission_ |
+| Program | `muninn_ledger` · Program ID `HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5` · devnet deployment: _pending, see [Status](#status)_ |
+| Repository | https://github.com/aliandacerdass/muninn-kanit |
 
-**KVKK:** Silme talebinde içerik ve kayda özel tuz cihazdan silinir. Zincirde kalan parmak izi artık hiçbir içerikle eşleştirilemez. Kayıt zincirde "silindi" olarak donar.
+## Problem
 
-## Neden Solana
+[Muninn](https://muninnhq.com) gives a company an expert-approved shared memory for its in-house AI assistant. Knowledge sits in a "memory tree" of branches and records, and experts add, correct and approve records.
 
-- **Ucuz:** Her değişiklik ~0,000005 SOL işlem ücreti tutar. Kayıt başına bir kez ~0,0015 SOL kira ödenir. Değişiklik geçmişi hesapta değil olay günlüğünde (`ChangeRecorded`) durduğu için ek kira yok. Hesap için bkz. [docs/MALIYET.md](docs/MALIYET.md).
-- **Hızlı:** Uzman "Kaydet"e bastığında kanıt yaklaşık bir saniyede onaylanır.
-- **İmza = kimlik:** Solana işlemi zaten bir Ed25519 imzasıdır. Ayrı bir imza altyapısı kurmak gerekmez.
-- **Tarafsız:** Ne Muninn ne de şirketin BT ekibi kaydı geriye dönük değiştirebilir. Denetçi, müşteri ya da başka bir şirket, Muninn'e güvenmek zorunda kalmadan doğrulayabilir.
+Take a quality engineer at an automotive supplier. A record says "Mold K-12 cycle time is 42 s". Someone changes it to 45 s. Three months later a batch has defects and the audit asks:
 
-## Mimari
+- Who made this change?
+- What exactly changed, and what was the previous value?
+- When did it happen?
+- Was the database edited later, behind the application's back?
+
+Today the only evidence is the database's own log. Anyone with database access can rewrite that log too. The audited party writes its own report.
+
+## What works today
+
+- **Expert-signed changes.** Each expert has their own key on their own device. An admin binds that key to the organization on-chain. Every create, edit, approve, reject, move or erase is a Solana transaction signed by the expert's key.
+- **Content stays in-house.** Only a salted fingerprint goes on-chain: `sha256(salt ‖ record)`. The text, the names and the raw record IDs do not.
+- **Tamper detection.** "Verify" recomputes the fingerprint of each record in the database and compares it with the latest signed fingerprint on-chain. A record edited directly in the database shows as **Tampered**.
+- **Tampered data cannot be extended.** A change must quote the current on-chain fingerprint (`prev_hash`). If the database was edited behind the app's back, the program rejects the next change with `StaleHead`.
+- **Revocation.** The admin can revoke an expert. Their new changes are rejected (`ExpertInactive`); their past signatures stay attributable.
+- **GDPR/KVKK erasure.** Erasing deletes the content and its salt on the device. The record is frozen on-chain (`RecordErased`), and its last fingerprint can no longer be linked to any text.
+- **Full history.** The per-record version chain (who, when, which fingerprint) is read back from the `ChangeRecorded` events in the transaction logs.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Device["Expert's device (Muninn)"]
+    DB[("Memory tree<br/>SQLite: branches, records, salts")]
+    SVC["kanit service<br/>1. prev = fingerprint(current record)<br/>2. new = fingerprint(changed record)<br/>3. sign with the expert key<br/>4. write to DB only if the chain accepts"]
+    UI["Web UI<br/>Verify: DB vs chain"]
+  end
+  subgraph Solana["Solana"]
+    P["muninn_ledger program"]
+    ORG["Org PDA<br/>[org, admin]"]
+    EXP["Expert PDA<br/>[expert, org, key]"]
+    REC["RecordHead PDA<br/>[record, org, sha256(id)]"]
+    EV["ChangeRecorded event<br/>(transaction log)"]
+  end
+  UI --> SVC --> DB
+  SVC -- "record_change(record_id, action, prev_hash, new_hash)" --> P
+  P --> ORG & EXP & REC & EV
+  UI -- "read head + history" --> REC
+```
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Threat model: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) · Costs: [docs/COSTS.md](docs/COSTS.md)
+
+### Repository layout
 
 ```
- Uzmanın cihazı (Muninn)                                Solana
- ┌────────────────────────────────┐            ┌──────────────────────────────┐
- │ Hafıza Ağacı (SQLite)          │            │ muninn_ledger programı       │
- │  dallar + kayıtlar + kayıt tuzu│            │  Org        ["org", yönetici]│
- │                                │  imzalı    │  Expert     ["expert", org,  │
- │ kanit servisi                  │  işlem     │              anahtar]        │
- │  1. önceki parmak izi          │ ─────────► │  RecordHead ["record", org,  │
- │  2. yeni parmak izi            │            │              sha256(id)]     │
- │  3. uzman anahtarıyla imzala   │            │  olay: ChangeRecorded        │
- │  4. zincir onaylarsa DB'ye yaz │ ◄───────── │  (sürüm, eylem, önceki/yeni  │
- │ Doğrula: DB ↔ zincir           │   okuma    │   parmak izi, uzman, zaman)  │
- └────────────────────────────────┘            └──────────────────────────────┘
+programs/muninn_ledger/        Anchor program (Rust) + LiteSVM tests
+kanit/                         Python: Muninn memory tree + Solana client + demo web UI
+  src/kanit/fingerprint.py     salted fingerprint, record id digest
+  src/kanit/chain.py           instruction builders (solders), JSON-RPC, event decoding
+  src/kanit/store.py           SQLite memory tree (subset of the Muninn-Core schema)
+  src/kanit/service.py         chain first, then database; verify; history
+  src/kanit/web.py             FastAPI demo server
+  src/kanit/static/            web UI (index.html) + in-browser simulation (mock.js)
+  tests/                       pytest: fingerprint unit tests + end-to-end on a local Solana
+scripts/build-site.sh          builds the GitHub Pages live demo into site/
+docs/                          architecture, threat model, costs
 ```
 
-Ayrıntı: [docs/MIMARI.md](docs/MIMARI.md) · Tehdit modeli: [docs/TEHDIT_MODELI.md](docs/TEHDIT_MODELI.md)
-
-## Program
+## The on-chain program
 
 `programs/muninn_ledger` (Anchor 1.1.2):
 
-| Talimat | Kim imzalar | Ne yapar |
+| Instruction | Signer | What it does |
 |---|---|---|
-| `init_org(name_hash)` | yönetici | Kurumu açar (ad özet olarak). |
-| `add_expert(key, role)` | yönetici | Uzmanın anahtarını kuruma bağlar. |
-| `revoke_expert()` | yönetici | Uzmanın yetkisini alır. Eski değişiklikleri onun adına kalır. |
-| `record_change(record_id, action, prev_hash, new_hash)` | aktif uzman | `prev_hash` zincirdeki son parmak iziyle eşleşmeli. Sürüm +1, olay yayınlanır. |
+| `init_org(name_hash)` | admin | Creates the organization. Only a hash of its name goes on-chain. |
+| `add_expert(key, role)` | admin | Binds an expert's device key to the organization. |
+| `revoke_expert()` | admin | Revokes an expert. The account stays, so past changes remain attributable. |
+| `record_change(record_id, action, prev_hash, new_hash)` | active expert | `prev_hash` must equal the record's current fingerprint. The version goes up and a `ChangeRecorded` event is emitted. |
 
-Reddedilen durumlar: eski parmak izi üstüne yazma (`StaleHead`), yetkisi alınmış uzman (`ExpertInactive`), kuruma kayıtlı olmayan ya da başka kurumun anahtarı, yönetici olmayanın uzman eklemesi, ikinci kez oluşturma, KVKK ile silinmiş kaydı değiştirme, bilinmeyen eylem.
+The program rejects:
 
-## Çalıştırma
+- `StaleHead`: writing on top of an old or tampered version.
+- `ExpertInactive`: a change from a revoked expert.
+- `AccountNotInitialized`: a key that is not registered, or that belongs to another organization.
+- `ConstraintHasOne`: a non-admin adding experts.
+- `FirstChangeMustBeCreate` and `AlreadyCreated`: a record that is not started with "create", or is created twice.
+- `RecordErased`: a change to an erased record.
+- `InvalidAction`: an unknown action.
 
-Gerekenler: Solana CLI, Anchor 1.1.2, Surfpool, Rust, [uv](https://docs.astral.sh/uv/).
+## What is on-chain and what is not
+
+| On-chain | Not on-chain |
+|---|---|
+| Record fingerprint (32 bytes) | Record text |
+| Expert public key and signature | Expert and company names |
+| Version, action, timestamp | Raw record IDs (only `sha256("muninn-record:" ‖ id)`) |
+
+## Why Solana
+
+- **A signature is an identity.** Every Solana transaction is an Ed25519 signature. The expert's device key *is* the proof of "who", with no separate signing infrastructure.
+- **The rule is enforced by the network, not by us.** The `prev_hash == head` check runs inside the program. Neither Muninn nor the company's IT team can accept a change that skips a version.
+- **Cheap enough to sign every change.** One change costs the base fee of 5,000 lamports (0.000005 SOL). The history lives in transaction logs (events), so it needs no extra rent. A record's head account is a one-time deposit of 1,473,200 lamports (measured with `getMinimumBalanceForRentExemption`). See [docs/COSTS.md](docs/COSTS.md).
+- **Verifiable by outsiders.** An auditor or a customer can check a record against the chain without trusting Muninn.
+
+## Is this already on Solana?
+
+Hash notarization (writing a hash into a memo) proves that a hash existed at a time. The Solana Attestation Service lets an issuer attest a claim about a wallet. Neither keeps a version chain per record that only an authorized key can extend.
+
+**The difference in one sentence:** Muninn Proof keeps an on-chain version chain per memory record that accepts a change only if it quotes the current fingerprint and is signed by a currently authorized expert, so a secretly edited database is both detected and blocked from being extended.
+
+## Run it
+
+Requirements: Solana CLI, Anchor 1.1.2, Surfpool, Rust, [uv](https://docs.astral.sh/uv/).
 
 ```bash
-# 1. Program ve testleri
+# 1. Program + tests
 anchor build
-cargo test -p muninn_ledger          # 9 LiteSVM testi
+cargo test -p muninn_ledger              # 9 LiteSVM tests
 
-# 2. Yerel Solana (devnet'in kopyası) ve programı yükle
+# 2. Local Solana (a fork of devnet) and deploy
 surfpool start -n devnet --ci --no-deploy
 solana program deploy target/deploy/muninn_ledger.so \
   --program-id target/deploy/muninn_ledger-keypair.json --url http://127.0.0.1:8899
 
-# 3. Muninn tarafı: testler, demo verisi, ekran
+# 3. Muninn side: tests, demo data, UI
 cd kanit
-uv run pytest                        # 8 test (4'ü yerel Solana üzerinde uçtan uca)
-uv run kanit setup                   # kurum + uzmanlar + demo hafıza ağacı
-uv run kanit serve                   # http://127.0.0.1:8787
+uv run pytest                            # 8 tests (4 end-to-end against the local Solana)
+uv run kanit setup                       # organization, experts, demo memory tree, all on-chain
+uv run kanit serve                       # http://127.0.0.1:8787
 ```
 
-Devnet için: `uv run kanit setup --rpc https://api.devnet.solana.com`.
+For devnet: `uv run kanit setup --rpc https://api.devnet.solana.com`. Expert keys are created outside the repo in `~/.config/muninn-kanit/keys/`.
 
-Canlı simülasyonu yerelde üretmek için: `bash scripts/build-site.sh` (çıktı `site/`). GitHub Pages her push'ta otomatik yayınlar. Uzman anahtarları repoda değil, `~/.config/muninn-kanit/` altında durur.
+Live demo build: `bash scripts/build-site.sh` writes `site/`; GitHub Actions publishes it to Pages on every push.
 
-## Demo (60 saniye)
+## What is simulated
 
-1. Ekranda "Bursa Kalıp A.Ş."nin hafıza ağacı var. Her kayıt "✓ Zincirle eşleşiyor" diyor, son imzalayanı ve sürümü gösteriyor.
-2. Ayşe bir kaydı düzenler. Yeni sürüm Ayşe'nin anahtarıyla imzalanır, "Zincir geçmişi"nde v1 → v2 görünür, Explorer'da işlem açılır.
-3. **Saldırı simülasyonu:** Biri veritabanını uygulamayı atlayarak gizlice değiştirir. Kart kırmızıya döner: "Bu metni hiçbir yetkili uzman imzalamadı." Ayşe bu kaydı düzenlemeye çalışırsa zincir reddeder.
-4. Yönetici Mehmet'in yetkisini alır. Mehmet'in yeni değişikliği zincirde reddedilir, eski imzaları kayıtta kalır.
-5. "Zincirde ne var?" kutusu: metin, isimler ve kimlikler zincirde yok, yalnız parmak izleri var.
+- **The live demo page (GitHub Pages)** is an in-browser simulation (`kanit/src/kanit/static/mock.js`). There is no chain and no server behind it. It mirrors the program's rules, uses real Ed25519 signatures (WebCrypto), and computes the same SHA-256 fingerprints as the Python code (checked against `fingerprint.py`). The page says so in a banner.
+- **Demo identities.** In the local demo, one server holds the keys of the admin and of two experts (Ayşe, Mehmet), so a single screen can switch between them. In a real deployment each expert's key stays on their own device.
+- **Demo data.** "Bursa Kalıp A.Ş." and its records are fictional seed data.
+- **Fees** are paid by each expert key. Fee sponsorship by the organization is on the roadmap.
 
-## Sınırlar (dürüst not)
+## Built during the hackathon
 
-- Kanıt, **imzalayan anahtarı** gösterir. Anahtar çalınırsa, yönetici yetkiyi alana kadar çalan kişi o uzman adına imza atabilir. Bu yüzden yetki alma zincirde anında geçerlidir.
-- Zincir **içeriğin doğru olduğunu** kanıtlamaz. Kanıtladığı şey, bu içeriği hangi yetkili uzmanın, ne zaman imzaladığıdır.
-- Demo, Muninn-Core'un şemasının küçük bir kopyası üzerinde çalışır. Gerçek Muninn'e taşımak için Muninn'in "veri cihazdan çıkmaz" kuralına "parmak izi istisnası" eklemek gerekir. Bu ortak kurucu kararıdır.
+All code in this repository was written during the Dev3pack hackathon, on 28 November 2026. It existed before only as an idea and as the product context:
 
-## Yol haritası
+- [Muninn](https://muninnhq.com) and its private core (`Muninn-Core`) existed before the hackathon. `kanit/src/kanit/store.py` re-implements a small subset of the Muninn-Core memory-tree schema (`nodes`, `decisions`) so the proof layer can be shown on its own. No Muninn-Core code is copied here.
+- The logo files in `kanit/src/kanit/static/img/` come from the Muninn website.
 
-- Muninn-Core motoruna `kanit` modülü olarak eklenmek (aynı dil ve şema deseni).
-- İşlem ücretini kurumun ödemesi (Kora ile ücret sponsorluğu): uzmanın cüzdanında SOL tutması gerekmez.
-- Toplu mühürleme: binlerce değişikliği tek işlemde Merkle köküyle mühürlemek.
-- Dış doğrulayıcı sayfası: denetçi, kayıt metnini ve tuzu alıp zincirden kendisi doğrulasın.
+## Status
 
-## Lisans
+| | |
+|---|---|
+| Program + 9 LiteSVM tests | done |
+| Python service + 8 tests (4 end-to-end on a local Solana fork of devnet) | done |
+| Web UI + live simulation on GitHub Pages | done |
+| devnet deployment | pending |
+| Demo video | pending |
 
-MIT, bkz. [LICENSE](LICENSE).
+## Roadmap (next 3 months)
+
+1. **Integrate into Muninn-Core** as a `kanit` module at its single write point (`Store._set`). This needs one change to Muninn's "no data leaves the device" rule: fingerprints only.
+2. **Fee sponsorship:** the organization pays the fees, so experts never hold SOL.
+3. **Pilot** with one manufacturer's quality team in Bursa.
+4. **External verifier page:** an auditor pastes a record and its salt and checks it against the chain.
+5. **Batch anchoring** for very large organizations: many changes sealed under one Merkle root (see [docs/COSTS.md](docs/COSTS.md)).
+
+## Team
+
+- **Ali Andaç Erdaş:** co-founder of Muninn, solo builder at this hackathon. GitHub [@aliandacerdass](https://github.com/aliandacerdass)
+
+## License
+
+MIT, see [LICENSE](LICENSE).

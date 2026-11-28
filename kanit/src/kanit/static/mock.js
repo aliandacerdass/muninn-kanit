@@ -1,9 +1,10 @@
-// Muninn Kanıt · tarayıcı içi simülasyon (GitHub Pages canlı demosu için).
+// Muninn Proof · in-browser simulation (powers the GitHub Pages live demo).
 //
-// programs/muninn_ledger'ın kurallarını birebir taklit eder: aktif uzman, prev_hash == head,
-// ilk değişiklik "oluştur", KVKK silinen kayıt donar. İmzalar gerçek Ed25519 (WebCrypto),
-// parmak izleri kanit/fingerprint.py ile aynı: sha256(tuz ‖ kanonik_json{id,node_id,status,text}).
-// Durum bu tarayıcının localStorage'ında tutulur; zincir yok, sunucu yok.
+// SIMULATED: there is no chain and no server here. It mirrors the rules of
+// programs/muninn_ledger exactly: active expert, prev_hash == head, first change must be
+// "create", an erased record is frozen. Signatures are real Ed25519 (WebCrypto) and
+// fingerprints match kanit/fingerprint.py byte for byte: sha256(salt ‖ canonical_json{id,node_id,status,text}).
+// State lives in this browser's localStorage.
 (() => {
   const STORE = 'muninn-kanit-mock-v1';
   const REPO = 'https://github.com/aliandacerdass/muninn-kanit';
@@ -26,12 +27,12 @@
     return s;
   }
 
-  // ---- anahtarlar ve imza ----
+  // ---- keys and signatures ----
   async function newKey() {
     try {
       const k = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
       return { alg: 'Ed25519', pub: b58(new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey))), jwk: await crypto.subtle.exportKey('jwk', k.privateKey) };
-    } catch { // Ed25519 desteklemeyen eski tarayıcılar
+    } catch { // older browsers without Ed25519
       const secret = crypto.getRandomValues(new Uint8Array(32));
       return { alg: 'sha256-mac', pub: b58(await sha(secret)), secret: hex(secret) };
     }
@@ -44,12 +45,12 @@
     const a = await sha(cat(unhex(key.secret), msg)); return cat(a, await sha(a));
   }
 
-  // ---- parmak izi (fingerprint.py ile aynı) ----
+  // ---- fingerprint (same as fingerprint.py) ----
   const canonical = (d) => enc.encode(JSON.stringify({ id: d.id, node_id: d.node_id, status: d.status, text: d.text }));
   const fingerprint = async (d, saltHex) => hex(await sha(cat(unhex(saltHex), canonical(d))));
   const recordId = async (id) => hex(await sha(enc.encode('muninn-record:' + id)));
 
-  // ---- durum ----
+  // ---- state ----
   let W = null;
   const save = () => localStorage.setItem(STORE, JSON.stringify(W));
   function load() { try { W = JSON.parse(localStorage.getItem(STORE)); } catch { W = null; } }
@@ -81,7 +82,7 @@
     return sig;
   }
 
-  const getD = (id) => { const d = W.decisions.find((x) => x.id === id); if (!d) throw new ChainError('Kayıt bulunamadı'); return d; };
+  const getD = (id) => { const d = W.decisions.find((x) => x.id === id); if (!d) throw new ChainError('Record not found'); return d; };
   const fp = async (d) => (W.salts[d.id] ? fingerprint(d, W.salts[d.id]) : ZERO);
   const nameOf = (pub) => Object.keys(W.experts).find((n) => W.experts[n].key.pub === pub) || pub.slice(0, 4) + '…';
 
@@ -114,23 +115,23 @@
     return { ...base, status: local === h.head ? 'ok' : 'tampered', local_hash: local };
   }
 
-  // ---- demo verisi (kanit/__init__.py seed ile aynı) ----
+  // ---- demo data (same as the seed in kanit/__init__.py) ----
   async function seed() {
     W = { org: { name: 'Bursa Kalıp A.Ş.' }, admin: await newKey(), experts: {}, nodes: [], decisions: [], salts: {}, heads: {}, events: [] };
     for (const n of ['ayse', 'mehmet']) W.experts[n] = { key: await newKey(), active: true, changes: 0, added_at: now() };
     const node = (title, kind, parent) => { const n = { id: uuid(), parent_id: parent?.id || null, title, kind, created_at: new Date().toISOString() }; W.nodes.push(n); return n; };
     const root = node('Bursa Kalıp A.Ş.', 'root');
-    const kalite = node('Kalite', 'area', root), uretim = node('Üretim', 'area', root);
-    const k12 = node('Kalıp K-12', 'topic', kalite), sertlik = node('Sertlik ölçümü', 'topic', kalite), vardiya = node('Vardiya devri', 'topic', uretim);
+    const kalite = node('Quality', 'area', root), uretim = node('Production', 'area', root);
+    const k12 = node('Mold K-12', 'topic', kalite), sertlik = node('Hardness testing', 'topic', kalite), vardiya = node('Shift handover', 'topic', uretim);
     const last = () => W.decisions.at(-1).id;
-    await create('ayse', k12.id, "K-12 kalıbında çevrim süresi 42 sn. 45 sn'yi aşarsa çapak riski artar."); await change('mehmet', last(), 'approve');
-    await create('ayse', k12.id, 'K-12 için kalıp sıcaklığı 180-190 °C aralığında tutulur.');
-    await create('mehmet', sertlik.id, 'Rockwell ölçümünde numune başına 3 okuma alınır, ortalaması raporlanır.'); await change('ayse', last(), 'approve');
-    await create('mehmet', vardiya.id, 'Vardiya devrinde açık uygunsuzluklar sözlü değil, sistem üzerinden devredilir.');
+    await create('ayse', k12.id, "Mold K-12 cycle time is 42 s. Above 45 s the risk of flash rises."); await change('mehmet', last(), 'approve');
+    await create('ayse', k12.id, 'Mold K-12 temperature is kept between 180 and 190 °C.');
+    await create('mehmet', sertlik.id, 'Rockwell hardness: take 3 readings per sample and report the average.'); await change('ayse', last(), 'approve');
+    await create('mehmet', vardiya.id, 'At shift handover, open nonconformities are handed over in the system, not verbally.');
     save();
   }
 
-  // ---- web.py ile aynı API ----
+  // ---- same API as web.py ----
   const ok = (sig) => ({ ok: true, sig, explorer: null });
   async function guard(fn) { try { const r = await fn(); save(); return r; } catch (e) { return { ok: false, code: e.code || e.message }; } }
 
@@ -152,18 +153,18 @@
         const rid = await recordId(m[1]);
         return W.events.filter((e) => e.rid === rid).map((e) => ({ ...e, expert_name: nameOf(e.expert), explorer: null }));
       }
-      return { ok: false, code: 'Bilinmeyen adres' };
+      return { ok: false, code: 'Unknown path' };
     },
     async post(path, b = {}) {
       if (!W) { load(); if (!W) await seed(); }
       if (path === '/api/decisions') return guard(async () => ok(await create(b.expert, b.node_id, b.text.trim())));
       let m = path.match(/^\/api\/experts\/([^/]+)\/revoke$/);
-      if (m) return guard(async () => { // muninn_ledger::revoke_expert: yönetici imzalar
+      if (m) return guard(async () => { // muninn_ledger::revoke_expert: signed by the admin
         const e = W.experts[m[1]]; e.active = false; e.revoked_at = now();
         return ok(b58(await sign(W.admin, enc.encode(`revoke:${e.key.pub}:${e.revoked_at}`))));
       });
       m = path.match(/^\/api\/decisions\/([^/]+)\/(\w+)$/);
-      if (!m) return { ok: false, code: 'Bilinmeyen adres' };
+      if (!m) return { ok: false, code: 'Unknown path' };
       const [, id, action] = m;
       if (action === 'tamper') return guard(async () => { getD(id).text = b.text; return { ok: true }; });
       if (action === 'erase') return guard(async () => ok(await erase(b.expert, id)));

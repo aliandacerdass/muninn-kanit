@@ -1,4 +1,4 @@
-name: Pages (canlı simülasyon)
+name: Pages (live simulation)
 
 on:
   push:

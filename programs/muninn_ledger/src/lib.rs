@@ -11,7 +11,7 @@ pub use state::*;
 
 declare_id!("HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5");
 
-/// Muninn Kanıt: who changed which memory record, what changed (as a salted fingerprint)
+/// Muninn Proof: who changed which memory record, what changed (as a salted fingerprint)
 /// and when, signed by the expert's own key. Content never leaves the company.
 #[program]
 pub mod muninn_ledger {

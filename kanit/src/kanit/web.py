@@ -1,4 +1,4 @@
-"""Demo sunucusu: Muninn hafıza ağacı + her kaydın zincir kanıtı. Yalnız 127.0.0.1'de dinler."""
+"""Demo server: the Muninn memory tree plus each record's on-chain proof. Listens on 127.0.0.1 only."""
 
 from pathlib import Path
 
@@ -12,7 +12,7 @@ from .service import Kanit
 ACTIONS = {"edit": ch.EDIT, "approve": ch.APPROVE, "reject": ch.REJECT, "move": ch.MOVE}
 INDEX = Path(__file__).parent / "static" / "index.html"
 
-app = FastAPI(title="Muninn Kanıt")
+app = FastAPI(title="Muninn Proof")
 app.mount("/static", StaticFiles(directory=INDEX.parent), name="static")
 k: Kanit | None = None
 
@@ -77,7 +77,7 @@ def erase(did: str, expert: str = Body(embed=True)):
 
 @app.post("/api/decisions/{did}/tamper")
 def tamper(did: str, text: str = Body(embed=True)):
-    """Demo: veritabanını uygulamayı atlayarak doğrudan değiştirir (zincire hiçbir şey gitmez)."""
+    """Demo only: edits the database directly, bypassing the app (nothing goes on-chain)."""
     kanit().store.raw_update_text(did, text)
     return {"ok": True}
 
@@ -85,7 +85,7 @@ def tamper(did: str, text: str = Body(embed=True)):
 @app.post("/api/decisions/{did}/{action}")
 def act(did: str, action: str, expert: str = Body(), text: str | None = Body(None), node_id: str | None = Body(None)):
     if action not in ACTIONS:
-        raise HTTPException(404, "Bilinmeyen işlem")
+        raise HTTPException(404, "Unknown action")
     fields = {"text": text.strip()} if action == "edit" and text else {}
     if action == "move" and node_id:
         fields["node_id"] = node_id

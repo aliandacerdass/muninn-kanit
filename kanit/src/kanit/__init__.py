@@ -1,7 +1,7 @@
-"""Muninn Kanıt komut satırı.
+"""Muninn Proof command line.
 
-  kanit setup [--rpc URL]   kurum + uzman anahtarları + zincir kaydı + demo hafıza ağacı
-  kanit serve [--port N]    demo ekranı: http://127.0.0.1:8787
+  kanit setup [--rpc URL]   organization + expert keys + on-chain registration + demo memory tree
+  kanit serve [--port N]    demo UI: http://127.0.0.1:8787
 """
 
 import argparse
@@ -18,18 +18,18 @@ def seed(k) -> None:
     if s.nodes():
         return
     root = s.add_node(ORG_NAME, "root")
-    kalite = s.add_node("Kalite", "area", root["id"])
-    uretim = s.add_node("Üretim", "area", root["id"])
-    k12 = s.add_node("Kalıp K-12", "topic", kalite["id"])
-    sertlik = s.add_node("Sertlik ölçümü", "topic", kalite["id"])
-    vardiya = s.add_node("Vardiya devri", "topic", uretim["id"])
+    kalite = s.add_node("Quality", "area", root["id"])
+    uretim = s.add_node("Production", "area", root["id"])
+    k12 = s.add_node("Mold K-12", "topic", kalite["id"])
+    sertlik = s.add_node("Hardness testing", "topic", kalite["id"])
+    vardiya = s.add_node("Shift handover", "topic", uretim["id"])
 
-    d1, _ = k.create("ayse", k12["id"], "K-12 kalıbında çevrim süresi 42 sn. 45 sn'yi aşarsa çapak riski artar.")
+    d1, _ = k.create("ayse", k12["id"], "Mold K-12 cycle time is 42 s. Above 45 s the risk of flash rises.")
     k.change("mehmet", d1["id"], ch.APPROVE)
-    k.create("ayse", k12["id"], "K-12 için kalıp sıcaklığı 180-190 °C aralığında tutulur.")
-    d3, _ = k.create("mehmet", sertlik["id"], "Rockwell ölçümünde numune başına 3 okuma alınır, ortalaması raporlanır.")
+    k.create("ayse", k12["id"], "Mold K-12 temperature is kept between 180 and 190 °C.")
+    d3, _ = k.create("mehmet", sertlik["id"], "Rockwell hardness: take 3 readings per sample and report the average.")
     k.change("ayse", d3["id"], ch.APPROVE)
-    k.create("mehmet", vardiya["id"], "Vardiya devrinde açık uygunsuzluklar sözlü değil, sistem üzerinden devredilir.")
+    k.create("mehmet", vardiya["id"], "At shift handover, open nonconformities are handed over in the system, not verbally.")
 
 
 def main() -> None:
@@ -48,7 +48,7 @@ def main() -> None:
         k = Kanit(rpc_url=a.rpc)
         k.setup(ORG_NAME, EXPERTS, load_keypair(Path(a.funder)))
         seed(k)
-        print(f"Hazır: {ORG_NAME}, kurum hesabı {k.org}, {len(k.store.decisions())} kayıt zincirde.")
+        print(f"Ready: {ORG_NAME}, organization account {k.org}, {len(k.store.decisions())} records on-chain.")
     else:
         import uvicorn
 

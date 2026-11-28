@@ -1,10 +1,10 @@
-"""Parmak izi: bir hafıza kaydının içeriğini zincire çıkarmadan temsil eden 32 baytlık özet.
+"""Fingerprint: a 32-byte digest that stands for a memory record without putting its content on-chain.
 
-fingerprint = sha256(tuz ‖ kanonik_json{id, node_id, text, status})
+fingerprint = sha256(salt ‖ canonical_json{id, node_id, status, text})
 
-- Tuz kayıt başına rastgeledir ve sadece cihazda durur. Tuzu bilmeyen, kısa bir metni
-  tahmin ederek parmak izini eşleştiremez (sözlük saldırısına karşı).
-- KVKK silmesinde tuz silinir: zincirdeki parmak izi artık hiçbir içerikle bağlanamaz.
+- The salt is random per record and stays on the device. Without it, nobody can match a
+  fingerprint by guessing a short text (dictionary attack).
+- A GDPR/KVKK erasure deletes the salt: the on-chain fingerprint can no longer be linked to any content.
 """
 
 import hashlib
@@ -28,7 +28,7 @@ def fingerprint(record: dict, salt: bytes) -> bytes:
 
 
 def record_id(decision_id: str) -> bytes:
-    """Muninn kayıt kimliği zincire ham haliyle değil, özet olarak gider."""
+    """The Muninn record id goes on-chain only as a digest, never raw."""
     return hashlib.sha256(b"muninn-record:" + decision_id.encode()).digest()
 
 

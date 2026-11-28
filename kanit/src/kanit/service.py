@@ -1,8 +1,9 @@
-"""Kanıt servisi: Muninn'deki her uzman değişikliğini önce zincire imzalatır, sonra veritabanına yazar.
+"""Proof service: every expert change in Muninn is signed on-chain first, then written to the database.
 
-Sıra önemli: zincir reddederse veritabanı değişmez. Zincire "önceki parmak izi" olarak veritabanındaki
-mevcut kaydın parmak izi gönderilir. Veritabanı gizlice değiştirildiyse bu parmak izi zincirdekiyle
-eşleşmez ve program değişikliği StaleHead ile reddeder: kurcalanmış veri üzerine yeni sürüm kurulamaz.
+Order matters: if the chain rejects, the database is untouched. The "previous fingerprint" sent
+on-chain is computed from the record currently in the database. If the database was edited behind
+the app's back, it no longer matches the chain and the program rejects the change (StaleHead):
+no new version can be built on tampered data.
 """
 
 import json
@@ -33,7 +34,7 @@ def save_keypair(path: Path, kp: Keypair) -> None:
 
 
 class Kanit:
-    """Bir kurumun Muninn kopyası + zincirdeki kanıt kaydı."""
+    """One organization's Muninn copy plus its on-chain proof record."""
 
     def __init__(self, base: Path | None = None, rpc_url: str | None = None):
         self.base = base or home()
@@ -42,7 +43,7 @@ class Kanit:
         self.chain = ch.Chain(rpc_url or os.environ.get("KANIT_RPC", self.config.get("rpc", "http://127.0.0.1:8899")))
         self.store = Store(str(self.base / "muninn.db"))
 
-    # ----- kimlikler -----
+    # ----- identities -----
     def key(self, name: str) -> Keypair:
         return load_keypair(self.base / "keys" / f"{name}.json")
 
@@ -55,13 +56,13 @@ class Kanit:
         return ch.org_pda(self.admin.pubkey())
 
     def experts(self) -> dict[str, str]:
-        """İsim → açık anahtar. İsimler zincire çıkmaz, sadece kurumun kendi kaydında durur."""
+        """Name -> public key. Names never go on-chain; they stay in the organization's own config."""
         return self.config.get("experts", {})
 
     def name_of(self, pubkey: str) -> str:
         return next((n for n, k in self.experts().items() if k == pubkey), pubkey[:4] + "…" + pubkey[-4:])
 
-    # ----- kurulum -----
+    # ----- setup -----
     def setup(self, org_name: str, expert_names: list[str], funder: Keypair) -> None:
         (self.base / "keys").mkdir(exist_ok=True)
         names = ["admin", *expert_names]
@@ -84,7 +85,7 @@ class Kanit:
     def revoke(self, name: str) -> str:
         return self.chain.send([self.admin], [ch.ix_revoke_expert(self.admin.pubkey(), self.key(name).pubkey())])
 
-    # ----- değişiklikler -----
+    # ----- changes -----
     def _fp(self, d: dict) -> bytes:
         salt = self.store.salt(d["id"])
         return fingerprint(d, salt) if salt else EMPTY
@@ -101,7 +102,7 @@ class Kanit:
             return d, sig
 
     def change(self, expert: str, did: str, action: int, **fields) -> tuple[dict, str]:
-        """Düzenle / onayla / reddet / taşı: önce zincir, sonra veritabanı."""
+        """Edit / approve / reject / move: chain first, then database."""
         with self.store.lock:
             cur = self.store.get_decision(did)
             if action in STATUS_FOR_ACTION:
@@ -120,22 +121,22 @@ class Kanit:
         kp = self.key(expert)
         return self.chain.send([kp], [ch.ix_record_change(kp.pubkey(), self.org, record_id(did), action, prev, new)])
 
-    # ----- doğrulama -----
+    # ----- verification -----
     def verify(self, did: str) -> dict:
         d = self.store.get_decision(did)
         head = self.chain.record_head(self.org, record_id(did))
         if not head:
-            return {"status": "unanchored", "message": "Bu kayıt zincirde hiç yok."}
+            return {"status": "unanchored", "message": "This record is not on-chain."}
         base = {"version": head["version"], "last_expert": self.name_of(head["last_expert"]),
                 "updated_at": head["updated_at"], "chain_hash": head["head"].hex()}
         if head["last_action"] == ch.ERASE:
-            return {**base, "status": "erased", "message": "KVKK ile silindi. Zincirde yalnız silindiği kaydı var."}
+            return {**base, "status": "erased", "message": "Erased (GDPR/KVKK). Only the erase event remains on-chain."}
         local = self._fp(d)
         if local == head["head"]:
             return {**base, "status": "ok", "local_hash": local.hex(),
-                    "message": f"Zincirdeki v{head['version']} ile birebir aynı."}
+                    "message": f"Identical to on-chain v{head['version']}."}
         return {**base, "status": "tampered", "local_hash": local.hex(),
-                "message": "Veritabanındaki içerik zincirdeki onaylı sürümle eşleşmiyor."}
+                "message": "The database content does not match the signed version on-chain."}
 
     def history(self, did: str) -> list[dict]:
         events = self.chain.history(self.org, record_id(did))

@@ -1,7 +1,7 @@
-"""Solana istemcisi: muninn_ledger programının talimatları, hesap okuma ve olay geçmişi.
+"""Solana client: muninn_ledger instructions, account reads and event history.
 
-Bağımlılık olarak yalnız `solders` (işlem kurma/imzalama) ve `httpx` (JSON-RPC) kullanılır.
-Talimat düzenleri programs/muninn_ledger/tests/test_ledger.rs ile aynıdır.
+Only `solders` (build and sign transactions) and `httpx` (JSON-RPC) are used.
+Instruction layouts match programs/muninn_ledger/tests/test_ledger.rs.
 """
 
 import base64
@@ -23,7 +23,7 @@ from .fingerprint import EMPTY
 
 PROGRAM_ID = Pubkey.from_string("HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5")
 
-# Anchor ayırt edicileri (target/idl/muninn_ledger.json)
+# Anchor discriminators (target/idl/muninn_ledger.json)
 DISC = {
     "init_org": bytes([159, 225, 34, 170, 187, 34, 218, 4]),
     "add_expert": bytes([134, 170, 218, 207, 107, 113, 77, 238]),
@@ -37,7 +37,7 @@ CREATE, EDIT, APPROVE, REJECT, MOVE, ERASE = range(6)
 
 
 class ChainError(Exception):
-    """Zincir bir işlemi reddetti. `code` Anchor hata adıdır (örn. StaleHead)."""
+    """The chain rejected a transaction. `code` is the Anchor error name (e.g. StaleHead)."""
 
     def __init__(self, code: str, logs: list[str] | None = None):
         super().__init__(code)
@@ -65,7 +65,7 @@ def record_pda(org: Pubkey, rid: bytes) -> Pubkey:
     return Pubkey.find_program_address([b"record", bytes(org), rid], PROGRAM_ID)[0]
 
 
-# ---------- talimatlar ----------
+# ---------- instructions ----------
 
 def ix_init_org(admin: Pubkey, name_hash: bytes) -> Instruction:
     return Instruction(PROGRAM_ID, DISC["init_org"] + name_hash,
@@ -116,7 +116,7 @@ class Chain:
         if "error" in r:
             err = r["error"]
             logs = (err.get("data") or {}).get("logs") or []
-            raise ChainError(_error_code(logs) or err.get("message", "RPC hatası"), logs)
+            raise ChainError(_error_code(logs) or err.get("message", "RPC error"), logs)
         return r["result"]
 
     def send(self, signers: list[Keypair], ixs: list[Instruction]) -> str:
@@ -128,11 +128,11 @@ class Chain:
         for _ in range(80):
             st = self._rpc("getSignatureStatuses", [[sig]])["value"][0]
             if st and st.get("err"):
-                raise ChainError("İşlem başarısız")
+                raise ChainError("Transaction failed")
             if st and st.get("confirmationStatus") in ("confirmed", "finalized"):
                 return sig
             time.sleep(0.4)
-        raise ChainError("Onay zaman aşımı")
+        raise ChainError("Confirmation timed out")
 
     def account(self, addr: Pubkey) -> bytes | None:
         v = self._rpc("getAccountInfo", [str(addr), {"encoding": "base64", "commitment": "confirmed"}])["value"]
@@ -159,7 +159,7 @@ class Chain:
         return {"role": d[72], "active": bool(d[73]), "added_at": added, "revoked_at": revoked, "changes": changes}
 
     def history(self, org: Pubkey, rid: bytes) -> list[dict]:
-        """Kaydın tüm imzalı değişiklikleri: kayıt hesabına dokunan işlemlerin olay günlüklerinden."""
+        """Every signed change of a record, decoded from the event logs of the transactions that touched its account."""
         sigs = self._rpc("getSignaturesForAddress", [str(record_pda(org, rid)), {"limit": 100, "commitment": "confirmed"}])
         events = []
         for s in sigs:

@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muninn Kanıt · uzman değişikliklerinin Solana kanıtı</title>
-<meta name="description" content="Kurumun hafızasında kim, neyi, ne zaman değiştirdi? Uzmanın kendi anahtarıyla Solana'da imzalı kanıt. İçerik şirkette kalır.">
+<title>Muninn Proof · expert-signed change history on Solana</title>
+<meta name="description" content="Who changed your company's AI memory, what changed and when? Every change is signed by the expert's own key on Solana. The content never leaves the company.">
 <link rel="icon" href="static/img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* muninnhq.com tasarım dili (Muninn/assets/css/style.css) */
+  /* muninnhq.com design language (Muninn/assets/css/style.css) */
   :root {
     --ink:#111110; --ink-2:#1D1C1A; --night-line:#3A3833; --night-line-2:#5A574F;
     --cream:#F4F2EC; --paper:#FBFAF6; --stone:#E9E6DD; --line:#D9D5CA; --line-2:#CFCABE;
@@ -147,29 +147,29 @@
     <a class="brand" href="https://muninnhq.com" target="_blank" aria-label="Muninn">
       <img src="static/img/kuzgun-beyaz.png" alt="" width="40" height="37">
       <img src="static/img/muninn-yazi.svg" alt="Muninn" width="94" height="20">
-      <span class="brand__tag">Kanıt</span>
+      <span class="brand__tag">Proof</span>
     </a>
-    <div class="net"><span class="net__live" id="cluster">bağlanıyor…</span><a id="progLink" target="_blank">program</a><a id="orgLink" target="_blank">kurum hesabı</a></div>
+    <div class="net"><span class="net__live" id="cluster">connecting…</span><a id="progLink" target="_blank">program</a><a id="orgLink" target="_blank">organization account</a></div>
   </div>
 </header>
 <div class="mockbar" id="mockBar" hidden>
   <div class="wrap mockbar__in">
-    <span><b>Canlı simülasyon.</b> Solana programının kuralları tarayıcıda birebir çalışır; imzalar gerçek Ed25519, parmak izleri gerçek SHA-256. Gerçek Anchor programı ve devnet kurulumu GitHub'da.</span>
-    <button class="btn btn--line" onclick="KANIT_MOCK.reset().then(refresh)">Demoyu sıfırla</button>
+    <span><b>Live simulation.</b> The Solana program's rules run in your browser; signatures are real Ed25519, fingerprints real SHA-256. The real Anchor program and the devnet setup are on GitHub.</span>
+    <button class="btn btn--line" onclick="KANIT_MOCK.reset().then(refresh)">Reset demo</button>
   </div>
 </div>
 
 <section class="dark hero">
   <div class="wrap hero__grid">
     <div>
-      <div class="eyebrow eyebrow--dot">Solana · Uzman imzalı · İçerik şirkette</div>
-      <h1>Kim, neyi, <em>ne zaman</em> değiştirdi?</h1>
-      <p class="lead">Muninn'in hafızasındaki her değişikliği uzman, kendi cihazındaki anahtarla Solana'da imzalar. Zincire metin değil, yalnız parmak izi gider. Veritabanı gizlice değiştirilirse Muninn bunu yakalar.</p>
+      <div class="eyebrow eyebrow--dot">Solana · Expert-signed · Content stays in-house</div>
+      <h1>Who changed what, and <em>when</em>?</h1>
+      <p class="lead">Every change to Muninn's shared memory is signed on Solana by the expert's own device key. Only a fingerprint goes on-chain, never the text. If someone edits the database behind the app's back, Muninn catches it.</p>
     </div>
     <div class="stats" aria-live="polite">
-      <div class="stat"><b id="sTotal">–</b><span>hafıza kaydı</span></div>
-      <div class="stat stat--ok"><b id="sOk">–</b><span>zincirle eşleşiyor</span></div>
-      <div class="stat stat--bad"><b id="sBad">–</b><span>kurcalanmış</span></div>
+      <div class="stat"><b id="sTotal">–</b><span>memory records</span></div>
+      <div class="stat stat--ok"><b id="sOk">–</b><span>match the chain</span></div>
+      <div class="stat stat--bad"><b id="sBad">–</b><span>tampered</span></div>
     </div>
   </div>
 </section>
@@ -177,45 +177,45 @@
 <main class="body">
   <div class="wrap layout">
     <section aria-labelledby="treeTitle">
-      <div class="tree-head"><div class="eyebrow">Hafıza ağacı</div><h2 id="treeTitle">…</h2></div>
-      <div id="tree"><p class="note">Zincirden okunuyor…</p></div>
+      <div class="tree-head"><div class="eyebrow">Memory tree</div><h2 id="treeTitle">…</h2></div>
+      <div id="tree"><p class="note">Reading from the chain…</p></div>
     </section>
 
     <aside class="side">
       <div class="card">
-        <h3>Şu an çalışan uzman</h3>
-        <p class="note">Her uzmanın anahtarı kendi cihazında durur. İmzayı o atar.</p>
+        <h3>Acting expert</h3>
+        <p class="note">Each expert's key lives on their own device. They sign every change.</p>
         <div id="experts"></div>
       </div>
       <div class="card">
-        <h3>Yeni hafıza kaydı</h3>
-        <label class="note" for="newNode" style="display:block;margin-top:10px">Dal</label>
+        <h3>New memory record</h3>
+        <label class="note" for="newNode" style="display:block;margin-top:10px">Branch</label>
         <select id="newNode"></select>
-        <label class="note" for="newText" style="display:block;margin-top:10px">Bilgi</label>
-        <textarea id="newText" placeholder="Ör. K-12 kalıbında soğutma süresi 8 sn'nin altına inmez."></textarea>
-        <div class="actions"><button class="btn" onclick="create(this)">Kaydet ve imzala</button></div>
+        <label class="note" for="newText" style="display:block;margin-top:10px">Knowledge</label>
+        <textarea id="newText" placeholder="e.g. Mold K-12 cooling time never goes below 8 s."></textarea>
+        <div class="actions"><button class="btn" onclick="create(this)">Save and sign</button></div>
       </div>
       <div class="card card--ink">
-        <h3>Zincirde ne var?</h3>
+        <h3>What is on-chain?</h3>
         <div class="has">
-          <span>Parmak izi (32 bayt)</span><span class="yes">VAR</span>
-          <span>Uzmanın anahtarı ve imzası</span><span class="yes">VAR</span>
-          <span>Zaman ve sürüm</span><span class="yes">VAR</span>
-          <span>Kaydın metni</span><span class="no">YOK</span>
-          <span>Uzmanın ve kurumun adı</span><span class="no">YOK</span>
-          <span>Ham kayıt kimliği</span><span class="no">YOK</span>
+          <span>Fingerprint (32 bytes)</span><span class="yes">YES</span>
+          <span>Expert key and signature</span><span class="yes">YES</span>
+          <span>Time and version</span><span class="yes">YES</span>
+          <span>Record text</span><span class="no">NO</span>
+          <span>Expert and company names</span><span class="no">NO</span>
+          <span>Raw record ID</span><span class="no">NO</span>
         </div>
       </div>
       <div class="shot">
-        <div class="shot__bar">İşlem kaydı · Explorer'da doğrulanabilir</div>
-        <div class="log" id="log"><div>Henüz işlem yok.</div></div>
+        <div class="shot__bar">Transaction log · verifiable on Explorer</div>
+        <div class="log" id="log"><div>No transactions yet.</div></div>
       </div>
     </aside>
   </div>
 </main>
 
 <footer class="dark">
-  <div class="wrap"><span>Muninn Kanıt · hackathon demosu · MIT</span><span>Uzmanın bilgisi, onun onayıyla, herkesin. Artık kanıtıyla.</span></div>
+  <div class="wrap"><span>Muninn Proof · hackathon demo · MIT</span><span>The expert's knowledge, with their approval, for everyone. Now with proof.</span></div>
 </footer>
 
 <script>
@@ -223,22 +223,22 @@ const API = window.KANIT_MOCK || {
   get: async (p) => (await fetch(p)).json(),
   post: async (p, b) => (await fetch(p, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(b) })).json(),
 };
-const proofLink = (explorer, sig) => explorer ? `<a href="${explorer}" target="_blank">imzalı işlem</a>` : `<span class="mono" title="${sig}">imza ${sig.slice(0, 10)}…</span>`;
-const NAMES = { ayse: ['Ayşe', 'Kalite mühendisi'], mehmet: ['Mehmet', 'Kalite şefi'] };
-const STATUS = { candidate:'Aday', approved:'Onaylı', rejected:'Reddedildi', erased:'Silindi' };
-const ACTION = { create:'oluşturdu', edit:'düzenledi', approve:'onayladı', reject:'reddetti', move:'taşıdı', erase:'KVKK ile sildi' };
+const proofLink = (explorer, sig) => explorer ? `<a href="${explorer}" target="_blank">signed tx</a>` : `<span class="mono" title="${sig}">sig ${sig.slice(0, 10)}…</span>`;
+const NAMES = { ayse: ['Ayşe', 'Quality engineer'], mehmet: ['Mehmet', 'Quality lead'] };
+const STATUS = { candidate:'Candidate', approved:'Approved', rejected:'Rejected', erased:'Erased' };
+const ACTION = { create:'created', edit:'edited', approve:'approved', reject:'rejected', move:'moved', erase:'erased (GDPR/KVKK)' };
 const MSG = {
-  StaleHead:'Zincir reddetti: veritabanındaki kayıt zincirdeki imzalı sürümle eşleşmiyor. Kurcalanmış veri üzerine yeni sürüm yazılamaz.',
-  ExpertInactive:'Zincir reddetti: bu uzmanın yetkisi kurum tarafından alınmış.',
-  AccountNotInitialized:'Zincir reddetti: bu anahtar kuruma kayıtlı bir uzman değil.',
-  RecordErased:'Bu kayıt KVKK ile silinmiş, değiştirilemez.',
+  StaleHead:'Rejected on-chain (StaleHead): the record in the database does not match the signed version on-chain. No new version can be built on tampered data.',
+  ExpertInactive:'Rejected on-chain (ExpertInactive): this expert\'s authorization was revoked by the organization.',
+  AccountNotInitialized:'Rejected on-chain: this key is not a registered expert of the organization.',
+  RecordErased:'This record was erased (GDPR/KVKK) and is frozen.',
 };
 let S = null, me = localStorage.getItem('kanit-expert') || 'ayse', open = new Set(), editing = null;
 const $ = (id) => document.getElementById(id);
 const nm = (n) => (NAMES[n] || [n])[0];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-const time = (ts) => new Date(ts * 1000).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-const clock = () => new Date().toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+const time = (ts) => new Date(ts * 1000).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+const clock = () => new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
 
 function log(html) {
   const box = $('log'); if (box.dataset.used !== '1') { box.innerHTML = ''; box.dataset.used = '1'; }
@@ -252,18 +252,18 @@ async function call(url, body, label, btn) {
     if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · ${proofLink(r.explorer, r.sig)}`);
     else if (r.ok) log(`<span class="bad">!</span> ${label}`);
     else log(`<span class="bad">✗ ${MSG[r.code] || r.code}</span>`);
-  } catch (e) { log('<span class="bad">✗ Sunucuya ulaşılamadı.</span>'); }
+  } catch (e) { log('<span class="bad">✗ Could not reach the server.</span>'); }
   if (btn) btn.disabled = false;
   await refresh();
 }
 
 const create = (btn) => { const t = $('newText').value.trim(); if (!t) { $('newText').focus(); return; }
-  call('/api/decisions', { expert: me, node_id: $('newNode').value, text: t }, `${nm(me)} yeni kayıt oluşturdu`, btn).then(() => $('newText').value = ''); };
-const act = (id, action, btn, extra = {}) => call(`/api/decisions/${id}/${action}`, { expert: me, ...extra }, `${nm(me)} kaydı ${ACTION[action]}`, btn);
+  call('/api/decisions', { expert: me, node_id: $('newNode').value, text: t }, `${nm(me)} created a record`, btn).then(() => $('newText').value = ''); };
+const act = (id, action, btn, extra = {}) => call(`/api/decisions/${id}/${action}`, { expert: me, ...extra }, `${nm(me)} ${ACTION[action]} a record`, btn);
 const save = (id, btn) => { const t = $('edit-' + id).value; editing = null; act(id, 'edit', btn, { text: t }); };
-const tamper = (id, btn) => { const t = prompt('Saldırgan, uygulamayı atlayıp veritabanındaki metni gizlice şöyle değiştiriyor:', 'K-12 kalıbında çevrim süresi 52 sn.');
-  if (t) call(`/api/decisions/${id}/tamper`, { text: t }, 'Veritabanı gizlice değiştirildi (zincire hiçbir şey gitmedi)', btn); };
-const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, `Yönetici, ${nm(name)} adlı uzmanın yetkisini aldı`, btn);
+const tamper = (id, btn) => { const t = prompt('An attacker bypasses the app and silently changes the text in the database to:', 'Mold K-12 cycle time is 52 s.');
+  if (t) call(`/api/decisions/${id}/tamper`, { text: t }, 'Database edited directly, bypassing the app (nothing went on-chain)', btn); };
+const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, `Admin revoked ${nm(name)}\'s authorization`, btn);
 const pick = (name) => { me = name; localStorage.setItem('kanit-expert', name); render(); };
 
 async function toggleHistory(id) {
@@ -273,15 +273,15 @@ async function toggleHistory(id) {
 async function loadHistory(id) {
   const h = await API.get(`/api/decisions/${id}/history`);
   const el = $('hist-' + id); if (!el) return;
-  el.innerHTML = h.length ? '<table><tr><th>SÜRÜM</th><th>ZAMAN</th><th>UZMAN</th><th>EYLEM · PARMAK İZİ</th></tr>' + h.map((e) => `<tr>
+  el.innerHTML = h.length ? '<table><tr><th>VERSION</th><th>TIME</th><th>EXPERT</th><th>ACTION · FINGERPRINT</th></tr>' + h.map((e) => `<tr>
       <td class="mono"><b>v${e.version}</b></td><td>${time(e.ts)}</td><td><b>${nm(e.expert_name)}</b></td>
       <td>${ACTION[e.action]} · <span class="mono">${e.new.slice(0, 12)}…</span> · ${proofLink(e.explorer, e.sig)}</td></tr>`).join('') + '</table>'
-    : '<p class="note" style="padding:10px 12px">Zincirde geçmiş yok.</p>';
+    : '<p class="note" style="padding:10px 12px">No on-chain history.</p>';
 }
 
 function render() {
   $('treeTitle').textContent = S.org_name;
-  $('cluster').textContent = { devnet:'Solana devnet', local:'Yerel Solana', mock:'Simülasyon · tarayıcı' }[S.cluster] || S.cluster;
+  $('cluster').textContent = { devnet:'Solana devnet', local:'Local Solana', mock:'Simulation · in-browser' }[S.cluster] || S.cluster;
   $('cluster').classList.toggle('net__live--mock', S.cluster === 'mock');
   $('mockBar').hidden = S.cluster !== 'mock';
   $('progLink').href = S.program_explorer;
@@ -292,9 +292,9 @@ function render() {
   $('experts').innerHTML = S.experts.map((e) => `<div class="expert">
       <div class="avatar ${me === e.name ? 'avatar--me' : ''}">${nm(e.name)[0]}</div>
       <div><div class="expert__name">${nm(e.name)}</div>
-        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">yetkili</span>' : '<span class="bad">yetkisi alındı</span>'} · ${e.changes} imza · ${e.explorer ? `<a href="${e.explorer}" target="_blank">anahtar</a>` : `<span class="mono" title="${e.key}">${e.key.slice(0, 6)}…</span>`}</div></div>
-      <div class="expert__btns">${me === e.name ? '<button class="btn btn--sel" disabled>Çalışıyor</button>' : `<button class="btn btn--line" onclick="pick('${e.name}')">Geç</button>`}
-        ${e.active ? `<button class="btn btn--warn" title="Yönetici işlemi" onclick="revoke('${e.name}', this)">Yetkiyi al</button>` : ''}</div></div>`).join('');
+        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">authorized</span>' : '<span class="bad">revoked</span>'} · ${e.changes} signatures · ${e.explorer ? `<a href="${e.explorer}" target="_blank">key</a>` : `<span class="mono" title="${e.key}">${e.key.slice(0, 6)}…</span>`}</div></div>
+      <div class="expert__btns">${me === e.name ? '<button class="btn btn--sel" disabled>Acting</button>' : `<button class="btn btn--line" onclick="pick('${e.name}')">Switch</button>`}
+        ${e.active ? `<button class="btn btn--warn" title="Admin action" onclick="revoke('${e.name}', this)">Revoke</button>` : ''}</div></div>`).join('');
 
   const nodes = Object.fromEntries(S.nodes.map((n) => [n.id, n]));
   const path = (n) => n.parent_id ? path(nodes[n.parent_id]) + ' › ' + n.title : n.title;
@@ -306,45 +306,45 @@ function render() {
   }
   $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
     <div class="branch"><div class="branch__path">${esc(path(n))}</div><div class="stack">
-    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || '<p class="note">Henüz kayıt yok. Sağdan ilk kaydı ekleyin.</p>';
+    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || '<p class="note">No records yet. Add the first one on the right.</p>';
   for (const id of open) loadHistory(id);
 }
 
 function card(d) {
   const p = d.proof, live = d.status !== 'erased';
   const stamp = {
-    ok: `<span class="stamp stamp--ok">Zincirde ✓<small>v${p.version} · imzalı</small></span>`,
-    tampered: '<span class="stamp stamp--bad">Kurcalanmış<small>imzasız değişiklik</small></span>',
-    erased: `<span class="stamp stamp--mute">KVKK silindi<small>v${p.version}</small></span>`,
-    unanchored: '<span class="stamp stamp--bad">Zincirde yok</span>',
+    ok: `<span class="stamp stamp--ok">On-chain ✓<small>v${p.version} · signed</small></span>`,
+    tampered: '<span class="stamp stamp--bad">Tampered<small>unsigned change</small></span>',
+    erased: `<span class="stamp stamp--mute">Erased<small>v${p.version}</small></span>`,
+    unanchored: '<span class="stamp stamp--bad">Not on-chain</span>',
   }[p.status];
   const meta = p.status === 'ok' || p.status === 'tampered'
-    ? `<span>son imza <b>${nm(p.last_expert)}</b></span><span>${time(p.updated_at)}</span><span>v${p.version}</span><span>parmak izi ${p.chain_hash.slice(0, 12)}…</span>`
-    : p.status === 'erased' ? '<span>içerik ve tuz silindi · zincirde yalnız silme kaydı</span>' : '';
+    ? `<span>last signed by <b>${nm(p.last_expert)}</b></span><span>${time(p.updated_at)}</span><span>v${p.version}</span><span>fingerprint ${p.chain_hash.slice(0, 12)}…</span>`
+    : p.status === 'erased' ? '<span>content and salt deleted · only the erase event stays on-chain</span>' : '';
   const text = editing === d.id
-    ? `<textarea id="edit-${d.id}" aria-label="Kaydı düzenle">${esc(d.text)}</textarea>`
-    : `<p class="rec__text">${live ? esc(d.text) : 'Bu kaydın içeriği KVKK talebiyle silindi.'}</p>`;
+    ? `<textarea id="edit-${d.id}" aria-label="Edit record">${esc(d.text)}</textarea>`
+    : `<p class="rec__text">${live ? esc(d.text) : 'This record was erased on a GDPR/KVKK request.'}</p>`;
   const btns = !live ? '' : editing === d.id
-    ? `<button class="btn" onclick="save('${d.id}', this)">Kaydet ve imzala</button><button class="btn btn--line" onclick="editing=null;render()">Vazgeç</button>`
-    : `${d.status !== 'approved' ? `<button class="btn" onclick="act('${d.id}','approve',this)">Onayla</button>` : ''}
-       <button class="btn btn--line" onclick="editing='${d.id}';render()">Düzenle</button>
-       ${d.status === 'candidate' ? `<button class="btn btn--line" onclick="act('${d.id}','reject',this)">Reddet</button>` : ''}
-       <button class="btn btn--line" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? 'Geçmişi gizle' : 'Zincir geçmişi'}</button>
-       <button class="btn btn--line" onclick="act('${d.id}','erase',this)">KVKK sil</button>
-       <button class="link" title="Demo: uygulamayı atlayıp veritabanını doğrudan değiştirir" onclick="tamper('${d.id}', this)">Saldırı simülasyonu</button>`;
+    ? `<button class="btn" onclick="save('${d.id}', this)">Save and sign</button><button class="btn btn--line" onclick="editing=null;render()">Cancel</button>`
+    : `${d.status !== 'approved' ? `<button class="btn" onclick="act('${d.id}','approve',this)">Approve</button>` : ''}
+       <button class="btn btn--line" onclick="editing='${d.id}';render()">Edit</button>
+       ${d.status === 'candidate' ? `<button class="btn btn--line" onclick="act('${d.id}','reject',this)">Reject</button>` : ''}
+       <button class="btn btn--line" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? 'Hide history' : 'On-chain history'}</button>
+       <button class="btn btn--line" onclick="act('${d.id}','erase',this)">GDPR erase</button>
+       <button class="link" title="Demo: edits the database directly, bypassing the app" onclick="tamper('${d.id}', this)">Simulate attack</button>`;
   return `<article class="card rec is-${p.status}">
     <div class="rec__top"><span class="label label--${d.status}">${STATUS[d.status]}</span>${stamp}</div>
     ${text}
     <div class="rec__meta">${meta}</div>
-    ${p.status === 'tampered' ? `<div class="alarm"><b>Bu metni hiçbir yetkili uzman imzalamadı.</b> Veritabanındaki parmak izi <span class="mono">${p.local_hash.slice(0, 12)}…</span>, zincirdeki imzalı sürüm <span class="mono">${p.chain_hash.slice(0, 12)}…</span>. Bu kaydın üstüne yeni sürüm de yazılamaz.</div>` : ''}
+    ${p.status === 'tampered' ? `<div class="alarm"><b>No authorized expert signed this text.</b> Database fingerprint <span class="mono">${p.local_hash.slice(0, 12)}…</span>, signed version on-chain <span class="mono">${p.chain_hash.slice(0, 12)}…</span>. No new version can be written on top of it.</div>` : ''}
     <div class="actions">${btns}</div>
-    ${open.has(d.id) ? `<div class="shot timeline"><div class="shot__bar">Zincir geçmişi · kayıt ${d.id.slice(0, 8)}</div><div id="hist-${d.id}"><p class="note" style="padding:10px 12px">Zincirden okunuyor…</p></div></div>` : ''}
+    ${open.has(d.id) ? `<div class="shot timeline"><div class="shot__bar">On-chain history · record ${d.id.slice(0, 8)}</div><div id="hist-${d.id}"><p class="note" style="padding:10px 12px">Reading from the chain…</p></div></div>` : ''}
   </article>`;
 }
 
 async function refresh() {
   try { S = await API.get('/api/state'); render(); }
-  catch (e) { $('tree').innerHTML = '<p class="note bad">Sunucuya ulaşılamadı. "uv run kanit serve" çalışıyor mu?</p>'; }
+  catch (e) { $('tree').innerHTML = '<p class="note bad">Could not reach the server. Is "uv run kanit serve" running?</p>'; }
 }
 refresh();
 </script>
