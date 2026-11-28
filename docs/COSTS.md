@@ -18,7 +18,7 @@ curl -s https://api.devnet.solana.com -H 'Content-Type: application/json' \
 | `RecordHead` account | 162 bytes | once per record | 1,473,200 lamports ≈ 0.0015 SOL |
 | Change history (`ChangeRecorded` event) | transaction log | every change | no extra rent |
 
-Rent is a deposit: it is returned if the account is closed.
+Rent is a deposit held by the account. This version has no instruction that closes accounts, so the deposit stays locked.
 
 ## Example: a mid-size plant, one year
 
