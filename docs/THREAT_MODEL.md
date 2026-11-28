@@ -4,7 +4,7 @@
 |---|---|---|
 | Edit the database silently (IT admin, intruder) | The record shows as tampered and cannot be extended (`StaleHead`). | The local fingerprint no longer matches the chain. |
 | Rewrite history | Not possible. | Events live in Solana transaction logs; the program increments the version. |
-| Make a change in another expert's name | Rejected. | The change is signed with the expert's own key, which stays on their device. |
+| Make a change in another expert's name | Rejected. | The change is signed with the expert's own key, which in production stays on their device (the local demo holds all demo keys on one server). |
 | Write with a key the organization never registered | Rejected. | The `Expert` account is derived from `["expert", org, key]`; without it the transaction fails. |
 | Write with an expert of another organization | Rejected. | The expert account is bound to the organization's address. |
 | Write with a revoked expert | Rejected (`ExpertInactive`). | The admin closes the authorization with `revoke_expert`; only the admin can give it back with `reinstate_expert`. |

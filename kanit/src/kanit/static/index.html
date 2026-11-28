@@ -320,12 +320,12 @@ function scenes() {
     psub: tx('A signature is an identity.', 'İmza bir kimliktir.'), pfoot: () => tx('0.000005 SOL per change', 'Değişiklik başına 0.000005 SOL'),
     title: tx('Why Solana?', 'Neden Solana?'), why: true,
     beats: tx([
-      ['A signature is an identity.', 'Every Solana transaction carries an Ed25519 signature. The expert’s device key is the proof of “who”.'],
+      ['A signature is an identity.', 'Every Solana transaction carries an Ed25519 signature. The expert’s own key is the proof of “who”.'],
       ['The rule runs on the network.', 'The <span class="mono">prev == head</span> check runs inside the program. Neither Muninn nor the company’s IT can skip a version.'],
       ['Cheap enough to sign every change.', '0.000005 SOL per change. History lives in transaction logs. A record’s account is a one-time 0.0015 SOL deposit.'],
       ['Outsiders can check.', 'An auditor or a customer can verify a record against the chain without trusting Muninn.'],
     ], [
-      ['İmza bir kimliktir.', 'Her Solana işlemi bir Ed25519 imzası taşır. Uzmanın cihaz anahtarı “kim” sorusunun kanıtıdır.'],
+      ['İmza bir kimliktir.', 'Her Solana işlemi bir Ed25519 imzası taşır. Uzmanın kendi anahtarı “kim” sorusunun kanıtıdır.'],
       ['Kural ağda çalışır.', '<span class="mono">prev == head</span> kontrolü programın içinde çalışır. Ne Muninn ne şirketin BT ekibi bir sürümü atlayabilir.'],
       ['Her değişikliği imzalayacak kadar ucuz.', 'Değişiklik başına 0.000005 SOL. Geçmiş işlem kayıtlarında durur. Bir kaydın hesabı tek seferlik 0.0015 SOL depozitodur.'],
       ['Dışarıdan kontrol edilebilir.', 'Bir denetçi ya da müşteri, Muninn’e güvenmeden bir kaydı zincirden doğrulayabilir.'],

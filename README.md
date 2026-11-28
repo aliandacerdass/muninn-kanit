@@ -91,7 +91,7 @@ docs/                          architecture, threat model, costs
 | Instruction | Signer | What it does |
 |---|---|---|
 | `init_org(name_hash)` | admin | Creates the organization. Only a hash of its name goes on-chain. |
-| `add_expert(key, role)` | admin | Binds an expert's device key to the organization. |
+| `add_expert(key, role)` | admin | Binds an expert's key to the organization. |
 | `revoke_expert()` | admin | Revokes an expert. The account stays, so past changes remain attributable. |
 | `reinstate_expert()` | admin | Gives a revoked expert their authorization back (e.g. a contractor returns). |
 | `record_change(record_id, action, prev_hash, new_hash)` | active expert | `prev_hash` must equal the record's current fingerprint. The version goes up and a `ChangeRecorded` event is emitted. |
@@ -117,7 +117,7 @@ The program rejects:
 
 ## Why Solana
 
-- **A signature is an identity.** Every Solana transaction is an Ed25519 signature. The expert's device key *is* the proof of "who", with no separate signing infrastructure.
+- **A signature is an identity.** Every Solana transaction is an Ed25519 signature. The expert's own key *is* the proof of "who", with no separate signing infrastructure.
 - **The rule is enforced by the network, not by us.** The `prev_hash == head` check runs inside the program. Neither Muninn nor the company's IT team can accept a change that skips a version.
 - **Cheap enough to sign every change.** One change costs the base fee of 5,000 lamports (0.000005 SOL). The history lives in transaction logs (events), so it needs no extra rent. A record's head account is a one-time deposit of 1,473,200 lamports (measured with `getMinimumBalanceForRentExemption`). See [docs/COSTS.md](docs/COSTS.md).
 - **Verifiable by outsiders.** An auditor or a customer can check a record against the chain without trusting Muninn.

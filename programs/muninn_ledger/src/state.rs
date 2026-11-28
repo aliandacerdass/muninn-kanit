@@ -12,7 +12,7 @@ pub struct Org {
     pub bump: u8,
 }
 
-/// Binds an expert's device key to the organization: this is the "who".
+/// Binds an expert's key to the organization: this is the "who".
 #[account]
 #[derive(InitSpace)]
 pub struct Expert {

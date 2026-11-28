@@ -5,7 +5,7 @@ use crate::{constants::*, error::LedgerError, state::*};
 #[derive(Accounts)]
 #[instruction(record_id: [u8; 32])]
 pub struct RecordChange<'info> {
-    /// The expert's own device key: the transaction signature is the proof of "who".
+    /// The expert's own key: the transaction signature is the proof of "who".
     #[account(mut)]
     pub signer: Signer<'info>,
     #[account(mut)]
