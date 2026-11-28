@@ -116,7 +116,12 @@ class Chain:
         return f"https://explorer.solana.com/{kind}/{value}?{q}"
 
     def _rpc(self, method: str, params: list):
-        r = self.http.post(self.url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).json()
+        for attempt in range(8):  # public devnet RPC rate-limits (HTTP 429); a resent tx has the same signature
+            resp = self.http.post(self.url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+            if resp.status_code != 429 and "Too many requests" not in resp.text:
+                break
+            time.sleep(1 + attempt)
+        r = resp.json()
         if "error" in r:
             err = r["error"]
             logs = (err.get("data") or {}).get("logs") or []
