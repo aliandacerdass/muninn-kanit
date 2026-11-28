@@ -2,6 +2,9 @@
 
 **Kurumun hafızasında kim, neyi, ne zaman değiştirdi? Solana'da imzalı kanıt. İçerik şirkette kalır.**
 
+**Canlı demo:** https://aliandacerdass.github.io/muninn-kanit/
+Sayfa tarayıcı içi simülasyondur: programın kuralları birebir uygulanır, imzalar gerçek Ed25519, parmak izleri gerçek SHA-256 ve Python tarafıyla aynıdır. Gerçek Anchor programı, testleri ve Solana üzerinde uçtan uca akış bu repodadır (bkz. Çalıştırma).
+
 [Muninn](https://muninnhq.com), şirketlere uzman onaylı ortak bir hafıza veriyor: bilgiler bir "Hafıza Ağacı"nda düğüm düğüm durur, uzmanlar ekler, düzeltir, onaylar. Muninn Kanıt bu hafızaya bir **kanıt katmanı** ekler: her uzman değişikliği, uzmanın kendi anahtarıyla Solana'ya imzalı bir kayıt olarak yazılır.
 
 ## Sorun
@@ -92,7 +95,9 @@ uv run kanit setup                   # kurum + uzmanlar + demo hafıza ağacı
 uv run kanit serve                   # http://127.0.0.1:8787
 ```
 
-Devnet için: `uv run kanit setup --rpc https://api.devnet.solana.com`. Uzman anahtarları repoda değil, `~/.config/muninn-kanit/` altında durur.
+Devnet için: `uv run kanit setup --rpc https://api.devnet.solana.com`.
+
+Canlı simülasyonu yerelde üretmek için: `bash scripts/build-site.sh` (çıktı `site/`). GitHub Pages her push'ta otomatik yayınlar. Uzman anahtarları repoda değil, `~/.config/muninn-kanit/` altında durur.
 
 ## Demo (60 saniye)
 
