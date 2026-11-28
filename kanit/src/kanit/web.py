@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import chain as ch
 from .service import Kanit
@@ -12,6 +13,7 @@ ACTIONS = {"edit": ch.EDIT, "approve": ch.APPROVE, "reject": ch.REJECT, "move": 
 INDEX = Path(__file__).parent / "static" / "index.html"
 
 app = FastAPI(title="Muninn Kanıt")
+app.mount("/static", StaticFiles(directory=INDEX.parent), name="static")
 k: Kanit | None = None
 
 

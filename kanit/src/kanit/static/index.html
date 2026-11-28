@@ -3,101 +3,217 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muninn Kanıt</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23F2B632%22/%3E%3C/svg%3E">
+<title>Muninn Kanıt · uzman değişikliklerinin Solana kanıtı</title>
+<meta name="description" content="Kurumun hafızasında kim, neyi, ne zaman değiştirdi? Uzmanın kendi anahtarıyla Solana'da imzalı kanıt. İçerik şirkette kalır.">
+<link rel="icon" href="/static/img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#111110; --card:#1b1b19; --line:#2c2c29; --text:#F4F2EC; --muted:#a3a197; --gold:#F2B632; --red:#E5534B; --green:#3FB27F; }
+  /* muninnhq.com tasarım dili (Muninn/assets/css/style.css) */
+  :root {
+    --ink:#111110; --ink-2:#1D1C1A; --night-line:#3A3833; --night-line-2:#5A574F;
+    --cream:#F4F2EC; --paper:#FBFAF6; --stone:#E9E6DD; --line:#D9D5CA; --line-2:#CFCABE;
+    --mute-dark:#C9C6BD; --mute:#4A4843; --dot:#6B675E;
+    --gold:#F2B632; --gold-soft:#F6E7B8; --ok:#2E7A4E; --bad:#B2352B;
+    --f-body:'DM Sans','Segoe UI',sans-serif; --f-head:'Nunito','Trebuchet MS',sans-serif;
+    --f-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --gutter:clamp(20px,5vw,72px); --radius:20px;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 'DM Sans',system-ui,sans-serif; }
-  main { max-width:1180px; margin:0 auto; padding:28px 16px 64px; }
-  h1,h2,h3 { font-family:Nunito,sans-serif; margin:0; }
-  h1 { font-size:36px; font-weight:900; letter-spacing:-.5px; } h1 span { color:var(--gold); }
-  h2 { font-size:20px; font-weight:800; margin:0 0 12px; } h3 { font-size:16px; font-weight:800; }
-  .lead { color:var(--muted); margin:6px 0 24px; font-size:16px; max-width:760px; }
-  .layout { display:grid; grid-template-columns:300px 1fr; gap:20px; align-items:start; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; }
-  .stack { display:grid; gap:12px; }
-  .muted { color:var(--muted); } .ok { color:var(--green); } .bad { color:var(--red); } .gold { color:var(--gold); }
-  .small { font-size:12.5px; }
-  a { color:var(--gold); }
-  button { white-space:nowrap; background:var(--gold); color:#111110; border:0; border-radius:12px; padding:8px 13px; font:700 13.5px 'DM Sans'; cursor:pointer; }
-  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
-  button.danger { background:transparent; color:var(--red); border:1px solid var(--red); }
-  button.attack { background:transparent; color:var(--red); border:1px dashed rgba(229,83,75,.5); font-weight:500; font-size:12.5px; padding:6px 10px; margin-left:auto; }
-  button.sel { outline:2px solid var(--gold); outline-offset:2px; }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  textarea, select { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:inherit; }
-  textarea { min-height:64px; resize:vertical; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
-  .expert { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
-  .expert:last-child { border-bottom:0; }
-  .who { font-family:Nunito; font-weight:800; font-size:16px; }
-  .badge { display:inline-block; padding:1px 9px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid currentColor; white-space:nowrap; }
-  .branch { margin-top:22px; } .branch-path { color:var(--muted); font-size:13px; margin-bottom:8px; }
-  .rec { border-left:4px solid var(--line); }
-  .rec.st-ok { border-left-color:var(--green); } .rec.st-tampered { border-left-color:var(--red); background:#221514; } .rec.st-erased { border-left-color:var(--muted); }
-  .rec .text { font-size:16px; margin:6px 0 4px; }
-  .proof { font-size:13px; margin-top:6px; }
-  .alarm { background:rgba(229,83,75,.12); border:1px solid var(--red); border-radius:12px; padding:10px 12px; margin-top:10px; font-size:13.5px; }
-  .timeline { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; font-size:13px; }
-  .timeline div { padding:5px 0; display:grid; grid-template-columns:42px 110px 90px 1fr; gap:8px; }
-  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--muted); }
-  .log div { padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
-  .chain-box div { display:flex; justify-content:space-between; gap:8px; padding:4px 0; font-size:13px; }
-  @media (max-width:860px) { .layout { grid-template-columns:1fr; } .timeline div { grid-template-columns:36px 1fr; } }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--f-body); -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1320px; margin:0 auto; padding:0 var(--gutter); }
+  h1,h2,h3 { font-family:var(--f-head); margin:0; text-wrap:balance; }
+  a { color:inherit; }
+  .mono { font-family:var(--f-mono); }
+  .eyebrow { font-size:13px; font-weight:700; letter-spacing:3px; color:var(--mute); text-transform:uppercase; }
+  .eyebrow--dot { display:flex; align-items:center; gap:10px; }
+  .eyebrow--dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--gold); }
+  .dark .eyebrow { color:var(--gold); }
+
+  .site-header { position:sticky; top:0; z-index:60; background:var(--ink); border-bottom:1px solid var(--night-line); }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:16px 0; }
+  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--cream); }
+  .brand img:first-child { width:40px; height:auto; } .brand img:nth-child(2) { width:94px; height:auto; }
+  .brand__tag { font-family:var(--f-head); font-weight:900; font-size:15px; color:var(--ink); background:var(--gold); padding:3px 10px; border-radius:8px; margin-left:4px; }
+  .net { display:flex; align-items:center; gap:14px; color:var(--mute-dark); font-size:14px; }
+  .net__live { display:flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:13px; }
+  .net__live::before { content:""; width:8px; height:8px; border-radius:50%; background:#5BD08A; box-shadow:0 0 0 4px rgba(91,208,138,.15); }
+  .net a { color:var(--cream); text-decoration:none; border-bottom:1px solid var(--night-line-2); }
+  .net a:hover { border-color:var(--gold); }
+
+  .dark { background:var(--ink); color:var(--cream); }
+  .hero { padding:56px 0 64px; }
+  .hero__grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:48px; align-items:end; }
+  .hero h1 { font-size:clamp(38px,4.6vw,64px); font-weight:900; line-height:1.04; letter-spacing:-1px; margin:18px 0; }
+  .hero h1 em { font-style:normal; color:var(--gold); }
+  .lead { font-size:clamp(17px,1.35vw,19px); line-height:1.55; color:var(--mute-dark); max-width:640px; margin:0; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--night-line); border-radius:var(--radius); overflow:hidden; }
+  .stat { padding:22px 20px; border-right:1px solid var(--night-line); }
+  .stat:last-child { border-right:0; }
+  .stat b { display:block; font-family:var(--f-head); font-weight:900; font-size:44px; line-height:1; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:13px; color:var(--mute-dark); }
+  .stat--ok b { color:#5BD08A; } .stat--bad b { color:#FF8A80; }
+
+  .body { padding:48px 0 80px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:32px; align-items:start; }
+  .tree-head h2 { font-size:clamp(28px,2.6vw,38px); font-weight:900; letter-spacing:-.5px; margin-top:8px; }
+  .branch { margin-top:28px; }
+  .branch__path { font-family:var(--f-mono); font-size:13px; color:var(--dot); margin-bottom:10px; display:flex; gap:8px; align-items:center; }
+  .branch__path::before { content:""; width:14px; height:1px; background:var(--line-2); }
+  .stack { display:grid; gap:14px; }
+
+  .card { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; transition:border-color .2s; }
+  .card:hover { border-color:var(--line-2); }
+  .card--ink { background:var(--ink); color:var(--cream); border-color:var(--ink); }
+  .card h3 { font-size:18px; font-weight:800; }
+
+  .rec__top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+  .rec__text { font-size:19px; line-height:1.45; margin:12px 0 10px; max-width:720px; }
+  .rec__meta { font-family:var(--f-mono); font-size:12.5px; color:var(--dot); display:flex; flex-wrap:wrap; gap:4px 14px; }
+  .rec__meta b { color:var(--ink); }
+  .rec.is-tampered { border-color:var(--bad); background:#FFF8F6; }
+  .rec.is-erased .rec__text { color:var(--dot); font-style:italic; }
+  .label { display:inline-block; font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:4px 10px; border-radius:8px; background:var(--stone); color:var(--mute); }
+  .label--approved { background:#E3EFE7; color:var(--ok); } .label--rejected { background:#F6E3E0; color:var(--bad); } .label--candidate { background:var(--gold-soft); color:#7A5A0B; }
+
+  .stamp { display:inline-block; padding:3px 12px; border:4px double currentColor; border-radius:6px; font-family:var(--f-head); font-size:16px; font-weight:900; letter-spacing:2.5px; transform:rotate(-4deg); white-space:nowrap; text-transform:uppercase; }
+  .stamp small { display:block; font-family:var(--f-mono); font-size:10px; letter-spacing:1px; text-align:center; }
+  .stamp--ok { color:var(--ok); } .stamp--bad { color:var(--bad); } .stamp--mute { color:var(--dot); }
+
+  .alarm { margin-top:14px; padding:12px 14px; border-radius:12px; background:#FBE9E6; border:1px solid #EBC3BD; color:#5E1D17; font-size:14.5px; }
+  .alarm .mono { font-size:12px; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 18px; border:0; border-radius:12px; background:var(--gold); color:var(--ink); font-family:var(--f-head); font-size:15px; font-weight:800; white-space:nowrap; cursor:pointer; transition:background .15s, transform .15s, border-color .15s; }
+  .btn:hover { background:#F5C451; } .btn:active { transform:translateY(1px); }
+  .btn:focus-visible, .link:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .btn--line { background:transparent; border:1px solid var(--line-2); color:var(--ink); }
+  .btn--line:hover { background:var(--stone); border-color:var(--dot); }
+  .btn--sel { background:var(--ink); color:var(--cream); opacity:1 !important; cursor:default !important; }
+  .btn--warn { background:transparent; border:1px solid #E3B5AE; color:var(--bad); }
+  .btn--warn:hover { background:#FBE9E6; }
+  .btn:disabled { opacity:.5; cursor:progress; }
+  .link { background:none; border:0; padding:0; font:inherit; font-size:13.5px; color:var(--bad); text-decoration:underline dashed; text-underline-offset:4px; cursor:pointer; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; }
+  .actions .link { margin-left:auto; }
+
+  textarea, select { width:100%; background:var(--paper); color:var(--ink); border:1px solid var(--line-2); border-radius:12px; padding:11px 13px; font:inherit; }
+  textarea { min-height:84px; resize:vertical; }
+  textarea:focus, select:focus { outline:2px solid var(--gold); border-color:var(--gold); }
+
+  .side { display:grid; gap:16px; position:sticky; top:92px; }
+  .expert { display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .expert:first-of-type { border-top:0; }
+  .avatar { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-family:var(--f-head); font-weight:900; font-size:18px; background:var(--stone); }
+  .avatar--me { background:var(--gold); }
+  .expert__name { font-family:var(--f-head); font-weight:800; font-size:16px; }
+  .expert__meta { font-size:12.5px; color:var(--dot); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .expert__btns { display:grid; gap:6px; }
+  .expert__btns .btn { padding:7px 12px; font-size:13px; }
+  .note { font-size:13px; color:var(--dot); margin:4px 0 6px; }
+  .has { display:grid; grid-template-columns:1fr auto; gap:6px 12px; font-size:14px; margin-top:12px; }
+  .has span:nth-child(even) { font-family:var(--f-mono); font-size:12px; font-weight:700; }
+  .yes { color:#5BD08A; } .no { color:#FF8A80; }
+
+  .shot { overflow:hidden; background:#F3F2EE; border:1px solid var(--line); border-radius:16px; box-shadow:0 28px 56px -32px rgba(17,17,16,.45); }
+  .shot__bar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--ink); color:var(--mute-dark); font-family:var(--f-mono); font-size:12.5px; }
+  .shot__bar::before { content:""; flex-shrink:0; width:8px; height:8px; border-radius:50%; background:var(--gold); }
+  .log { max-height:280px; overflow:auto; font-family:var(--f-mono); font-size:12.5px; }
+  .log div { padding:9px 14px; border-top:1px solid var(--line); }
+  .log div:first-child { border-top:0; }
+  .timeline { margin-top:16px; box-shadow:none; }
+  .timeline table { width:100%; border-collapse:collapse; font-size:13px; }
+  .timeline th { text-align:left; font-family:var(--f-mono); font-size:11px; letter-spacing:1px; color:var(--dot); padding:8px 12px; background:#fff; border-bottom:1px solid var(--line); }
+  .timeline td { padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .timeline tr:last-child td { border-bottom:0; }
+  .timeline .mono { font-size:12px; color:var(--mute); }
+
+  footer { padding:28px 0; color:var(--mute-dark); font-size:13px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+
+  @media (max-width:1020px) { .layout, .hero__grid { grid-template-columns:1fr; } .side { position:static; } }
+  @media (max-width:560px) { .stats { grid-template-columns:1fr; } .stat { border-right:0; border-bottom:1px solid var(--night-line); } .net a { display:none; } .actions .link { margin-left:0; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Muninn <span>Kanıt</span></h1>
-  <p class="lead">Kurumun hafızasında kim, neyi, ne zaman değiştirdi? Her değişiklik uzmanın kendi anahtarıyla Solana'da imzalanır. İçerik şirkette kalır, zincire yalnız parmak izi gider.</p>
+<header class="site-header">
+  <div class="wrap topbar">
+    <a class="brand" href="https://muninnhq.com" target="_blank" aria-label="Muninn">
+      <img src="/static/img/kuzgun-beyaz.png" alt="" width="40" height="37">
+      <img src="/static/img/muninn-yazi.svg" alt="Muninn" width="94" height="20">
+      <span class="brand__tag">Kanıt</span>
+    </a>
+    <div class="net"><span class="net__live" id="cluster">bağlanıyor…</span><a id="progLink" target="_blank">program</a><a id="orgLink" target="_blank">kurum hesabı</a></div>
+  </div>
+</header>
 
-  <div class="layout">
-    <aside class="stack">
-      <div class="card">
-        <h2 id="orgName">…</h2>
-        <div class="small muted">Ağ: <b id="cluster" style="color:var(--text)">…</b> · <a id="orgLink" target="_blank">kurum hesabı</a> · <a id="progLink" target="_blank">program</a></div>
-      </div>
+<section class="dark hero">
+  <div class="wrap hero__grid">
+    <div>
+      <div class="eyebrow eyebrow--dot">Solana · Uzman imzalı · İçerik şirkette</div>
+      <h1>Kim, neyi, <em>ne zaman</em> değiştirdi?</h1>
+      <p class="lead">Muninn'in hafızasındaki her değişikliği uzman, kendi cihazındaki anahtarla Solana'da imzalar. Zincire metin değil, yalnız parmak izi gider. Veritabanı gizlice değiştirilirse Muninn bunu yakalar.</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="sTotal">–</b><span>hafıza kaydı</span></div>
+      <div class="stat stat--ok"><b id="sOk">–</b><span>zincirle eşleşiyor</span></div>
+      <div class="stat stat--bad"><b id="sBad">–</b><span>kurcalanmış</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="body">
+  <div class="wrap layout">
+    <section aria-labelledby="treeTitle">
+      <div class="tree-head"><div class="eyebrow">Hafıza ağacı</div><h2 id="treeTitle">…</h2></div>
+      <div id="tree"><p class="note">Zincirden okunuyor…</p></div>
+    </section>
+
+    <aside class="side">
       <div class="card">
         <h3>Şu an çalışan uzman</h3>
-        <div class="small muted" style="margin-bottom:4px">Her uzmanın anahtarı kendi cihazında durur. İmzayı o atar.</div>
+        <p class="note">Her uzmanın anahtarı kendi cihazında durur. İmzayı o atar.</p>
         <div id="experts"></div>
       </div>
       <div class="card">
         <h3>Yeni hafıza kaydı</h3>
-        <select id="newNode" style="margin-top:8px"></select>
-        <textarea id="newText" placeholder="Ör. K-12 kalıbında soğutma süresi 8 sn'nin altına inmez." style="margin-top:8px"></textarea>
-        <div class="row"><button onclick="create(this)">Kaydet ve imzala</button></div>
+        <label class="note" for="newNode" style="display:block;margin-top:10px">Dal</label>
+        <select id="newNode"></select>
+        <label class="note" for="newText" style="display:block;margin-top:10px">Bilgi</label>
+        <textarea id="newText" placeholder="Ör. K-12 kalıbında soğutma süresi 8 sn'nin altına inmez."></textarea>
+        <div class="actions"><button class="btn" onclick="create(this)">Kaydet ve imzala</button></div>
       </div>
-      <div class="card chain-box">
-        <h3 style="margin-bottom:6px">Zincirde ne var?</h3>
-        <div><span>Parmak izi (32 bayt)</span><span class="ok">var</span></div>
-        <div><span>Uzmanın anahtarı + imzası</span><span class="ok">var</span></div>
-        <div><span>Zaman ve sürüm</span><span class="ok">var</span></div>
-        <div><span>Kaydın metni</span><span class="bad">yok</span></div>
-        <div><span>Uzmanın adı, kurum adı</span><span class="bad">yok</span></div>
-        <div><span>Kayıt kimliği (ham)</span><span class="bad">yok</span></div>
+      <div class="card card--ink">
+        <h3>Zincirde ne var?</h3>
+        <div class="has">
+          <span>Parmak izi (32 bayt)</span><span class="yes">VAR</span>
+          <span>Uzmanın anahtarı ve imzası</span><span class="yes">VAR</span>
+          <span>Zaman ve sürüm</span><span class="yes">VAR</span>
+          <span>Kaydın metni</span><span class="no">YOK</span>
+          <span>Uzmanın ve kurumun adı</span><span class="no">YOK</span>
+          <span>Ham kayıt kimliği</span><span class="no">YOK</span>
+        </div>
       </div>
-      <div class="card"><h3>İşlem kaydı</h3><div class="log" id="log"><div class="muted">Her işlem Solana Explorer'da doğrulanabilir.</div></div></div>
+      <div class="shot">
+        <div class="shot__bar">İşlem kaydı · Explorer'da doğrulanabilir</div>
+        <div class="log" id="log"><div>Henüz işlem yok.</div></div>
+      </div>
     </aside>
-
-    <section>
-      <div class="row" style="margin-top:0;justify-content:space-between">
-        <h2 style="margin:0">Hafıza Ağacı</h2>
-        <div id="summary" class="small muted"></div>
-      </div>
-      <div id="tree"><div class="muted">Yükleniyor…</div></div>
-    </section>
   </div>
 </main>
+
+<footer class="dark">
+  <div class="wrap"><span>Muninn Kanıt · hackathon demosu · MIT</span><span>Uzmanın bilgisi, onun onayıyla, herkesin. Artık kanıtıyla.</span></div>
+</footer>
+
 <script>
 const NAMES = { ayse: ['Ayşe', 'Kalite mühendisi'], mehmet: ['Mehmet', 'Kalite şefi'] };
-const STATUS = { candidate:['Aday','gold'], approved:['Onaylı','ok'], rejected:['Reddedildi','bad'], erased:['KVKK ile silindi','muted'] };
+const STATUS = { candidate:'Aday', approved:'Onaylı', rejected:'Reddedildi', erased:'Silindi' };
 const ACTION = { create:'oluşturdu', edit:'düzenledi', approve:'onayladı', reject:'reddetti', move:'taşıdı', erase:'KVKK ile sildi' };
 const MSG = {
-  StaleHead:'Zincir reddetti: veritabanındaki kayıt zincirdeki onaylı sürümle eşleşmiyor. Kurcalanmış veri üzerine yeni sürüm yazılamaz.',
+  StaleHead:'Zincir reddetti: veritabanındaki kayıt zincirdeki imzalı sürümle eşleşmiyor. Kurcalanmış veri üzerine yeni sürüm yazılamaz.',
   ExpertInactive:'Zincir reddetti: bu uzmanın yetkisi kurum tarafından alınmış.',
   AccountNotInitialized:'Zincir reddetti: bu anahtar kuruma kayıtlı bir uzman değil.',
   RecordErased:'Bu kayıt KVKK ile silinmiş, değiştirilemez.',
@@ -105,51 +221,62 @@ const MSG = {
 let S = null, me = localStorage.getItem('kanit-expert') || 'ayse', open = new Set(), editing = null;
 const $ = (id) => document.getElementById(id);
 const nm = (n) => (NAMES[n] || [n])[0];
-const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const time = (ts) => new Date(ts * 1000).toLocaleString('tr-TR', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+const clock = () => new Date().toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
 
-function log(html) { const d = document.createElement('div'); d.innerHTML = html; $('log').prepend(d); }
+function log(html) {
+  const box = $('log'); if (box.dataset.used !== '1') { box.innerHTML = ''; box.dataset.used = '1'; }
+  const d = document.createElement('div'); d.innerHTML = `<span style="color:var(--dot)">${clock()}</span> ${html}`; box.prepend(d);
+}
 
 async function call(url, body, label, btn) {
   if (btn) btn.disabled = true;
   try {
     const r = await (await fetch(url, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body || {}) })).json();
-    if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · <a href="${r.explorer}" target="_blank">Explorer</a>`);
+    if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · <a href="${r.explorer}" target="_blank">imzalı işlem</a>`);
     else if (r.ok) log(`<span class="bad">!</span> ${label}`);
-    else log(`<span class="bad">✗</span> ${MSG[r.code] || r.code}`);
-  } catch (e) { log(`<span class="bad">✗</span> ${e}`); }
+    else log(`<span class="bad">✗ ${MSG[r.code] || r.code}</span>`);
+  } catch (e) { log('<span class="bad">✗ Sunucuya ulaşılamadı.</span>'); }
   if (btn) btn.disabled = false;
   await refresh();
 }
 
-const create = (btn) => { const t = $('newText').value.trim(); if (!t) return;
+const create = (btn) => { const t = $('newText').value.trim(); if (!t) { $('newText').focus(); return; }
   call('/api/decisions', { expert: me, node_id: $('newNode').value, text: t }, `${nm(me)} yeni kayıt oluşturdu`, btn).then(() => $('newText').value = ''); };
-const act = (id, action, btn, extra = {}) => call(`/api/decisions/${id}/${action}`, { expert: me, ...extra },
-  `${nm(me)} kaydı ${ACTION[action]}`, btn);
+const act = (id, action, btn, extra = {}) => call(`/api/decisions/${id}/${action}`, { expert: me, ...extra }, `${nm(me)} kaydı ${ACTION[action]}`, btn);
 const save = (id, btn) => { const t = $('edit-' + id).value; editing = null; act(id, 'edit', btn, { text: t }); };
-const tamper = (id, btn) => { const t = prompt('Saldırgan veritabanında metni gizlice şöyle değiştiriyor:', 'K-12 kalıbında çevrim süresi 52 sn.');
-  if (t) call(`/api/decisions/${id}/tamper`, { text: t }, 'Veritabanı uygulama atlanarak gizlice değiştirildi (zincire hiçbir şey gitmedi)', btn); };
-const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, `Yönetici ${nm(name)} adlı uzmanın yetkisini aldı`, btn);
+const tamper = (id, btn) => { const t = prompt('Saldırgan, uygulamayı atlayıp veritabanındaki metni gizlice şöyle değiştiriyor:', 'K-12 kalıbında çevrim süresi 52 sn.');
+  if (t) call(`/api/decisions/${id}/tamper`, { text: t }, 'Veritabanı gizlice değiştirildi (zincire hiçbir şey gitmedi)', btn); };
+const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, `Yönetici, ${nm(name)} adlı uzmanın yetkisini aldı`, btn);
 const pick = (name) => { me = name; localStorage.setItem('kanit-expert', name); render(); };
 
 async function toggleHistory(id) {
   if (open.has(id)) { open.delete(id); return render(); }
   open.add(id); render();
+}
+async function loadHistory(id) {
   const h = await (await fetch(`/api/decisions/${id}/history`)).json();
   const el = $('hist-' + id); if (!el) return;
-  el.innerHTML = h.length ? h.map((e) => `<div><b>v${e.version}</b><span>${time(e.ts)}</span><span><b>${nm(e.expert_name)}</b></span>
-    <span>${ACTION[e.action]} · <span class="mono">${e.new.slice(0, 12)}…</span> · <a href="${e.explorer}" target="_blank">imzalı işlem</a></span></div>`).join('')
-    : '<div class="muted">Zincirde geçmiş yok.</div>';
+  el.innerHTML = h.length ? '<table><tr><th>SÜRÜM</th><th>ZAMAN</th><th>UZMAN</th><th>EYLEM · PARMAK İZİ</th></tr>' + h.map((e) => `<tr>
+      <td class="mono"><b>v${e.version}</b></td><td>${time(e.ts)}</td><td><b>${nm(e.expert_name)}</b></td>
+      <td>${ACTION[e.action]} · <span class="mono">${e.new.slice(0, 12)}…</span> · <a href="${e.explorer}" target="_blank">imzalı işlem</a></td></tr>`).join('') + '</table>'
+    : '<p class="note" style="padding:10px 12px">Zincirde geçmiş yok.</p>';
 }
 
 function render() {
-  $('orgName').textContent = S.org_name; $('cluster').textContent = S.cluster === 'devnet' ? 'Solana devnet' : 'yerel Solana';
+  $('treeTitle').textContent = S.org_name;
+  $('cluster').textContent = S.cluster === 'devnet' ? 'Solana devnet' : 'Yerel Solana';
   $('orgLink').href = S.org_explorer; $('progLink').href = S.program_explorer;
+  const c = S.decisions.reduce((a, d) => (a[d.proof.status] = (a[d.proof.status] || 0) + 1, a), {});
+  $('sTotal').textContent = S.decisions.filter((d) => d.status !== 'erased').length; $('sOk').textContent = c.ok || 0; $('sBad').textContent = c.tampered || 0;
+
   $('experts').innerHTML = S.experts.map((e) => `<div class="expert">
-      <div><div class="who">${nm(e.name)} <span class="small muted">· ${(NAMES[e.name] || ['', ''])[1]}</span></div>
-      <div class="small">${e.active ? '<span class="ok">yetkili</span>' : '<span class="bad">yetkisi alındı</span>'} · ${e.changes} imzalı değişiklik · <a href="${e.explorer}" target="_blank">anahtar</a></div></div>
-      <div class="stack" style="gap:6px"><button class="${me === e.name ? 'sel' : 'ghost'}" onclick="pick('${e.name}')">${me === e.name ? 'Çalışıyor' : 'Geç'}</button>
-      ${e.active ? `<button class="danger" title="Yönetici işlemi" onclick="revoke('${e.name}', this)">Yetkiyi al</button>` : ''}</div></div>`).join('');
+      <div class="avatar ${me === e.name ? 'avatar--me' : ''}">${nm(e.name)[0]}</div>
+      <div><div class="expert__name">${nm(e.name)}</div>
+        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">yetkili</span>' : '<span class="bad">yetkisi alındı</span>'} · ${e.changes} imza · <a href="${e.explorer}" target="_blank">anahtar</a></div></div>
+      <div class="expert__btns">${me === e.name ? '<button class="btn btn--sel" disabled>Çalışıyor</button>' : `<button class="btn btn--line" onclick="pick('${e.name}')">Geç</button>`}
+        ${e.active ? `<button class="btn btn--warn" title="Yönetici işlemi" onclick="revoke('${e.name}', this)">Yetkiyi al</button>` : ''}</div></div>`).join('');
 
   const nodes = Object.fromEntries(S.nodes.map((n) => [n.id, n]));
   const path = (n) => n.parent_id ? path(nodes[n.parent_id]) + ' › ' + n.title : n.title;
@@ -159,46 +286,48 @@ function render() {
     $('newNode').innerHTML = topics.map((n) => `<option value="${n.id}">${esc(path(n))}</option>`).join('');
     if (v) $('newNode').value = v;
   }
-  const counts = S.decisions.reduce((c, d) => (c[d.proof.status] = (c[d.proof.status] || 0) + 1, c), {});
-  $('summary').innerHTML = `${S.decisions.length} kayıt · <span class="ok">${counts.ok || 0} doğrulandı</span>` + (counts.tampered ? ` · <span class="bad">${counts.tampered} kurcalanmış</span>` : '');
-
   $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
-    <div class="branch"><div class="branch-path">${esc(path(n))}</div><div class="stack">
-    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || '<div class="muted">Kayıt yok.</div>';
+    <div class="branch"><div class="branch__path">${esc(path(n))}</div><div class="stack">
+    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || '<p class="note">Henüz kayıt yok. Sağdan ilk kaydı ekleyin.</p>';
+  for (const id of open) loadHistory(id);
 }
 
 function card(d) {
-  const p = d.proof, st = STATUS[d.status], live = d.status !== 'erased';
-  const proof = {
-    ok: `<span class="ok">✓ Zincirle eşleşiyor</span> · v${p.version} · son imza <b>${nm(p.last_expert)}</b> · ${time(p.updated_at)}`,
-    tampered: `<span class="bad">✗ KURCALANMIŞ</span> · zincirdeki son onaylı sürüm v${p.version} (${nm(p.last_expert)}, ${time(p.updated_at)})`,
-    erased: `<span class="muted">KVKK ile silindi · içerik ve tuz yok edildi, zincirde yalnız silme kaydı var</span>`,
-    unanchored: `<span class="bad">Zincirde kaydı yok</span>`,
+  const p = d.proof, live = d.status !== 'erased';
+  const stamp = {
+    ok: `<span class="stamp stamp--ok">Zincirde ✓<small>v${p.version} · imzalı</small></span>`,
+    tampered: '<span class="stamp stamp--bad">Kurcalanmış<small>imzasız değişiklik</small></span>',
+    erased: `<span class="stamp stamp--mute">KVKK silindi<small>v${p.version}</small></span>`,
+    unanchored: '<span class="stamp stamp--bad">Zincirde yok</span>',
   }[p.status];
-  const text = editing === d.id ? `<textarea id="edit-${d.id}">${esc(d.text)}</textarea>` : `<div class="text">${live ? esc(d.text) : '<span class="muted">—</span>'}</div>`;
+  const meta = p.status === 'ok' || p.status === 'tampered'
+    ? `<span>son imza <b>${nm(p.last_expert)}</b></span><span>${time(p.updated_at)}</span><span>v${p.version}</span><span>parmak izi ${p.chain_hash.slice(0, 12)}…</span>`
+    : p.status === 'erased' ? '<span>içerik ve tuz silindi · zincirde yalnız silme kaydı</span>' : '';
+  const text = editing === d.id
+    ? `<textarea id="edit-${d.id}" aria-label="Kaydı düzenle">${esc(d.text)}</textarea>`
+    : `<p class="rec__text">${live ? esc(d.text) : 'Bu kaydın içeriği KVKK talebiyle silindi.'}</p>`;
   const btns = !live ? '' : editing === d.id
-    ? `<button onclick="save('${d.id}', this)">Kaydet ve imzala</button><button class="ghost" onclick="editing=null;render()">Vazgeç</button>`
-    : `<button class="ghost" onclick="editing='${d.id}';render()">Düzenle</button>
-       ${d.status !== 'approved' ? `<button onclick="act('${d.id}','approve',this)">Onayla</button>` : ''}
-       ${d.status === 'candidate' ? `<button class="ghost" onclick="act('${d.id}','reject',this)">Reddet</button>` : ''}
-       <button class="ghost" onclick="act('${d.id}','erase',this)">KVKK sil</button>
-       <button class="attack" title="Demo: uygulamayı atlayıp veritabanını doğrudan değiştirir" onclick="tamper('${d.id}', this)">Saldırı simülasyonu: DB'yi gizlice değiştir</button>`;
-  return `<div class="card rec st-${p.status}">
-    <div class="row" style="margin:0;justify-content:space-between"><span class="badge ${st[1]}">${st[0]}</span>
-      <button class="ghost" style="padding:4px 10px" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? 'Geçmişi gizle' : 'Zincir geçmişi'}</button></div>
+    ? `<button class="btn" onclick="save('${d.id}', this)">Kaydet ve imzala</button><button class="btn btn--line" onclick="editing=null;render()">Vazgeç</button>`
+    : `${d.status !== 'approved' ? `<button class="btn" onclick="act('${d.id}','approve',this)">Onayla</button>` : ''}
+       <button class="btn btn--line" onclick="editing='${d.id}';render()">Düzenle</button>
+       ${d.status === 'candidate' ? `<button class="btn btn--line" onclick="act('${d.id}','reject',this)">Reddet</button>` : ''}
+       <button class="btn btn--line" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? 'Geçmişi gizle' : 'Zincir geçmişi'}</button>
+       <button class="btn btn--line" onclick="act('${d.id}','erase',this)">KVKK sil</button>
+       <button class="link" title="Demo: uygulamayı atlayıp veritabanını doğrudan değiştirir" onclick="tamper('${d.id}', this)">Saldırı simülasyonu</button>`;
+  return `<article class="card rec is-${p.status}">
+    <div class="rec__top"><span class="label label--${d.status}">${STATUS[d.status]}</span>${stamp}</div>
     ${text}
-    <div class="proof">${proof}</div>
-    ${p.status === 'tampered' ? `<div class="alarm"><b>Bu metni hiçbir yetkili uzman imzalamadı.</b> Veritabanındaki parmak izi <span class="mono">${p.local_hash.slice(0, 12)}…</span>, zincirdeki <span class="mono">${p.chain_hash.slice(0, 12)}…</span>. Bu kayıt üzerine yeni sürüm de yazılamaz.</div>` : ''}
-    <div class="row">${btns}</div>
-    ${open.has(d.id) ? `<div class="timeline" id="hist-${d.id}"><div class="muted">Zincirden okunuyor…</div></div>` : ''}
-  </div>`;
+    <div class="rec__meta">${meta}</div>
+    ${p.status === 'tampered' ? `<div class="alarm"><b>Bu metni hiçbir yetkili uzman imzalamadı.</b> Veritabanındaki parmak izi <span class="mono">${p.local_hash.slice(0, 12)}…</span>, zincirdeki imzalı sürüm <span class="mono">${p.chain_hash.slice(0, 12)}…</span>. Bu kaydın üstüne yeni sürüm de yazılamaz.</div>` : ''}
+    <div class="actions">${btns}</div>
+    ${open.has(d.id) ? `<div class="shot timeline"><div class="shot__bar">Zincir geçmişi · kayıt ${d.id.slice(0, 8)}</div><div id="hist-${d.id}"><p class="note" style="padding:10px 12px">Zincirden okunuyor…</p></div></div>` : ''}
+  </article>`;
 }
 
 async function refresh() {
-  try { S = await (await fetch('/api/state')).json(); render(); for (const id of open) toggleHistoryReload(id); }
-  catch (e) { console.error(e); }
+  try { S = await (await fetch('/api/state')).json(); render(); }
+  catch (e) { $('tree').innerHTML = '<p class="note bad">Sunucuya ulaşılamadı. "uv run kanit serve" çalışıyor mu?</p>'; }
 }
-async function toggleHistoryReload(id) { open.delete(id); await toggleHistory(id); }
 refresh();
 </script>
 </body>
