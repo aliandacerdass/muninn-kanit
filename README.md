@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Live demo | https://aliandacerdass.github.io/muninn-kanit/ : a guided demo in 7 chapters, plus the full app (`app.html`). It runs as an in-browser simulation, see [What is simulated](#what-is-simulated). Run it locally against devnet for real transactions. |
+| Live demo | https://aliandacerdass.github.io/muninn-kanit/ : a self-playing guided demo (one click, about a minute), plus the full app (`app.html`). It runs as an in-browser simulation, see [What is simulated](#what-is-simulated). Run it locally against devnet for real transactions. |
 | Demo video | _added before submission_ |
 | Program (devnet) | `muninn_ledger` · Program ID [`HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5`](https://explorer.solana.com/address/HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5?cluster=devnet) · [deploy transaction](https://explorer.solana.com/tx/5ojVJThLhaeHPkX4Z3meXY5BAbKoeArpn1E33s21tkfGJF5wE4S6A4j1qR3zVDaE3y6MLRPSkjuBuTDiP9iz2j4L?cluster=devnet) |
 | On-chain example | Demo organization [`Drru4mnX…`](https://explorer.solana.com/address/Drru4mnXhfECX72tdh4LYyQKGcNc2BZ1TkFXpVDv6H8Q?cluster=devnet) · an expert-signed [create](https://explorer.solana.com/tx/3dTzmgyqLY6a4m4PCM38XXkiXgVCJKKbX5RpzF6AsA8rYkYPi342WEfEnRKqkpMrVFbR1LfRWjG4591s5fA3kNEd?cluster=devnet) and the [approval](https://explorer.solana.com/tx/64UhdJNkBE37SCCpNky6cU8euo1DRfxGg8XXxWzDbSpLKh8fFWwbkCfw3Keo35LfywzsGiCCmtFfZJXXo3c3i4Cq?cluster=devnet) by a second expert |
@@ -172,7 +172,7 @@ All code in this repository was written during the Dev3pack hackathon, on 28 Nov
 |---|---|
 | Program + 10 LiteSVM tests | done |
 | Python service + 8 tests (4 end-to-end on a local Solana fork of devnet) | done |
-| Web UI: guided demo (7 chapters, each step a real transaction on devnet) + full app; live simulation on GitHub Pages | done |
+| Web UI: self-playing guided demo (one click: 5 signed devnet transactions + 3 rejected attempts, about a minute) + full app, English/Turkish; live simulation on GitHub Pages | done |
 | devnet deployment | done, 28 November 2026 (links at the top) |
 | Demo video | pending |
 

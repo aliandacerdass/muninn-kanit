@@ -49,8 +49,10 @@ def full_app():
 
 
 @app.get("/api/state")
-def state():
+def state(ids: str | None = None):
+    """ids=a,b limits the proofs to those records (the guided demo only needs its own two)."""
     kn = kanit()
+    wanted = None if ids is None else {i for i in ids.split(",") if i}
     experts = []
     for name, key in kn.experts().items():
         info = kn.chain.expert_info(kn.org, kn.key(name).pubkey()) or {}
@@ -64,7 +66,7 @@ def state():
         "program_explorer": kn.chain.explorer("address", str(ch.PROGRAM_ID)),
         "experts": experts,
         "nodes": kn.store.nodes(),
-        "decisions": [{**d, "proof": kn.verify(d["id"])} for d in kn.store.decisions()],
+        "decisions": [{**d, "proof": kn.verify(d["id"])} for d in kn.store.decisions() if wanted is None or d["id"] in wanted],
     }
 
 

@@ -141,13 +141,15 @@
     async reset() { localStorage.removeItem(STORE); await seed(); },
     async get(path) {
       if (!W) { load(); if (!W) await seed(); }
-      if (path === '/api/state') {
+      const [base, qs] = path.split('?');
+      const ids = qs && qs.startsWith('ids=') ? qs.slice(4).split(',').filter(Boolean) : null;
+      if (base === '/api/state') {
         return {
           org_name: W.org.name, cluster: 'mock', org: null, org_explorer: null,
           program_explorer: `${REPO}/tree/main/programs/muninn_ledger`,
           experts: Object.entries(W.experts).map(([name, e]) => ({ name, key: e.key.pub, active: e.active, changes: e.changes, explorer: null })),
           nodes: W.nodes,
-          decisions: await Promise.all(W.decisions.map(async (d) => ({ ...d, proof: await verify(d) }))),
+          decisions: await Promise.all(W.decisions.filter((d) => !ids || ids.includes(d.id)).map(async (d) => ({ ...d, proof: await verify(d) }))),
         };
       }
       const m = path.match(/^\/api\/decisions\/([^/]+)\/history$/);

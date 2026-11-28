@@ -4,90 +4,127 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muninn Proof · guided demo</title>
-<meta name="description" content="Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers. A guided demo: each step sends a real transaction.">
+<meta name="description" content="Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers. A self-playing demo: one click, real transactions.">
 <link rel="icon" href="static/img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/style.css">
 <style>
-  .stage { min-height:calc(100dvh - 190px); padding-bottom:120px; }
+  .stage { min-height:calc(100dvh - 190px); padding-bottom:130px; }
   .fade-in { animation:rise .5s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
 
   /* cover */
-  .cover { padding:clamp(28px,6vh,72px) 0 24px; }
-  .cover__h { font-size:clamp(44px,7.4vw,112px); margin:18px 0 14px; }
-  .cover__lead { font-size:clamp(17px,1.5vw,20px); color:var(--mute); max-width:60ch; margin:0 0 30px; }
-  .posters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,26px); }
-  .cta { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:30px; }
+  .cover { padding:clamp(24px,5vh,64px) 0 24px; }
+  .cover__h { font-size:clamp(44px,7.4vw,112px); margin:18px 0 8px; }
+  .cover__lead { font-size:clamp(16px,1.4vw,19px); color:var(--mute); max-width:62ch; margin:0 0 8px; }
+  .posters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,26px); margin-top:34px; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:22px; }
+  .btn--xl { padding:16px 30px; font-size:18px; }
 
-  /* chapter */
-  .ch { display:grid; grid-template-columns:minmax(0,400px) minmax(0,1fr); gap:clamp(24px,4.5vw,64px); align-items:start; padding:clamp(26px,5vh,56px) 0 12px; }
+  /* scene */
+  .ch { display:grid; grid-template-columns:minmax(0,360px) minmax(0,1fr); gap:clamp(24px,4.5vw,60px); align-items:start; padding:clamp(24px,4.5vh,48px) 0 12px; }
   .ch__art { position:sticky; top:96px; }
-  .ch__title { font-size:clamp(34px,4.6vw,62px); margin:14px 0 18px; }
-  .lead { font-size:17px; line-height:1.65; color:var(--mute); max-width:64ch; margin:0 0 12px; }
-  .lead b { color:var(--cream); font-weight:500; }
-  .steps { list-style:none; padding:0; margin:26px 0 18px; display:grid; gap:10px; }
-  .step { display:grid; grid-template-columns:30px minmax(0,1fr); gap:14px; padding:14px 16px; border:1px solid var(--line); border-radius:18px; background:rgba(244,242,236,.02); transition:border-color .3s, background .3s, opacity .3s; }
-  .step__n { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-family:var(--f-mono); font-size:12px; border:1px solid var(--line-2); color:var(--mute); }
-  .step.is-next { border-color:rgba(242,182,50,.45); background:var(--gold-soft); }
-  .step.is-next .step__n { border-color:var(--gold); color:var(--gold); box-shadow:0 0 14px var(--gold-glow); }
-  .step.is-done .step__n { background:var(--gold); border-color:var(--gold); color:#111110; }
-  .step.is-locked { opacity:.45; }
-  .step__head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-  .step__label { font-weight:500; }
-  .step__who { display:block; font-family:var(--f-mono); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); margin-top:2px; }
-  .step__res { font-size:14px; margin-top:10px; color:var(--mute); }
-  .step__res .expected { display:block; margin-top:4px; color:var(--dim); font-size:13px; }
-  .panel { margin-top:6px; }
+  .ch__title { font-size:clamp(28px,3.4vw,46px); margin:12px 0 4px; }
+
+  /* narration feed: lines appear one by one, the newest one is bright */
+  .feed { list-style:none; margin:20px 0 20px; padding:0; display:grid; gap:12px; max-width:70ch; }
+  .line { display:grid; grid-template-columns:24px minmax(0,1fr); gap:12px; animation:rise .45s cubic-bezier(.2,.7,.2,1) both; }
+  .line__ic { width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:11px; margin-top:2px; border:1px solid var(--line-2); color:var(--dim); font-family:var(--f-mono); }
+  .line__text { font-size:17px; line-height:1.55; color:var(--dim); transition:color .3s; }
+  .line__res { font-size:13.5px; margin-top:4px; color:var(--mute); }
+  .line__res .expected { margin-left:6px; color:var(--dim); }
+  .line.is-last .line__text { color:var(--cream); }
+  .line.is-now .line__ic { border-color:var(--gold); box-shadow:0 0 14px var(--gold-glow); }
+  .line.is-ok .line__ic { background:var(--gold); border-color:var(--gold); color:#111110; }
+  .line.is-no .line__ic { background:var(--bad); border-color:var(--bad); color:#111110; }
+  .spin { width:12px; height:12px; border-radius:50%; border:2px solid rgba(242,182,50,.25); border-top-color:var(--gold); animation:spin .8s linear infinite; }
+  .caption { min-height:104px; margin:16px 0 18px; padding:16px 18px; border-left:3px solid var(--gold); background:rgba(244,242,236,.035); border-radius:0 16px 16px 0; }
+  .caption__n { font-family:var(--f-mono); font-size:11px; letter-spacing:2px; color:var(--dim); margin-bottom:6px; }
+  .caption__text { font-size:clamp(17px,1.5vw,20px); line-height:1.5; color:var(--cream); }
+  .caption__res { margin-top:8px; font-size:14px; color:var(--mute); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .caption__res .expected { color:var(--dim); }
+  .oplog { list-style:none; padding:0; margin:18px 0 0; display:grid; gap:7px; font-size:13px; color:var(--mute); }
+  .oplog .expected { margin-left:6px; color:var(--dim); }
+  .oplog__h { font-family:var(--f-mono); font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--dim); margin-top:22px; }
+  .scene-cta { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:6px 0 22px; }
+  .vis { margin-top:6px; }
   .behind { margin-top:16px; border:1px dashed var(--line-2); border-radius:16px; padding:12px 16px; }
   .behind summary { cursor:pointer; font-family:var(--f-mono); font-size:11px; letter-spacing:2.5px; text-transform:uppercase; color:var(--dim); }
   .behind code { display:block; margin-top:10px; font-family:var(--f-mono); font-size:12.5px; line-height:1.7; color:var(--mute); white-space:pre-wrap; word-break:break-word; }
+  .placeholder { color:var(--dim); font-size:14px; text-align:center; padding:22px 16px; border:1px dashed var(--line-2); border-radius:18px; }
+  .sim { margin-top:14px; font-size:13px; color:var(--dim); }
 
-  /* panels */
-  .flow { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px; align-items:stretch; }
-  .flow__box { border:1px solid var(--line); border-radius:18px; padding:14px 16px; background:rgba(0,0,0,.25); min-width:0; }
-  .flow__box--gold { border-color:rgba(242,182,50,.4); background:var(--gold-soft); }
-  .flow__box--bad { border-color:rgba(255,107,91,.45); background:var(--bad-soft); }
-  .flow__arrow { align-self:center; font-family:var(--f-mono); font-size:11px; color:var(--dim); text-align:center; }
-  .flow__text { margin:8px 0 6px; font-size:17px; }
-  .fp { margin:8px 0 6px; font-family:var(--f-mono); font-size:12.5px; line-height:1.55; color:var(--gold); word-break:break-all; }
-  .fp--bad { color:var(--bad); }
-  .has { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
-  .has ul { margin:8px 0 0; padding-left:18px; color:var(--mute); font-size:14px; }
-  .answer { margin-top:14px; padding:14px 16px; border-left:3px solid var(--gold); background:rgba(244,242,236,.03); border-radius:0 14px 14px 0; font-size:15px; }
-  .person { display:grid; grid-template-columns:52px 1fr auto; gap:14px; align-items:center; }
-  .avatar { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-family:var(--f-head); font-weight:900; font-size:22px; background:rgba(244,242,236,.08); }
-  .why { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:22px 0; }
+  /* visual 1: two-row ledger, private company row above, public Solana row below */
+  .ledger { border:1px solid var(--line); border-radius:22px; padding:16px; background:rgba(0,0,0,.25); }
+  .ledger__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:8px; }
+  .ledger__mid { display:flex; align-items:center; gap:10px; margin:12px 0 4px; font-family:var(--f-mono); font-size:11px; color:var(--dim); }
+  .ledger__mid::before, .ledger__mid::after { content:""; flex:1; height:1px; background:var(--line-2); }
+  .cell { position:relative; border:1px solid var(--line-2); border-radius:16px; padding:12px 14px; min-width:0; animation:rise .45s both; }
+  .cell:not(:last-child)::after { content:"→"; position:absolute; right:-17px; top:50%; transform:translateY(-50%); color:var(--dim); font-size:13px; }
+  .cell.is-empty { border-style:dashed; color:var(--dim); animation:none; }
+  .cell--chain { border-color:rgba(242,182,50,.4); background:var(--gold-soft); }
+  .cell__v { font-family:var(--f-mono); font-size:11px; letter-spacing:2px; color:var(--dim); }
+  .cell__text { margin:6px 0 0; font-size:15px; line-height:1.4; }
+  .cell__fp { margin:6px 0 4px; font-family:var(--f-mono); font-size:12px; color:var(--gold); word-break:break-all; }
+  .cell__meta { font-size:12.5px; color:var(--mute); }
+  .answer { margin-top:14px; padding:14px 16px; border-left:3px solid var(--gold); background:rgba(244,242,236,.03); border-radius:0 14px 14px 0; font-size:15px; animation:rise .45s both; }
+
+  /* visual 2: two attacks side by side */
+  .duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .duo .card { display:grid; gap:12px; align-content:start; }
+  .duo h3 { font-size:16px; }
+  .fp { font-family:var(--f-mono); font-size:12px; line-height:1.5; word-break:break-all; }
+  .fp--bad { color:var(--bad); } .fp--ok { color:var(--gold); }
+  .kv { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 12px; font-size:13.5px; color:var(--mute); }
+  .kv b { color:var(--cream); font-weight:500; }
+  .verdict { font-size:13.5px; padding-top:10px; border-top:1px solid var(--line); }
+  .verdict .expected { display:block; margin-top:3px; color:var(--dim); }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .person { display:flex; align-items:center; gap:12px; }
+  .avatar { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-family:var(--f-head); font-weight:900; font-size:19px; background:rgba(244,242,236,.08); }
+
+  /* visual 3: before / after */
+  .ba { display:grid; grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr); gap:12px 14px; align-items:center; border:1px solid var(--line); border-radius:22px; padding:16px 18px; background:rgba(0,0,0,.25); font-size:14.5px; }
+  .ba .tag { white-space:nowrap; }
+  .ba__arrow { color:var(--dim); }
+  .ba__gone { color:var(--dim); font-style:italic; }
+
+  /* visual 4: why */
+  .why { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0 22px; }
+  .why .card { animation:rise .45s both; }
   .why h3 { font-size:18px; margin-bottom:6px; }
   .why p { margin:0; color:var(--mute); font-size:14.5px; }
-  .placeholder { color:var(--dim); font-size:14px; text-align:center; padding:26px 16px; border:1px dashed var(--line-2); border-radius:18px; }
 
-  /* the rail: 4Vision-style timeline */
+  /* the rail: 4Vision-style timeline with a play button */
   .rail { position:fixed; left:0; right:0; bottom:12px; z-index:40; }
-  .rail__in { display:flex; align-items:center; gap:14px; padding:10px 12px; background:rgba(17,17,16,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line-2); border-radius:20px; }
-  .track { position:relative; flex:1; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:center; min-width:0; }
-  .track__line, .track__fill { position:absolute; left:6.25%; height:2px; top:9px; border-radius:2px; }
-  .track__line { right:6.25%; background:var(--line-2); }
-  .track__fill { background:linear-gradient(90deg, var(--gold), #F7DDA0 60%, var(--cream)); box-shadow:0 0 12px var(--gold-glow); transition:width .5s cubic-bezier(.2,.7,.2,1); }
+  .rail__in { display:flex; align-items:center; gap:12px; padding:10px 12px; background:rgba(17,17,16,.8); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line-2); border-radius:20px; }
+  .track { position:relative; flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; min-width:0; }
+  .track__line, .track__fill { position:absolute; left:10%; height:2px; top:9px; border-radius:2px; }
+  .track__line { right:10%; background:var(--line-2); }
+  .track__fill { background:linear-gradient(90deg, var(--gold), #F7DDA0 60%, var(--cream)); box-shadow:0 0 12px var(--gold-glow); transition:width .6s cubic-bezier(.2,.7,.2,1); }
   .dot { position:relative; display:grid; justify-items:center; gap:6px; background:none; border:0; padding:0; color:var(--dim); cursor:pointer; font:inherit; min-width:0; }
   .dot i { width:20px; height:20px; border-radius:50%; background:#141412; border:2px solid var(--line-3); transition:all .3s; }
   .dot span { font-family:var(--f-mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; }
   .dot.is-past i { border-color:var(--gold); background:var(--gold); }
   .dot.is-now i { border-color:var(--cream); background:var(--cream); box-shadow:0 0 0 5px rgba(244,242,236,.12), 0 0 18px rgba(244,242,236,.6); }
   .dot.is-now span { color:var(--cream); }
-  .sim { margin-top:14px; font-size:13px; color:var(--dim); }
+  #playBtn { min-width:118px; }
 
   @media (max-width:900px) {
-    .ch { grid-template-columns:1fr; } .ch__art { position:static; max-width:380px; width:100%; }
+    .ch { grid-template-columns:1fr; } .ch__art { position:static; max-width:340px; width:100%; }
     .posters { grid-template-columns:1fr; max-width:420px; }
-    .flow { grid-template-columns:1fr; } .flow__arrow { padding:2px 0; }
+    .ledger__row { grid-template-columns:1fr; gap:18px; }
+    .cell:not(:last-child)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-17px; transform:translateX(-50%); }
+    .duo { grid-template-columns:1fr; }
   }
   @media (max-width:640px) {
-    .dot span { display:none; } .rail__in { gap:8px; } .rail .btn { padding:9px 12px; }
-    .has, .why { grid-template-columns:1fr; }
-    .person { grid-template-columns:44px 1fr; } .person .chip { grid-column:1 / -1; justify-self:start; }
+    .dot span { display:none; } .rail__in { gap:8px; } .rail .btn { padding:9px 12px; } #playBtn { min-width:0; }
+    .ch__art { display:none; }
+    .why { grid-template-columns:1fr; }
+    .ba { grid-template-columns:auto minmax(0,1fr); } .ba__arrow { display:none; }
   }
 </style>
 </head>
@@ -107,330 +144,391 @@
 
 <main class="wrap stage" id="stage" aria-live="polite"><p class="note" style="padding:60px 0" data-i18n="loading">Loading…</p></main>
 
-<nav class="rail" aria-label="Chapters"><div class="wrap"><div class="rail__in">
-  <button class="btn btn--glass btn--sm" id="prev" aria-label="Previous chapter">←</button>
+<nav class="rail" aria-label="Scenes"><div class="wrap"><div class="rail__in">
+  <button class="btn btn--glass btn--sm" id="prev" aria-label="Previous scene">←</button>
+  <button class="btn btn--sm" id="playBtn">▶ Play</button>
   <div class="track" id="track"><div class="track__line"></div><div class="track__fill" id="fill"></div></div>
-  <button class="btn btn--sm" id="next" aria-label="Next chapter">Next →</button>
+  <button class="btn btn--glass btn--sm" id="next" aria-label="Next scene">→</button>
 </div></div></nav>
 
 <script src="static/common.js"></script>
 <script>
 const K12 = 'Mold K-12', SHIFT = 'Shift handover'; // branch titles in the demo data
-// Record texts are written in the language the story runs in.
-const T = () => tx(
-  { v1: 'Mold K-12 cycle time is 42 s.', v2: 'Mold K-12 cycle time is 45 s.', can: 'Mold K-12 ejector pins replaced. Next check after 50,000 cycles.',
-    canTry: 'Mold K-12 cycle time is 40 s.', attack: 'Mold K-12 cycle time is 52 s.', onTop: 'Mold K-12 cycle time is 48 s.',
-    note: 'Operator Elif K. completed Mold K-12 training on 28 Nov.' },
-  { v1: 'K-12 kalıbının çevrim süresi 42 sn.', v2: 'K-12 kalıbının çevrim süresi 45 sn.', can: 'K-12 kalıbının itici pimleri değişti. Sonraki kontrol 50.000 çevrimde.',
-    canTry: 'K-12 kalıbının çevrim süresi 40 sn.', attack: 'K-12 kalıbının çevrim süresi 52 sn.', onTop: 'K-12 kalıbının çevrim süresi 48 sn.',
-    note: 'Operatör Elif K., 28 Kasım\'da K-12 kalıbı eğitimini tamamladı.' });
-const KEY = 'muninn-story-v1';
-let S = null, at = 0, busy = false;
+const T = () => tx( // record texts are written in the language the story runs in
+  { v1: 'Mold K-12 cycle time is 42 s.', v2: 'Mold K-12 cycle time is 45 s.', canTry: 'Mold K-12 cycle time is 40 s.',
+    attack: 'Mold K-12 cycle time is 52 s.', onTop: 'Mold K-12 cycle time is 48 s.', note: 'Operator Elif K. completed Mold K-12 training on 28 Nov.' },
+  { v1: 'K-12 kalıbının çevrim süresi 42 sn.', v2: 'K-12 kalıbının çevrim süresi 45 sn.', canTry: 'K-12 kalıbının çevrim süresi 40 sn.',
+    attack: 'K-12 kalıbının çevrim süresi 52 sn.', onTop: 'K-12 kalıbının çevrim süresi 48 sn.', note: 'Operatör Elif K., 28 Kasım\'da K-12 kalıbı eğitimini tamamladı.' });
+const KEY = 'muninn-story-v2', N = 5;
+let S = null, at = 0, current = -1, playing = false, paused = false, token = 0;
 let ST = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-ST.done = ST.done || {};
+ST.done = ST.done || {}; ST.vtext = ST.vtext || {};
 const persist = () => { try { sessionStorage.setItem(KEY, JSON.stringify(ST)); } catch {} };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const mock = () => S && S.cluster === 'mock';
 const dec = (id) => S.decisions.find((d) => d.id === id);
 const node = (title) => (S.nodes.find((n) => n.title === title) || S.nodes.find((n) => n.kind !== 'root')).id;
 const expert = (n) => S.experts.find((e) => e.name === n) || {};
-const sent = () => mock() ? tx('a simulated transaction, right in your browser', 'tarayıcında simüle edilen bir işlem') : tx('a real Solana devnet transaction', 'gerçek bir Solana devnet işlemi');
-const q = (t) => tx(`“${t}”`, `“${t}”`);
+const doneOf = (i) => ST.done[i] || [];
+const q = (t) => `“${t}”`;
+// Only the story's own records are verified on each refresh: fast on devnet.
+const refresh = async () => { S = await API.get('/api/state?ids=' + [ST.rec, ST.note].filter(Boolean).join(',')); };
+let hist = { key: '', data: [] };
 
-// ---- result lines ----
+// ---- results: stored raw, rendered in the current language ----
 const signed = (r, text) => `<span class="ok">✓</span> ${text} · ${proofLink(r.explorer, r.sig)}`;
 const rejected = (r, why) => `<span class="bad">✗ ${tx('Rejected on-chain', 'Zincir reddetti')} · <span class="mono">${esc(r.code)}</span></span><span class="expected">${why}</span>`;
-// Step results are stored raw ({ok, sig, explorer, code, status}) and rendered in the current language.
 const keep = (r) => ({ ok: !!r.ok, sig: r.sig, explorer: r.explorer, code: r.code, status: r.status });
-const succeeded = (s, r) => (s.expect ? r.ok || r.code === s.expect[0] : r.ok);
-function resultHTML(s, d) {
-  if (typeof d === 'string') return d;
+const succeeded = (b, r) => (b.expect ? r.ok || r.code === b.expect[0] : r.ok);
+const isBad = (b, d) => d && (d.code || d.status === 'tampered' || (b.warn && !d.skipped));
+function resultHTML(b, d) {
+  if (!d || d.said) return '';
   if (d.skipped) return `<span class="ok">✓</span> ${tx('Already done in an earlier run of this demo.', 'Bu demonun önceki bir çalıştırmasında zaten yapıldı.')}`;
-  if (s.res) return s.res(d);
-  if (s.expect) return d.ok ? `<span class="bad">${tx('Unexpected: the change was accepted.', 'Beklenmedik: değişiklik kabul edildi.')}</span>` : rejected(d, s.expect[1]);
-  return d.sig ? signed(d, s.ok) : `<span class="ok">✓</span> ${s.ok}`;
+  if (b.res) return b.res(d);
+  if (b.expect) return d.ok ? `<span class="bad">${tx('Unexpected: the change was accepted.', 'Beklenmedik: değişiklik kabul edildi.')}</span>` : rejected(d, b.expect[1]);
+  return d.sig ? signed(d, b.ok) : `<span class="ok">✓</span> ${b.ok}`;
 }
-const signedWith = (n) => tx(`Signed with ${n}’s key`, `${n}’${n === 'Can' ? 'ın' : n === 'Mehmet' ? 'in' : 'nin'} anahtarıyla imzalanır`);
 
-// ---- chapters (built on every render, so a language switch re-renders everything) ----
-function chapters() {
+// ---- scenes: each is a list of beats {say, run?, ok?, expect?, res?, skip?} played in order ----
+function scenes() {
   const t = T();
   return [
-  { label: tx('Start', 'Başla'), cover: true },
-  { label: tx('Problem', 'Sorun'), art: 'doc', tag: tx('Audit day', 'Denetim günü'), ptitle: tx('Who changed it?', 'Kim değiştirdi?'),
-    psub: tx('42 s → 45 s. Nobody remembers.', '42 sn → 45 sn. Kimse hatırlamıyor.'), pfoot: () => `${tx(K12, 'K-12 kalıbı')} · ${esc(S.org_name)}`,
-    title: tx('42 s became 45 s. Who changed it?', '42 sn, 45 sn oldu. Kim değiştirdi?'),
-    lead: () => tx(
-      `<p class="lead">A quality team keeps its know-how in <b>Muninn</b>, a company AI memory that experts approve. A record says <b>${K12} runs at a 42 s cycle</b>. One day it says 45 s. Months later a batch fails, and the audit asks four questions: <b>who</b> changed it, <b>what</b> was it before, <b>when</b>, and was the database <b>edited behind the app's back</b>?</p>
-       <p class="lead">Today the only evidence is the database's own log, and anyone with database access can rewrite it. Muninn Proof answers all four questions with Solana. Every button in this story sends ${sent()}.</p>`,
-      `<p class="lead">Bir kalite ekibi bilgisini <b>Muninn</b>'de tutuyor: uzmanların onayladığı bir şirket yapay zekâ hafızası. Bir kayıt <b>K-12 kalıbının çevrim süresi 42 sn</b> diyor. Bir gün 45 sn yazıyor. Aylar sonra bir parti hatalı çıkıyor ve denetim dört soru soruyor: <b>kim</b> değiştirdi, önceden <b>ne</b> yazıyordu, <b>ne zaman</b> değişti ve veritabanı <b>uygulamanın arkasından</b> değiştirildi mi?</p>
-       <p class="lead">Bugün tek kanıt veritabanının kendi kaydı ve veritabanına erişimi olan herkes onu da yeniden yazabilir. Muninn Proof dört soruyu da Solana ile cevaplar. Bu hikâyedeki her düğme ${sent()} gönderir.</p>`) },
-  { label: tx('Fingerprint', 'Parmak izi'), art: 'fingerprint', tag: tx('Salt · SHA-256 · 32 bytes', 'Tuz · SHA-256 · 32 bayt'), ptitle: tx('Fingerprint', 'Parmak izi'),
-    psub: tx('The text stays home.', 'Metin evde kalır.'), pfoot: () => tx('Only 32 bytes go to Solana', 'Solana’ya sadece 32 bayt gider'),
-    title: tx('Only a fingerprint leaves the company.', 'Şirketten sadece parmak izi çıkar.'),
-    lead: () => tx(
-      `<p class="lead"><b>Ayşe</b>, a quality engineer, saves the record. The text stays in the company's database. Solana receives only a <b>fingerprint</b>: a salted SHA-256 hash, 32 bytes. The salt never leaves the company, so nobody can guess the text from the fingerprint.</p>`,
-      `<p class="lead">Kalite mühendisi <b>Ayşe</b> kaydı oluşturuyor. Metin şirketin veritabanında kalıyor. Solana'ya sadece bir <b>parmak izi</b> gidiyor: tuzlanmış bir SHA-256 özeti, 32 bayt. Tuz şirketten hiç çıkmadığı için kimse parmak izinden metni tahmin edemez.</p>`),
-    steps: [{ label: tx(`Ayşe saves ${q(t.v1)}`, `Ayşe ${q(t.v1)} kaydını oluşturuyor`), who: signedWith('Ayşe'), button: tx('Save and sign', 'Kaydet ve imzala'), ok: tx('Ayşe signed the first version', 'Ayşe ilk sürümü imzaladı'), run: async () => {
-      const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(K12), text: t.v1 });
-      if (r.ok && r.decision) { ST.rec = r.decision.id; ST.done = { 2: ST.done[2] }; }
-      return r;
-    } }],
-    panel: () => {
-      const d = ST.rec && dec(ST.rec);
-      if (!d) return `<div class="placeholder">${tx('The record and its fingerprint appear here.', 'Kayıt ve parmak izi burada görünecek.')}</div>`;
-      const p = d.proof;
-      return `<div class="flow">
-        <div class="flow__box"><span class="tag">${tx("In the company's database", 'Şirketin veritabanında')}</span><p class="flow__text">“${esc(d.text)}”</p><span class="note">${tx('+ salt: 32 random bytes, kept here', '+ tuz: 32 rastgele bayt, burada saklanır')}</span></div>
-        <div class="flow__arrow">sha256(salt ‖ record)<br>→</div>
-        <div class="flow__box flow__box--gold"><span class="tag">${tx('On Solana', "Solana'da")}</span><p class="fp">${p.chain_hash || ''}</p><span class="note">v${p.version} · ${tx(`signed by ${nm(p.last_expert)}`, `${nm(p.last_expert)} imzaladı`)} · ${p.updated_at ? time(p.updated_at) : ''}</span></div>
-      </div>
-      <div class="has card"><div><span class="tag">${tx('On-chain', 'Zincirde')}</span><ul>${tx(['fingerprint (32 bytes)', 'expert key and signature', 'time and version'], ['parmak izi (32 bayt)', 'uzman anahtarı ve imzası', 'zaman ve sürüm']).map((x) => `<li>${x}</li>`).join('')}</ul></div>
-        <div><span class="tag">${tx('Never on-chain', 'Zincire asla gitmez')}</span><ul>${tx(['the record text', 'expert and company names', 'the raw record ID'], ['kaydın metni', 'uzman ve şirket adları', 'ham kayıt kimliği']).map((x) => `<li>${x}</li>`).join('')}</ul></div></div>`;
-    },
-    behind: () => `record_change(\n  record_id = sha256("muninn-record:" + id),\n  action    = CREATE,\n  prev_hash = 0x00…00,\n  new_hash  = ${ST.rec && dec(ST.rec) ? dec(ST.rec).proof.chain_hash.slice(0, 16) + '…' : 'sha256(salt ‖ record)'}\n)  ${tx("signed by Ayşe's device key", "Ayşe'nin cihaz anahtarıyla imzalanır")}` },
-  { label: tx('Signed', 'İmza'), art: 'chain', tag: tx('Who · What · When', 'Kim · Ne · Ne zaman'), ptitle: tx('Signed', 'İmzalı'), psub: tx('Every change, every expert.', 'Her değişiklik, her uzman.'), pfoot: () => 'v1 → v2 → v3',
-    title: tx('Every change is signed by a person.', 'Her değişikliği bir kişi imzalar.'),
-    lead: () => tx(
-      `<p class="lead">Ayşe changes the cycle time to <b>45 s</b>. <b>Mehmet</b>, the quality lead, approves it. Each change is a transaction signed with that expert's own key. The program accepts a change only if it quotes the current fingerprint, so the versions form one chain that cannot fork.</p>`,
-      `<p class="lead">Ayşe çevrim süresini <b>45 sn</b> yapıyor. Kalite şefi <b>Mehmet</b> onaylıyor. Her değişiklik, o uzmanın kendi anahtarıyla imzalanmış bir işlem. Program bir değişikliği ancak güncel parmak izini gösteriyorsa kabul eder; bu yüzden sürümler çatallanamayan tek bir zincir oluşturur.</p>`),
-    needs: 'rec',
-    steps: [
-      { label: tx(`Ayşe changes it to ${q(t.v2)}`, `Ayşe kaydı ${q(t.v2)} olarak değiştiriyor`), who: signedWith('Ayşe'), ok: tx('Ayşe signed version 2', 'Ayşe 2. sürümü imzaladı'), run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: t.v2 }) },
-      { label: tx('Mehmet approves the change', 'Mehmet değişikliği onaylıyor'), who: signedWith('Mehmet'), ok: tx('Mehmet signed version 3', 'Mehmet 3. sürümü imzaladı'), run: async () => API.post(`/api/decisions/${ST.rec}/approve`, { expert: 'mehmet' }) },
-    ],
-    panel: async () => {
-      if (!ST.rec) return `<div class="placeholder">${tx('Save the record in chapter 2 first.', 'Önce 2. bölümde kaydı oluştur.')}</div>`;
-      const h = await API.get(`/api/decisions/${ST.rec}/history`);
-      if (!Array.isArray(h) || !h.length) return `<div class="placeholder">${tx('Reading the history from the chain…', 'Geçmiş zincirden okunuyor…')}</div>`;
-      const by = (a) => h.find((e) => e.action === a);
-      const ed = by('edit'), ap = by('approve');
-      const th = tx(['VER', 'EXPERT', 'ACTION', 'TIME', 'FINGERPRINT', 'PROOF'], ['SÜR', 'UZMAN', 'İŞLEM', 'ZAMAN', 'PARMAK İZİ', 'KANIT']);
-      return `<div class="card scroll-x" style="padding:6px 8px"><table class="tbl"><tr>${th.map((x) => `<th>${x}</th>`).join('')}</tr>
-        ${h.map((e) => `<tr><td class="mono"><b>v${e.version}</b></td><td><b>${nm(e.expert_name)}</b></td><td>${action(e.action)}</td><td>${time(e.ts)}</td><td class="mono">${short(e.new, 12)}</td><td>${proofLink(e.explorer, e.sig, 'tx ↗')}</td></tr>`).join('')}</table></div>
-        ${ed ? `<div class="answer">${tx(
-          `<b>The audit's answer:</b> ${nm(ed.expert_name)} changed the record at ${time(ed.ts)}${ap ? `, and ${nm(ap.expert_name)} approved it at ${time(ap.ts)}` : ''}. The previous version's fingerprint is part of the chain, and Solana timestamps every signature.`,
-          `<b>Denetimin cevabı:</b> ${nm(ed.expert_name)} kaydı ${time(ed.ts)} tarihinde değiştirdi${ap ? `, ${nm(ap.expert_name)} da ${time(ap.ts)} tarihinde onayladı` : ''}. Önceki sürümün parmak izi zincirin parçası ve Solana her imzaya zaman damgası vurur.`)}</div>` : ''}`;
-    },
-    behind: () => `record_change(record_id, EDIT,    prev_hash = v1, new_hash = v2)  ${tx('signed by Ayşe', 'imzalayan: Ayşe')}\nrecord_change(record_id, APPROVE, prev_hash = v2, new_hash = v3)  ${tx('signed by Mehmet', 'imzalayan: Mehmet')}\n\n${tx('The program checks: the signer is an active expert of this organization,\nand', 'Program kontrol eder: imzalayan bu kurumun aktif bir uzmanı mı,\nve')} require!(prev_hash == record.head_hash, StaleHead).` },
-  { label: tx('Access', 'Yetki'), art: 'key', tag: tx('Admin · Revoke', 'Yönetici · Yetki alma'), ptitle: tx('Access ends', 'Yetki biter'), psub: tx('Old signatures stay.', 'Eski imzalar kalır.'), pfoot: () => `Can · ${role('can').toLowerCase()}`,
-    title: tx('When access ends, it ends on-chain.', 'Yetki biterse zincirde biter.'),
-    lead: () => tx(
-      `<p class="lead"><b>Can</b> is a maintenance contractor. While his contract runs, he signs his own notes. When it ends, the admin revokes his key <b>on-chain</b>. From then on the program rejects anything he signs. His past signatures stay valid and attributable.</p>`,
-      `<p class="lead"><b>Can</b> bir bakım yüklenicisi. Sözleşmesi sürerken kendi notlarını imzalıyor. Sözleşme bitince yönetici onun anahtarının yetkisini <b>zincirde</b> alıyor. Bundan sonra Can'ın imzaladığı her şeyi program reddeder. Eski imzaları geçerli kalır ve hâlâ ona aittir.</p>`),
-    needs: 'rec',
-    steps: [
-      { label: tx(`Can logs ${q(t.can)}`, `Can ${q(t.can)} notunu ekliyor`), who: signedWith('Can'), ok: tx('Can signed a maintenance note', 'Can bir bakım notu imzaladı'), skip: () => !expert('can').active, run: async () => {
-        const r = await API.post('/api/decisions', { expert: 'can', node_id: node(K12), text: t.can });
+  { label: tx('Start', 'Başla'), cover: true, beats: [
+    { say: tx(`A quality team keeps its know-how in Muninn, a company AI memory that experts approve. One record says ${K12} runs at a 42 s cycle.`,
+              'Bir kalite ekibi bilgisini Muninn’de tutuyor: uzmanların onayladığı bir şirket yapay zekâ hafızası. Bir kayıt K-12 kalıbının 42 sn’lik çevrimle çalıştığını söylüyor.') },
+    { say: tx('One day it says 45 s. Months later a batch fails.', 'Bir gün 45 sn yazıyor. Aylar sonra bir parti hatalı çıkıyor.') },
+    { say: tx('The audit asks: who changed it, when, and was the database edited behind the app’s back? Today, nobody can prove it.',
+              'Denetim soruyor: kim değiştirdi, ne zaman ve veritabanı uygulamanın arkasından değiştirildi mi? Bugün bunu kimse kanıtlayamıyor.') },
+    { say: tx('Muninn Proof answers with Solana. Watch.', 'Muninn Proof bunu Solana ile cevaplıyor. İzle.') },
+  ] },
+  { label: tx('Signed', 'İmza'), art: 'chain', tag: tx('Who · What · When', 'Kim · Ne · Ne zaman'), ptitle: tx('Signed', 'İmzalı'),
+    psub: tx('Every change, every expert.', 'Her değişiklik, her uzman.'), pfoot: () => tx('Only a fingerprint goes on-chain', 'Zincire sadece parmak izi gider'),
+    title: tx('Every change is signed. The text stays private.', 'Her değişiklik imzalı. Metin gizli kalır.'),
+    beats: [
+      { say: tx(`Ayşe, a quality engineer, writes ${q(t.v1)}`, `Kalite mühendisi Ayşe ${q(t.v1)} yazıyor.`), ok: tx('Signed by Ayşe', 'Ayşe imzaladı'), run: async () => {
+        const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(K12), text: t.v1 });
+        if (r.ok && r.decision) { ST.rec = r.decision.id; ST.vtext = { 1: t.v1 }; ST.done = { 0: ST.done[0] }; ST.note = null; }
         return r;
       } },
-      { label: tx('The admin revokes Can’s access', 'Yönetici Can’ın yetkisini alıyor'), who: tx('Signed with the admin key', 'Yönetici anahtarıyla imzalanır'), skip: () => !expert('can').active,
-        ok: tx('Can’s key was revoked on-chain', 'Can’ın anahtarının yetkisi zincirde alındı'), run: async () => API.post('/api/experts/can/revoke', {}) },
-      { label: tx('Can tries to change the cycle time to 40 s', 'Can çevrim süresini 40 sn yapmaya çalışıyor'), who: tx('Signed with Can’s revoked key', 'Can’ın yetkisi alınmış anahtarıyla imzalanır'), expect: ['ExpertInactive', tx('That is the point: a revoked key cannot write, no matter who runs the server.', 'Amaç da bu: sunucuyu kim çalıştırırsa çalıştırsın, yetkisi alınmış anahtar yazamaz.')],
+      { say: tx('Only a 32-byte fingerprint of it goes to Solana. The text stays in the company.', 'Solana’ya bunun sadece 32 baytlık parmak izi gidiyor. Metin şirkette kalıyor.') },
+      { say: tx(`Ayşe changes it to ${q(t.v2)}`, `Ayşe kaydı ${q(t.v2)} olarak değiştiriyor.`), ok: tx('Signed by Ayşe', 'Ayşe imzaladı'), run: async () => {
+        const r = await API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: t.v2 }); if (r.ok) ST.vtext[2] = t.v2; return r;
+      } },
+      { say: tx('Mehmet, the quality lead, approves the change.', 'Kalite şefi Mehmet değişikliği onaylıyor.'), ok: tx('Signed by Mehmet', 'Mehmet imzaladı'), run: async () => {
+        const r = await API.post(`/api/decisions/${ST.rec}/approve`, { expert: 'mehmet' }); if (r.ok) ST.vtext[3] = ST.vtext[2]; return r;
+      } },
+      { say: tx('Three versions, three signatures, three timestamps. The audit has its answer.', 'Üç sürüm, üç imza, üç zaman damgası. Denetimin cevabı hazır.') },
+    ],
+    behind: () => `record_change(record_id, CREATE,  prev = 0x00…00, new = v1)  ${tx('signed by', 'imzalayan:')} Ayşe\nrecord_change(record_id, EDIT,    prev = v1,      new = v2)  ${tx('signed by', 'imzalayan:')} Ayşe\nrecord_change(record_id, APPROVE, prev = v2,      new = v3)  ${tx('signed by', 'imzalayan:')} Mehmet\n\nrecord_id = sha256("muninn-record:" + id) · v = sha256(salt ‖ record)\n${tx('The program checks: the signer is an active expert, and', 'Program kontrol eder: imzalayan aktif bir uzman mı, ve')} require!(prev == head, StaleHead).` },
+  { label: tx('Cheat', 'Hile'), art: 'crack', tag: tx('Database ≠ chain', 'Veritabanı ≠ zincir'), ptitle: tx('Caught', 'Yakalandı'),
+    psub: tx('Cheating doesn’t work.', 'Hile tutmaz.'), pfoot: () => 'StaleHead · ExpertInactive', needs: 'rec',
+    title: tx('Cheating doesn’t work.', 'Hile tutmaz.'),
+    beats: [
+      { say: tx(`Someone with database access secretly changes it to ${q(t.attack)} Nothing goes on-chain.`, `Veritabanına erişimi olan biri kaydı gizlice ${q(t.attack)} yapıyor. Zincire hiçbir şey gitmiyor.`), work: true, warn: true,
+        res: () => `<span class="bad">!</span> ${tx('The database was changed directly.', 'Veritabanı doğrudan değiştirildi.')}`,
+        run: async () => API.post(`/api/decisions/${ST.rec}/tamper`, { text: t.attack }) },
+      { say: tx('Verify recomputes the fingerprint and compares it with the last signed one.', 'Doğrulama parmak izini yeniden hesaplayıp son imzalı olanla karşılaştırıyor.'), work: true,
+        res: (d) => d.status === 'tampered' ? `<span class="bad">✗ ${tx('Tampered: they don’t match.', 'Değiştirilmiş: eşleşmiyorlar.')}</span>` : `${tx('Status', 'Durum')}: ${d.status}`,
+        run: async () => { await refresh(); return { ok: true, status: dec(ST.rec).proof.status }; } },
+      { say: tx('Ayşe tries to sign a new version on top of the tampered text.', 'Ayşe değiştirilmiş metnin üstüne yeni bir sürüm imzalamaya çalışıyor.'),
+        expect: ['StaleHead', tx('Tampered data is a dead end.', 'Değiştirilmiş veri çıkmaz sokak.')],
+        run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: t.onTop }) },
+      { say: tx('Can, a maintenance contractor, leaves the company. The admin revokes his key on-chain.', 'Bakım yüklenicisi Can şirketten ayrılıyor. Yönetici onun anahtarının yetkisini zincirde alıyor.'),
+        ok: tx('Can’s key revoked', 'Can’ın yetkisi alındı'), skip: () => !expert('can').active, run: async () => API.post('/api/experts/can/revoke', {}) },
+      { say: tx('Can tries to write anyway.', 'Can yine de yazmaya çalışıyor.'),
+        expect: ['ExpertInactive', tx('A revoked key cannot write, whoever runs the server.', 'Sunucuyu kim çalıştırırsa çalıştırsın, yetkisi alınmış anahtar yazamaz.')],
         run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'can', text: t.canTry }) },
     ],
-    panel: () => { const e = expert('can'), n = e.changes || 0; return `<div class="card person">
-      <div class="avatar">C</div>
-      <div><b>Can</b> <span class="note">· ${role('can').toLowerCase()}</span><div class="note" style="margin:2px 0 0">${tx(`${n} signed change${n === 1 ? '' : 's'} on record`, `kayıtlı ${n} imzalı değişiklik`)} · ${tx('key', 'anahtar')} ${e.explorer ? `<a class="txlink" href="${e.explorer}" target="_blank" rel="noopener">${short(e.key, 8)} ↗</a>` : `<span class="mono">${short(e.key, 8)}</span>`}</div></div>
-      ${e.active ? `<span class="chip chip--ok">${tx('Authorized', 'Yetkili')}</span>` : `<span class="chip chip--bad">${tx('Revoked', 'Yetkisi alındı')}</span>`}</div>`; },
-    behind: () => `revoke_expert()  ${tx('signed by the admin', 'imzalayan: yönetici')}  →  Expert { active: false, revoked_at }\n\nrecord_change(…)  ${tx('signed by Can', 'imzalayan: Can')}\n  #[account(constraint = expert.active @ ExpertInactive)]  →  ${tx('rejected', 'reddedilir')}` },
-  { label: tx('Tamper', 'Müdahale'), art: 'crack', tag: tx('Database ≠ chain', 'Veritabanı ≠ zincir'), ptitle: tx('Caught', 'Yakalandı'), psub: tx('A secret edit can’t hide.', 'Gizli değişiklik saklanamaz.'), pfoot: () => 'StaleHead',
-    title: tx('A secret database edit gets caught.', 'Veritabanındaki gizli değişiklik yakalanır.'),
-    lead: () => tx(
-      `<p class="lead">Someone with database access edits the record directly: <b>45 s becomes 52 s</b>. Nothing goes on-chain. <b>Verify</b> recomputes the fingerprint and compares it with the last signed one. They don't match. And nobody can sign a new version on top of the tampered text.</p>`,
-      `<p class="lead">Veritabanına erişimi olan biri kaydı doğrudan değiştiriyor: <b>45 sn, 52 sn oluyor</b>. Zincire hiçbir şey gitmiyor. <b>Doğrula</b> parmak izini yeniden hesaplayıp son imzalı olanla karşılaştırıyor. Tutmuyorlar. Üstelik kimse değiştirilmiş metnin üstüne yeni bir sürüm imzalayamaz.</p>`),
-    needs: 'rec',
-    steps: [
-      { label: tx(`Edit the database directly: ${q(t.attack)}`, `Veritabanını doğrudan değiştir: ${q(t.attack)}`), who: tx('No key · bypasses the app', 'Anahtar yok · uygulamayı atlar'), work: true,
-        res: () => `<span class="bad">!</span> ${tx('The database now says 52 s. Nothing was sent to Solana.', "Veritabanı artık 52 sn diyor. Solana'ya hiçbir şey gönderilmedi.")}`,
-        run: async () => API.post(`/api/decisions/${ST.rec}/tamper`, { text: t.attack }) },
-      { label: tx('Verify the record against Solana', 'Kaydı Solana ile doğrula'), who: tx('Read-only · no signature', 'Sadece okuma · imza yok'), work: true,
-        res: (d) => d.status === 'tampered'
-          ? `<span class="bad">✗ ${tx('Tampered', 'Değiştirilmiş')}</span> · ${tx('the database fingerprint does not match the last signed one.', 'veritabanındaki parmak izi son imzalı olanla eşleşmiyor.')}`
-          : `${tx('Status', 'Durum')}: ${d.status}`,
-        run: async () => { S = await API.get('/api/state'); return { ok: true, status: dec(ST.rec).proof.status }; } },
-      { label: tx(`Ayşe tries to sign ${q(t.onTop)} on top`, `Ayşe üstüne ${q(t.onTop)} imzalamaya çalışıyor`), who: signedWith('Ayşe'), expect: ['StaleHead', tx('The program only builds on the signed version. Tampered data is a dead end.', 'Program sadece imzalı sürümün üstüne yazar. Değiştirilmiş veri çıkmaz sokaktır.')],
-        run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: t.onTop }) },
-    ],
-    panel: () => {
-      const d = ST.rec && dec(ST.rec); if (!d) return '';
-      const p = d.proof, bad = p.status === 'tampered';
-      return `<div class="flow">
-        <div class="flow__box ${bad ? 'flow__box--bad' : ''}"><span class="tag">${tx('Database now', 'Veritabanı şu an')}</span><p class="flow__text">“${esc(d.text)}”</p><p class="fp ${bad ? 'fp--bad' : ''}">${p.local_hash || ''}</p></div>
-        <div class="flow__arrow">${bad ? '≠' : '='}</div>
-        <div class="flow__box flow__box--gold"><span class="tag">${tx(`Last signed on Solana · v${p.version}`, `Solana'da son imzalı · v${p.version}`)}</span><p class="flow__text">${tx(`by ${nm(p.last_expert)}`, `${nm(p.last_expert)} imzaladı`)}</p><p class="fp">${p.chain_hash || ''}</p></div>
-      </div><div style="margin-top:12px">${chip(p)}</div>`;
-    },
-    behind: () => `verify:  sha256(salt ‖ database record)  vs  RecordHead.head_hash\n\nrecord_change(record_id, EDIT, prev_hash = <${tx('fingerprint of the tampered text', 'değiştirilmiş metnin parmak izi')}>, …)\n  require!(prev_hash == record.head_hash, StaleHead)  →  ${tx('rejected', 'reddedilir')}` },
-  { label: tx('Erase', 'Silme'), art: 'fade', tag: 'GDPR · KVKK', ptitle: tx('Forgotten', 'Unutuldu'), psub: tx('Content and salt deleted.', 'İçerik ve tuz silindi.'), pfoot: () => tx('Record frozen on-chain', 'Kayıt zincirde donduruldu'),
+    behind: () => `verify:  sha256(salt ‖ database record)  vs  RecordHead.head_hash\nrecord_change(…, prev = <${tx('tampered', 'değiştirilmiş')}>)  →  require!(prev == head, StaleHead)\n\nrevoke_expert()  ${tx('signed by the admin', 'imzalayan: yönetici')}  →  Expert { active: false }\nrecord_change(…)  ${tx('signed by', 'imzalayan:')} Can  →  constraint = expert.active @ ExpertInactive` },
+  { label: tx('Forget', 'Unut'), art: 'fade', tag: 'GDPR · KVKK', ptitle: tx('Forgotten', 'Unutuldu'),
+    psub: tx('Content and salt deleted.', 'İçerik ve tuz silindi.'), pfoot: () => tx('Record frozen on-chain', 'Kayıt zincirde donduruldu'),
     title: tx('Erased means erased.', 'Silinen gerçekten silinir.'),
-    lead: () => tx(
-      `<p class="lead">A record names a person, and that person asks to be forgotten. Erasing deletes the text <b>and the salt</b> in the database, and closes the record on-chain with an empty fingerprint. The old fingerprint can no longer be linked to anything, and the record is frozen.</p>`,
-      `<p class="lead">Bir kayıtta bir kişinin adı geçiyor ve o kişi unutulmak istiyor. Silme işlemi veritabanındaki metni <b>ve tuzu</b> siler, kaydı zincirde boş bir parmak iziyle kapatır. Eski parmak izi artık hiçbir şeye bağlanamaz ve kayıt dondurulur.</p>`),
-    steps: [
-      { label: tx(`Ayşe saves ${q(t.note)}`, `Ayşe ${q(t.note)} notunu kaydediyor`), who: signedWith('Ayşe'), ok: tx('Ayşe signed the note', 'Ayşe notu imzaladı'), run: async () => {
+    beats: [
+      { say: tx(`Ayşe saves a note that names a person: ${q(t.note)}`, `Ayşe içinde bir kişinin adı geçen bir not kaydediyor: ${q(t.note)}`), ok: tx('Signed by Ayşe', 'Ayşe imzaladı'), run: async () => {
         const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(SHIFT), text: t.note });
-        if (r.ok && r.decision) ST.note = r.decision.id;
+        if (r.ok && r.decision) { ST.note = r.decision.id; ST.noteText = t.note; ST.noteFp = null; }
         return r;
       } },
-      { label: tx('Elif asks to be forgotten: erase', 'Elif unutulmak istiyor: sil'), who: signedWith('Ayşe'),
-        ok: tx('Erased: text and salt deleted, record closed on-chain', 'Silindi: metin ve tuz silindi, kayıt zincirde kapandı'), run: async () => API.post(`/api/decisions/${ST.note}/erase`, { expert: 'ayse' }) },
-      { label: tx('Anyone tries to write to it again', 'Biri kayda yeniden yazmaya çalışıyor'), who: signedWith('Ayşe'), expect: ['RecordErased', tx('An erased record is frozen for good.', 'Silinen kayıt kalıcı olarak dondurulur.')],
+      { say: tx('Elif asks to be forgotten. The text and its salt are deleted, and the record is closed on-chain with an empty fingerprint.',
+                'Elif unutulmak istiyor. Metin ve tuzu siliniyor, kayıt zincirde boş bir parmak iziyle kapatılıyor.'), ok: tx('Erased', 'Silindi'),
+        run: async () => { const d = dec(ST.note); if (d) ST.noteFp = d.proof.chain_hash; return API.post(`/api/decisions/${ST.note}/erase`, { expert: 'ayse' }); } },
+      { say: tx('Nobody can write to it again.', 'Artık kimse o kayda yazamaz.'), expect: ['RecordErased', tx('The record is frozen.', 'Kayıt donduruldu.')],
         run: async () => API.post(`/api/decisions/${ST.note}/edit`, { expert: 'ayse', text: t.note }) },
+      { say: tx('The old fingerprint stays on-chain, but without the salt it points to nothing.', 'Eski parmak izi zincirde kalıyor ama tuz olmadan hiçbir şeye işaret etmiyor.') },
     ],
-    panel: () => {
-      const d = ST.note && dec(ST.note);
-      if (!d) return `<div class="placeholder">${tx('The note appears here.', 'Not burada görünecek.')}</div>`;
-      const p = d.proof, gone = d.status === 'erased';
-      return `<div class="flow">
-        <div class="flow__box"><span class="tag">${tx("In the company's database", 'Şirketin veritabanında')}</span><p class="flow__text">${gone ? `<span class="note">${tx('(empty) · salt deleted', '(boş) · tuz silindi')}</span>` : `“${esc(d.text)}”`}</p></div>
-        <div class="flow__arrow">→</div>
-        <div class="flow__box ${gone ? '' : 'flow__box--gold'}"><span class="tag">${tx('On Solana', "Solana'da")} · v${p.version || 1}</span><p class="fp" style="${gone ? 'color:var(--dim)' : ''}">${gone ? '00'.repeat(32) : p.chain_hash || ''}</p><span class="note">${gone ? tx('the earlier fingerprint points to nothing without the salt', 'tuz olmadan eski parmak izi hiçbir şeye işaret etmez') : ''}</span></div>
-      </div><div style="margin-top:12px">${chip(p)}</div>`;
-    },
-    behind: () => `record_change(record_id, ERASE, prev_hash = v1, new_hash = 0x00…00)\n  require!(action != ERASE || new_hash == 0, EraseMustClearFingerprint)\n\n${tx('Any later change:', 'Sonraki her değişiklik:')}\n  require!(record.last_action != ERASE, RecordErased)  →  ${tx('rejected', 'reddedilir')}` },
-  { label: 'Solana', art: 'network', tag: tx('Why Solana', 'Neden Solana'), ptitle: tx('Why Solana', 'Neden Solana'), psub: tx('A signature is an identity.', 'İmza bir kimliktir.'), pfoot: () => tx('0.000005 SOL per change', 'Değişiklik başına 0.000005 SOL'),
-    title: tx('Why Solana?', 'Neden Solana?'), why: true },
+    behind: () => `record_change(record_id, ERASE, prev = v1, new = 0x00…00)\n  require!(action != ERASE || new == 0, EraseMustClearFingerprint)\n${tx('later:', 'sonra:')}  require!(last_action != ERASE, RecordErased)` },
+  { label: 'Solana', art: 'network', tag: tx('Why Solana', 'Neden Solana'), ptitle: tx('Why Solana', 'Neden Solana'),
+    psub: tx('A signature is an identity.', 'İmza bir kimliktir.'), pfoot: () => tx('0.000005 SOL per change', 'Değişiklik başına 0.000005 SOL'),
+    title: tx('Why Solana?', 'Neden Solana?'), why: true,
+    beats: tx([
+      ['A signature is an identity.', 'Every Solana transaction carries an Ed25519 signature. The expert’s device key is the proof of “who”.'],
+      ['The rule runs on the network.', 'The <span class="mono">prev == head</span> check runs inside the program. Neither Muninn nor the company’s IT can skip a version.'],
+      ['Cheap enough to sign every change.', '0.000005 SOL per change. History lives in transaction logs. A record’s account is a one-time 0.0015 SOL deposit.'],
+      ['Outsiders can check.', 'An auditor or a customer can verify a record against the chain without trusting Muninn.'],
+    ], [
+      ['İmza bir kimliktir.', 'Her Solana işlemi bir Ed25519 imzası taşır. Uzmanın cihaz anahtarı “kim” sorusunun kanıtıdır.'],
+      ['Kural ağda çalışır.', '<span class="mono">prev == head</span> kontrolü programın içinde çalışır. Ne Muninn ne şirketin BT ekibi bir sürümü atlayabilir.'],
+      ['Her değişikliği imzalayacak kadar ucuz.', 'Değişiklik başına 0.000005 SOL. Geçmiş işlem kayıtlarında durur. Bir kaydın hesabı tek seferlik 0.0015 SOL depozitodur.'],
+      ['Dışarıdan kontrol edilebilir.', 'Bir denetçi ya da müşteri, Muninn’e güvenmeden bir kaydı zincirden doğrulayabilir.'],
+    ]).map(([h, p]) => ({ say: h, card: p })) },
   ];
 }
 
+// ---- visuals: one picture per scene ----
+async function ledgerVis() {
+  if (!ST.rec || !dec(ST.rec)) return '';
+  const want = doneOf(1).filter((d) => d && !d.said).length, key = `${ST.rec}:${want}`;
+  if (hist.key !== key) { // read the history again only after a new transaction
+    try { const data = await API.get(`/api/decisions/${ST.rec}/history`); if (Array.isArray(data)) hist = { key: data.length >= want ? key : '', data }; } catch {}
+  }
+  const h = hist.data;
+  const cellTop = (v) => ST.vtext[v]
+    ? `<div class="cell"><div class="cell__v">v${v}</div><p class="cell__text">“${esc(ST.vtext[v])}”</p>${v === 3 ? `<div style="margin-top:8px"><span class="chip chip--ok chip--plain">${statusLabel('approved')}</span></div>` : ''}</div>`
+    : '<div class="cell is-empty"><div class="cell__v">…</div></div>';
+  const cellBot = (v) => { const e = h.find((x) => x.version === v); return e
+    ? `<div class="cell cell--chain"><div class="cell__v">v${v} · ${action(e.action).toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div><div class="cell__fp">${short(e.new, 16)}</div><div class="cell__meta"><b>${nm(e.expert_name)}</b> · ${time(e.ts)}<br>${proofLink(e.explorer, e.sig)}</div></div>`
+    : '<div class="cell is-empty"><div class="cell__v">…</div></div>'; };
+  const ed = h.find((e) => e.action === 'edit'), ap = h.find((e) => e.action === 'approve');
+  return `<div class="ledger">
+    <span class="tag">${tx('Inside the company · private', 'Şirket içinde · gizli')}</span>
+    <div class="ledger__row">${[1, 2, 3].map(cellTop).join('')}</div>
+    <div class="ledger__mid">sha256(salt ‖ record) ↓</div>
+    <span class="tag">${tx('On Solana · public', 'Solana’da · herkese açık')}</span>
+    <div class="ledger__row">${[1, 2, 3].map(cellBot).join('')}</div>
+  </div>
+  ${ed && ap ? `<div class="answer">${tx(
+    `<b>The audit’s answer:</b> ${nm(ed.expert_name)} changed 42 s to 45 s at ${time(ed.ts)}, and ${nm(ap.expert_name)} approved it at ${time(ap.ts)}. Solana holds the signatures. The text never left the company.`,
+    `<b>Denetimin cevabı:</b> 42 sn’yi 45 sn’ye ${time(ed.ts)} tarihinde ${nm(ed.expert_name)} değiştirdi, ${time(ap.ts)} tarihinde ${nm(ap.expert_name)} onayladı. İmzalar Solana’da. Metin şirketten hiç çıkmadı.`)}</div>` : ''}`;
+}
+
+function cheatVis(sc) {
+  const d = ST.rec && dec(ST.rec); if (!d) return '';
+  const p = d.proof, bad = p.status === 'tampered', done = doneOf(2), c = expert('can');
+  return `<div class="duo">
+    <div class="card"><div class="row"><h3>${tx('Secret database edit', 'Gizli veritabanı değişikliği')}</h3>${chip(p)}</div>
+      <div class="kv"><span>${tx('Database', 'Veritabanı')}</span><b>“${esc(d.text)}”</b>
+        <span>${tx('Its fingerprint', 'Parmak izi')}</span><span class="fp ${bad ? 'fp--bad' : 'fp--ok'}">${short(p.local_hash, 22)}</span>
+        <span>${tx('Signed on Solana', 'Solana’da imzalı')}</span><span class="fp fp--ok">${short(p.chain_hash, 22)} · v${p.version}</span></div>
+      ${done[2] ? `<div class="verdict">${resultHTML(sc.beats[2], done[2])}</div>` : ''}</div>
+    <div class="card"><div class="row"><div class="person"><div class="avatar">C</div><div><b>Can</b><div class="note" style="margin:0">${role('can')}</div></div></div>
+      ${c.active ? `<span class="chip chip--ok">${tx('Authorized', 'Yetkili')}</span>` : `<span class="chip chip--bad">${tx('Revoked', 'Yetkisi alındı')}</span>`}</div>
+      <div class="kv"><span>${tx('Key', 'Anahtar')}</span>${c.explorer ? `<a class="txlink" href="${c.explorer}" target="_blank" rel="noopener">${short(c.key, 10)} ↗</a>` : `<span class="mono">${short(c.key, 10)}</span>`}
+        <span>${tx('Past signatures', 'Eski imzaları')}</span><b>${c.changes || 0} · ${tx('still valid', 'hâlâ geçerli')}</b></div>
+      ${done[4] ? `<div class="verdict">${resultHTML(sc.beats[4], done[4])}</div>` : ''}</div>
+  </div>`;
+}
+
+function forgetVis() {
+  const d = ST.note && dec(ST.note); if (!d) return '';
+  const gone = d.status === 'erased', before = ST.noteText || d.text, fp = ST.noteFp || d.proof.chain_hash;
+  const row = (label, b, a) => `<span class="tag">${label}</span><span>${b}</span><span class="ba__arrow">→</span><span>${gone ? a : '<span class="ba__gone">…</span>'}</span>`;
+  return `<div class="ba">
+    ${row(tx('Text', 'Metin'), `“${esc(before)}”`, `<span class="ba__gone">${tx('(empty)', '(boş)')}</span>`)}
+    ${row(tx('Salt', 'Tuz'), tx('32 random bytes, in the company', 'şirkette 32 rastgele bayt'), `<span class="ba__gone">${tx('deleted', 'silindi')}</span>`)}
+    ${row(tx('On Solana', 'Solana’da'), `<span class="fp fp--ok">${short(fp, 18)}</span>`, `<span class="fp" style="color:var(--dim)">0000000000000000… · ${tx('frozen', 'donduruldu')}</span>`)}
+  </div><div style="margin-top:12px">${chip(d.proof)}</div>`;
+}
+
+function whyVis(sc) {
+  const n = doneOf(4).length;
+  return `<div class="why">${sc.beats.slice(0, n).map((b) => `<div class="card"><h3>${b.say}</h3><p>${b.card}</p></div>`).join('')}</div>
+    ${n >= sc.beats.length ? `<div class="cta">
+      <a class="btn" href="app.html">${tx('Open the full app →', 'Uygulamanın tamamını aç →')}</a>
+      <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? tx('Program source', 'Program kaynağı') : tx('Program on Explorer', 'Explorer’da program')} ↗</a>
+      ${S.org_explorer ? `<a class="btn btn--glass" href="${S.org_explorer}" target="_blank" rel="noopener">${tx('Organization account', 'Kurum hesabı')} ↗</a>` : ''}
+      <a class="btn btn--glass" href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="link" onclick="restart()">${tx('Restart the story', 'Hikâyeyi baştan başlat')}</button></div>` : ''}`;
+}
+
 // ---- rendering ----
-function stepsDone(i) { return ST.done[i] || []; }
 function poster(c) {
   return `<div class="poster"><canvas data-art="${c.art}"></canvas>
     <span class="tag">${c.tag}</span><h2 class="poster__title glow display" style="margin-top:12px">${c.ptitle}</h2>
     <p class="poster__sub">${c.psub}</p><div class="poster__foot">${c.pfoot()}</div></div>`;
 }
+function feedHTML(i, sc) {
+  if (sc.why) return '';
+  const done = doneOf(i), shown = sc.beats.slice(0, Math.max(done.length, i === at ? current + 1 : 0));
+  return `<ol class="feed">${shown.map((b, k) => {
+    const d = done[k], now = !d && k === current, act = d && !d.said;
+    const ic = now ? (b.run ? '<span class="spin"></span>' : '•') : act ? (isBad(b, d) ? (b.warn ? '!' : '✗') : '✓') : '·';
+    const cls = [now ? 'is-now' : act ? (isBad(b, d) ? 'is-no' : 'is-ok') : '', k === shown.length - 1 ? 'is-last' : ''].join(' ');
+    const res = now && b.run ? `<div class="line__res">${b.work ? tx('Working…', 'Çalışıyor…') : tx('Signing on Solana…', 'Solana’da imzalanıyor…')}</div>` : act ? `<div class="line__res">${resultHTML(b, d)}</div>` : '';
+    return `<li class="line ${cls}"><span class="line__ic">${ic}</span><div><div class="line__text">${b.say}</div>${res}</div></li>`;
+  }).join('')}</ol>`;
+}
+let capKey = '';
+function captionHTML(i, sc) { // one subtitle: the beat being told now (or the last one told)
+  if (sc.why) return '';
+  const done = doneOf(i), k = current >= 0 && i === at ? current : done.length - 1;
+  if (k < 0) return '';
+  const b = sc.beats[k], d = done[k], key = `${i}:${k}`, anim = key !== capKey ? ' fade-in' : ''; capKey = key;
+  const res = !d && b.run ? `<span class="spin"></span> ${b.work ? tx('Working…', 'Çalışıyor…') : tx('Signing on Solana…', 'Solana’da imzalanıyor…')}` : d && !d.said ? resultHTML(b, d) : '';
+  return `<div class="caption${anim}"><div class="caption__n">${k + 1} / ${sc.beats.length}</div><div class="caption__text">${b.say}</div>${res ? `<div class="caption__res">${res}</div>` : ''}</div>`;
+}
+function logHTML(i, sc) { // compact on-chain log of this scene, with Explorer links
+  const rows = sc.beats.map((b, k) => [b, doneOf(i)[k]]).filter(([b, d]) => b.run && d && !d.said);
+  if (!rows.length) return '';
+  return `<div class="oplog__h">${tx('On-chain log', 'Zincir kaydı')}</div><ol class="oplog">${rows.map(([b, d]) =>
+    `<li>${resultHTML(b, d)}</li>`).join('')}</ol>`;
+}
+function ctaHTML(i, sc) {
+  if (playing) return '';
+  const done = doneOf(i).length >= sc.beats.length;
+  if (sc.needs && !ST[sc.needs]) return `<div class="scene-cta"><button class="btn" onclick="playFrom(1)">▶ ${tx('Play from scene 1', '1. sahneden oynat')}</button></div>`;
+  if (!done) return `<div class="scene-cta"><button class="btn" onclick="playOne()">▶ ${doneOf(i).length ? tx('Continue this scene', 'Bu sahneye devam et') : tx('Play this scene', 'Bu sahneyi oynat')}</button>
+    <button class="link" style="color:var(--mute)" onclick="playFrom(at)">${tx('or play everything from here', 'ya da buradan sonuna kadar oynat')}</button></div>`;
+  return i < N - 1 ? `<div class="scene-cta"><button class="btn btn--glass" onclick="go(${i + 1})">${tx('Next scene →', 'Sonraki sahne →')}</button></div>` : '';
+}
 
-function coverHTML() {
+function coverCTA() {
+  if (playing) return '';
+  const fresh = !doneOf(0).length;
+  return `<button class="btn btn--xl" onclick="${fresh ? 'playFrom(0)' : allDone() ? 'restart(true)' : 'playFrom(firstOpen())'}">▶ ${fresh ? tx('Play the demo', 'Demoyu oynat') : allDone() ? tx('Play again', 'Yeniden oynat') : tx('Continue the demo', 'Demoya devam et')}</button>
+    <a class="btn btn--glass" href="app.html">${tx('Open the full app ↗', 'Uygulamanın tamamını aç ↗')}</a>
+    <span class="note">${tx(`One click · about a minute · ${mock() ? 'simulated in your browser' : 'real Solana devnet transactions'}`, `Tek tıklama · yaklaşık bir dakika · ${mock() ? 'tarayıcında simülasyon' : 'gerçek Solana devnet işlemleri'}`)}</span>`;
+}
+function coverHTML(sc) {
   const P = (art, tag, t, sub, foot) => poster({ art, tag, ptitle: t, psub: sub, pfoot: () => foot });
   return `<section class="cover fade-in">
     <span class="tag">${tx('Quality teams · Manufacturers · Solana', 'Kalite ekipleri · Üreticiler · Solana')}</span>
     <h1 class="cover__h glow display">${tx('Who changed what,<br>and <span class="gold">when?</span>', 'Kim, neyi,<br><span class="gold">ne zaman</span> değiştirdi?')}</h1>
     <p class="cover__lead">${tx(
-      "Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.",
+      'Muninn Proof records every change to a company’s AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.',
       'Muninn Proof, üreticilerin kalite ekipleri için şirket yapay zekâ hafızasındaki her değişikliği uzmanın imzaladığı bir Solana işlemi olarak kaydeder; böylece içerik şirketten hiç çıkmadan kimin neyi ne zaman değiştirdiği kanıtlanır.')}</p>
+    <div id="feed">${feedHTML(0, sc)}</div>
+    <div class="cta" id="cta">${coverCTA()}</div>
     <div class="posters">
-      ${P('raven', 'Muninn · Proof', 'Muninn Proof', tx('Expert-signed memory on Solana.', "Solana'da uzman imzalı hafıza."), `${esc(S.org_name)} · demo`)}
+      ${P('raven', 'Muninn · Proof', 'Muninn Proof', tx('Expert-signed memory on Solana.', 'Solana’da uzman imzalı hafıza.'), `${esc(S.org_name)} · demo`)}
       ${P('chain', tx('Who · What · When', 'Kim · Ne · Ne zaman'), tx('Signed', 'İmzalı'), tx('Every change carries the expert’s key.', 'Her değişiklik uzmanın anahtarını taşır.'), 'v1 → v2 → v3')}
       ${P('fingerprint', tx('Private by design', 'Gizlilik esas'), tx('In-house', 'Şirket içinde'), tx('Only a 32-byte fingerprint leaves.', 'Dışarı sadece 32 baytlık parmak izi çıkar.'), tx('Text, names, IDs stay home', 'Metin, isimler, kimlikler içeride kalır'))}
     </div>
-    <div class="cta"><button class="btn" onclick="go(1)">${tx('Start the story →', 'Hikâyeyi başlat →')}</button><a class="btn btn--glass" href="app.html">${tx('Open the full app ↗', 'Uygulamanın tamamını aç ↗')}</a>
-      <span class="note">${tx(`7 short chapters · each button sends ${sent()}`, `7 kısa bölüm · her düğme ${sent()} gönderir`)}</span></div>
   </section>`;
 }
 
-function whyHTML(c) {
-  const cards = tx([
-    ['A signature is an identity.', 'Every Solana transaction carries an Ed25519 signature. The expert\'s device key is the proof of “who”.'],
-    ['The rule runs on the network.', 'The <span class="mono">prev_hash == head</span> check runs inside the program. Neither Muninn nor the company\'s IT can skip a version.'],
-    ['Cheap enough to sign every change.', '0.000005 SOL per change. History lives in transaction logs. One record\'s account is a one-time 0.0015 SOL deposit.'],
-    ['Outsiders can check.', 'An auditor or a customer can verify a record against the chain without trusting Muninn.'],
-  ], [
-    ['İmza bir kimliktir.', 'Her Solana işlemi bir Ed25519 imzası taşır. Uzmanın cihaz anahtarı “kim” sorusunun kanıtıdır.'],
-    ['Kural ağda çalışır.', '<span class="mono">prev_hash == head</span> kontrolü programın içinde çalışır. Ne Muninn ne de şirketin BT ekibi bir sürümü atlayabilir.'],
-    ['Her değişikliği imzalayacak kadar ucuz.', 'Değişiklik başına 0.000005 SOL. Geçmiş işlem kayıtlarında durur. Bir kaydın hesabı tek seferlik 0.0015 SOL depozitodur.'],
-    ['Dışarıdan kontrol edilebilir.', "Bir denetçi ya da müşteri, Muninn'e güvenmek zorunda kalmadan bir kaydı zincirden doğrulayabilir."],
-  ]);
-  return `<section class="ch fade-in"><div class="ch__art">${poster(c)}</div><div>
-    <div class="kicker">07 / 07 · SOLANA</div><h1 class="ch__title glow display">${c.title}</h1>
-    <div class="why">${cards.map(([h, p]) => `<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
-    <div class="cta" style="margin-top:6px">
-      <a class="btn" href="app.html">${tx('Open the full app →', 'Uygulamanın tamamını aç →')}</a>
-      <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? tx('Program source', 'Program kaynağı') : tx('Program on Explorer', "Explorer'da program")} ↗</a>
-      ${S.org_explorer ? `<a class="btn btn--glass" href="${S.org_explorer}" target="_blank" rel="noopener">${tx('Organization account', 'Kurum hesabı')} ↗</a>` : ''}
-      <a class="btn btn--glass" href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener">GitHub ↗</a>
-      <button class="link" onclick="restart()">${tx('Restart the story', 'Hikâyeyi baştan başlat')}</button>
-    </div></div></section>`;
+async function visHTML(i, sc) {
+  if (i === 1) return ledgerVis();
+  if (i === 2) return cheatVis(sc);
+  if (i === 3) return forgetVis();
+  if (i === 4) return whyVis(sc);
+  return '';
 }
 
-async function chapterHTML(CH, i) {
-  const c = CH[i], done = stepsDone(i), missing = c.needs && !ST[c.needs];
-  const steps = (c.steps || []).map((s, k) => {
-    const d = done[k], next = !d && !missing && k === done.length;
-    return `<li class="step ${d ? 'is-done' : next ? 'is-next' : 'is-locked'}"><span class="step__n">${d ? '✓' : k + 1}</span><div>
-      <div class="step__head"><span class="step__label">${esc(s.label).replace(/&quot;/g, '"')}<span class="step__who">${s.who}</span></span>
-        ${d ? '' : `<button class="btn btn--sm" ${next && !busy ? '' : 'disabled'} onclick="runStep(${i},${k},this)">${s.button || tx('Run', 'Çalıştır')} →</button>`}</div>
-      ${d ? `<div class="step__res">${resultHTML(s, d)}</div>` : ''}</div></li>`;
-  }).join('');
-  const panel = c.panel ? await c.panel() : '';
-  return `<section class="ch fade-in"><div class="ch__art">${poster(c)}</div><div>
-    <div class="kicker">${String(i).padStart(2, '0')} / 07 · ${c.label.toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div>
-    <h1 class="ch__title glow display">${c.title}</h1>
-    ${c.lead()}
-    ${missing ? `<p class="placeholder">${tx('This chapter continues the record from chapter 2.', 'Bu bölüm 2. bölümdeki kayıtla devam eder.')} <button class="link" onclick="go(2)">${tx('Go to chapter 2', '2. bölüme git')}</button></p>` : ''}
-    ${steps ? `<ol class="steps">${steps}</ol>` : ''}
-    ${panel ? `<div class="panel">${panel}</div>` : ''}
-    ${c.behind ? `<details class="behind"${done.length ? ' open' : ''}><summary>${tx('Behind the scenes · what goes on-chain', 'Perde arkası · zincire ne gidiyor')}</summary><code>${esc(c.behind())}</code></details>` : ''}
-    ${mock() ? `<p class="sim">${tx('Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet to get Explorer links.', 'Simülasyon: programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Explorer linkleri için yerelde Solana devnet’e karşı çalıştır.')}</p>` : ''}
-  </div></section>`;
-}
-
-async function render() {
-  const CH = chapters(), c = CH[at];
+async function renderScene() { // full render: when the scene changes or the language switches
+  const sc = scenes()[at];
   $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', mock());
-  $('stage').innerHTML = c.cover ? coverHTML() : c.why ? whyHTML(c) : await chapterHTML(CH, at);
+  if (sc.cover) $('stage').innerHTML = coverHTML(sc);
+  else $('stage').innerHTML = `<section class="ch fade-in"><div class="ch__art">${poster(sc)}</div><div>
+    <div class="kicker">${String(at).padStart(2, '0')} / 04 · ${sc.label.toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div>
+    <h1 class="ch__title glow display">${sc.title}</h1>
+    <div id="cap">${captionHTML(at, sc)}</div>
+    <div id="cta">${ctaHTML(at, sc)}</div>
+    <div class="vis" id="vis">${await visHTML(at, sc)}</div>
+    <div id="log">${logHTML(at, sc)}</div>
+    ${sc.behind ? `<details class="behind"><summary>${tx('Behind the scenes · what goes on-chain', 'Perde arkası · zincire ne gidiyor')}</summary><code>${esc(sc.behind())}</code></details>` : ''}
+    ${mock() ? `<p class="sim">${tx('Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet for real transactions and Explorer links.', 'Simülasyon: programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Gerçek işlemler ve Explorer linkleri için yerelde Solana devnet’e karşı çalıştır.')}</p>` : ''}
+  </div></section>`;
   document.querySelectorAll('canvas[data-art]').forEach((cv) => paint(cv, cv.dataset.art));
-  $('prev').disabled = at === 0;
-  $('next').textContent = at === CH.length - 1 ? tx('Full app →', 'Tam uygulama →') : tx('Next →', 'İleri →');
-  $('fill').style.width = (at / (CH.length - 1)) * 87.5 + '%';
+  railUpdate();
+}
+async function update() { // partial render while a scene plays: feed, buttons and the visual
+  const sc = scenes()[at];
+  if ($('feed')) $('feed').innerHTML = feedHTML(at, sc);
+  if ($('cap')) $('cap').innerHTML = captionHTML(at, sc);
+  if ($('cta')) $('cta').innerHTML = sc.cover ? coverCTA() : ctaHTML(at, sc);
+  if (!sc.cover) { const v = await visHTML(at, sc); if ($('vis')) $('vis').innerHTML = v; if ($('log')) $('log').innerHTML = logHTML(at, sc); }
+  railUpdate();
+}
+function railUpdate() {
+  const CH = scenes();
+  $('prev').disabled = at === 0; $('next').disabled = at === N - 1;
+  $('playBtn').textContent = playing ? (paused ? '▶ ' + tx('Resume', 'Devam') : '❚❚ ' + tx('Pause', 'Duraklat')) : allDone() ? '↺ ' + tx('Replay', 'Yeniden') : '▶ ' + tx('Play', 'Oynat');
+  $('fill').style.width = (at / (N - 1)) * 80 + '%';
   $('track').querySelectorAll('.dot').forEach((d, k) => {
     d.querySelector('span').textContent = CH[k].label; d.setAttribute('aria-label', CH[k].label);
     d.classList.toggle('is-past', k < at); d.classList.toggle('is-now', k === at); d.setAttribute('aria-current', k === at ? 'step' : 'false');
   });
 }
 
-async function runStep(i, k, btn) {
-  if (busy) return; busy = true;
-  const step = chapters()[i].steps[k];
-  btn.classList.add('is-busy'); btn.textContent = step.work ? tx('Working…', 'Çalışıyor…') : tx('Signing…', 'İmzalanıyor…');
-  document.querySelectorAll('.step button').forEach((b) => (b.disabled = true));
-  let fail = null;
-  try {
-    const r = await step.run();
-    if (succeeded(step, r)) { ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = keep(r); } else fail = r.code || 'error';
-  } catch (e) { fail = tx('Could not reach the server', 'Sunucuya ulaşılamadı'); }
-  persist();
-  try { S = await API.get('/api/state'); } catch {}
-  busy = false;
-  await render();
-  if (fail) {
-    const li = document.querySelectorAll('.step')[k];
-    li && li.insertAdjacentHTML('beforeend', `<div class="step__res bad" style="grid-column:2">✗ ${esc(msg(fail))}</div>`);
-  }
-}
+// ---- the player ----
+const allDone = () => scenes().every((sc, i) => doneOf(i).length >= sc.beats.length);
+const firstOpen = () => { const s = scenes(); const i = s.findIndex((sc, k) => doneOf(k).length < sc.beats.length); return i < 0 ? 0 : i; };
+const readTime = (b) => Math.min(4600, (b.run ? 600 : 900) + (b.say + (b.card || '')).replace(/<[^>]+>/g, '').length * (b.run ? 22 : 27)); // enough to read the line
+async function holdWhilePaused(my) { while (paused && my === token) await sleep(150); }
+async function wait(ms, my) { let left = ms; while (left > 0 && my === token) { await holdWhilePaused(my); await sleep(100); left -= 100; } }
 
-function autoSkip(i) { // steps that an earlier run already did on this chain (e.g. Can is already revoked)
-  const c = chapters()[i]; if (!c.steps) return;
-  c.steps.forEach((s, k) => {
-    if (s.skip && s.skip() && !stepsDone(i)[k] && stepsDone(i).length === k) {
-      ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = { skipped: true };
+async function playScene(i, my) {
+  const sc0 = scenes()[i];
+  if (sc0.needs && !ST[sc0.needs]) return false;
+  for (let k = doneOf(i).length; k < sc0.beats.length; k++) {
+    await holdWhilePaused(my); if (my !== token) return false;
+    const b = scenes()[i].beats[k], t0 = Date.now();
+    current = k; await update();
+    let res = { said: true };
+    if (b.skip && b.skip()) res = { skipped: true };
+    else if (b.run) {
+      let r; try { r = await b.run(); } catch { r = { ok: false, code: tx('Could not reach the server', 'Sunucuya ulaşılamadı') }; }
+      if (!succeeded(b, r)) { current = -1; playing = false; await update(); showFail(r.code); return false; }
+      res = keep(r);
+      try { await refresh(); } catch {}
     }
-  });
-  persist();
+    ST.done[i] = [...doneOf(i)]; ST.done[i][k] = res; persist();
+    current = -1; if (my === token && i === at) await update();
+    await wait(Math.max(0, readTime(b) - (Date.now() - t0)), my);
+  }
+  return true;
 }
+function showFail(code) { const f = $('feed'); if (f) f.insertAdjacentHTML('beforeend', `<p class="placeholder bad" style="text-align:left">✗ ${esc(msg(code))}</p>`); }
+async function playFrom(i) {
+  const my = ++token; playing = true; paused = false;
+  await go(i, true);
+  for (let s = i; s < N && my === token; s++) {
+    if (s !== at) await go(s, true);
+    const ok = await playScene(s, my); if (!ok || my !== token) break;
+    if (s < N - 1) await wait(1800, my);
+  }
+  if (my === token && playing) { playing = false; current = -1; await update(); }
+}
+async function playOne() {
+  const my = ++token; playing = true; paused = false;
+  await update();
+  await playScene(at, my);
+  if (my === token && playing) { playing = false; current = -1; await update(); }
+}
+function stop() { token++; playing = false; paused = false; current = -1; }
 
-function go(i) {
-  at = Math.max(0, Math.min(7, i));
+async function go(i, fromPlayer = false) {
+  if (!fromPlayer && playing) stop();
+  at = Math.max(0, Math.min(N - 1, i));
   if (location.hash !== '#' + at) history.replaceState(null, '', '#' + at);
-  autoSkip(at); render(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+  await renderScene(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
 }
-function restart() { ST = { done: {} }; persist(); go(1); }
-window.onLang = () => { if (S) render(); };
+function restart(play) { stop(); ST = { done: {}, vtext: {} }; persist(); if (play) playFrom(0); else go(0); }
+function togglePlay() {
+  if (playing) { paused = !paused; railUpdate(); return; }
+  if (allDone()) return restart(true);
+  playFrom(doneOf(at).length >= scenes()[at].beats.length ? firstOpen() : at);
+}
+window.onLang = () => { if (S) renderScene(); };
 
 $('prev').onclick = () => go(at - 1);
-$('next').onclick = () => (at === 7 ? (location.href = 'app.html') : go(at + 1));
+$('next').onclick = () => go(at + 1);
+$('playBtn').onclick = togglePlay;
 addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1);
+  if (e.key === ' ' && /BUTTON|A/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') go(at + 1);
+  if (e.key === 'ArrowLeft') go(at - 1);
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
 });
 addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (!isNaN(n) && n !== at) go(n); });
 
 (async () => {
   mountLang();
-  $('track').insertAdjacentHTML('beforeend', Array.from({ length: 8 }, (_, k) => `<button class="dot" onclick="go(${k})"><i></i><span></span></button>`).join(''));
-  try { S = await API.get('/api/state'); }
+  $('track').insertAdjacentHTML('beforeend', Array.from({ length: N }, (_, k) => `<button class="dot" onclick="go(${k})"><i></i><span></span></button>`).join(''));
+  try { await refresh(); }
   catch { $('stage').innerHTML = `<p class="placeholder" style="margin-top:60px">${tx('Could not reach the server. Is “uv run kanit serve” running?', 'Sunucuya ulaşılamadı. “uv run kanit serve” çalışıyor mu?')}</p>`; return; }
-  if (ST.rec && !dec(ST.rec)) ST = { done: {} }; // a different database: start fresh
+  if ((ST.rec && !dec(ST.rec)) || (ST.note && !dec(ST.note))) ST = { done: {}, vtext: {} }; // a different database: start fresh
   go(parseInt(location.hash.slice(1)) || 0);
 })();
 </script>
