@@ -63,7 +63,7 @@ const netLabel = (c) => ({ devnet: tx('Solana devnet · live', 'Solana devnet ·
 
 // ---- dotted light art (canvas): draw a white shape, sample it, render square dots with a gold light ----
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function dither(cv, draw, { step = 6, box = [0.17, 0.31, 0.66, 0.57] } = {}) {
+function dither(cv, draw, { step = 6, box = [0.2, 0.37, 0.6, 0.47] } = {}) {
   // the shape fills `box` (x, y, w, h as fractions), leaving room for the poster's text above and below
   const N = 160, off = document.createElement('canvas'); off.width = off.height = N;
   const o = off.getContext('2d', { willReadFrequently: true });

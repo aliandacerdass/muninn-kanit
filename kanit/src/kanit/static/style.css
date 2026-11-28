@@ -89,13 +89,14 @@ h1,h2,h3 { font-family:var(--f-head); margin:0; text-wrap:balance; }
 .ok { color:var(--gold); } .bad { color:var(--bad); }
 
 /* poster: the 4Vision ad card */
-.poster { position:relative; aspect-ratio:1/1; border-radius:var(--r); overflow:hidden; background:#0B0B0A; border:1px solid var(--line);
-  display:flex; flex-direction:column; align-items:center; text-align:center; padding:26px 22px 22px; isolation:isolate;
+.poster { container-type:inline-size; position:relative; aspect-ratio:1/1; border-radius:var(--r); overflow:hidden; background:#0B0B0A; border:1px solid var(--line);
+  display:flex; flex-direction:column; align-items:center; text-align:center; padding:clamp(14px,7cqi,26px) clamp(12px,6cqi,22px); isolation:isolate;
   box-shadow:0 40px 80px -40px rgba(0,0,0,.9), inset 0 1px 0 rgba(244,242,236,.05); }
 .poster canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
-.poster__title { font-size:clamp(26px,3vw,38px); }
-.poster__sub { margin:8px 0 6px; font-size:15px; color:var(--cream); }
-.poster__foot { margin-top:auto; font-size:14px; line-height:1.4; color:var(--cream); text-shadow:0 1px 12px #000; }
+.poster__title { font-size:clamp(20px,11cqi,38px); }
+.poster .tag { font-size:clamp(8.5px,3.2cqi,11px); letter-spacing:clamp(1px,.85cqi,3px); white-space:nowrap; }
+.poster__sub { margin:clamp(4px,2cqi,8px) 0 6px; font-size:clamp(11px,4.4cqi,15px); color:var(--cream); }
+.poster__foot { margin-top:auto; font-size:clamp(10.5px,4.2cqi,14px); line-height:1.4; color:var(--cream); text-shadow:0 1px 12px #000; }
 
 /* fields */
 textarea, select, input[type=text] { width:100%; background:var(--field); color:var(--cream); border:1px solid var(--line-2); border-radius:14px; padding:11px 13px; font:inherit; }

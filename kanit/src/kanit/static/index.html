@@ -20,7 +20,7 @@
 
   /* cover */
   .cover { padding:clamp(24px,5vh,64px) 0 24px; }
-  .cover__h { font-size:clamp(44px,7.4vw,112px); margin:18px 0 8px; }
+  .cover__h { font-size:clamp(34px,4.8vw,76px); margin:12px 0 10px; }
   .cover__lead { font-size:clamp(16px,1.4vw,19px); color:var(--mute); max-width:62ch; margin:0 0 8px; }
   .posters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,26px); margin-top:34px; }
   .cta { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:22px; }
@@ -28,7 +28,7 @@
 
   /* scene */
   /* a scene fits one screen: poster left, story right (the right column scrolls only on short screens) */
-  .ch { display:grid; grid-template-columns:auto minmax(0,1fr); gap:clamp(24px,4vw,56px); align-items:start; padding-top:clamp(10px,2vh,24px); height:calc(100dvh - 186px); min-height:500px; }
+  .ch { display:grid; grid-template-columns:auto minmax(0,1fr); gap:clamp(24px,4vw,56px); align-items:start; padding-top:clamp(10px,2vh,24px); height:calc(100dvh - 186px); min-height:300px; }
   .ch__art { width:min(320px, calc(100dvh - 250px)); }
   .ch__body { height:100%; min-height:0; padding-right:10px; position:relative; }
   .ch__title { font-size:clamp(26px,3vw,40px); margin:10px 0 2px; }
@@ -99,6 +99,9 @@
   /* visual 4: why */
   .why { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0 22px; }
   .why .card { animation:rise .45s both; }
+  .why .card.is-hidden, .why-cta.is-hidden { visibility:hidden; animation:none; }
+  .verdict { min-height:44px; }
+  .verdict:empty { border-top-color:transparent; }
   .why h3 { font-size:18px; margin-bottom:6px; }
   .why p { margin:0; color:var(--mute); font-size:14.5px; }
 
@@ -130,6 +133,16 @@
   .drawer li { padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.2); }
   .drawer li .expected { display:block; margin-top:2px; color:var(--dim); }
   .drawer code { display:block; font-family:var(--f-mono); font-size:11.5px; line-height:1.65; color:var(--mute); white-space:pre-wrap; word-break:break-word; }
+
+  /* short screens (small windows, browser zoom): slimmer bars and a smaller poster leave room for the story */
+  @media (max-height:760px) and (min-width:901px) {
+    .top { top:6px; margin-top:6px; } .top__in { padding:6px 10px 6px 14px; }
+    .rail { bottom:6px; } .rail__in { padding:6px 10px; } .dot span { display:none; }
+    .ch { height:calc(100dvh - 124px); padding-top:8px; gap:clamp(18px,3vw,40px); }
+    .ch__art { width:min(240px, calc(100dvh - 300px), 24vw); }
+    .caption { min-height:64px; margin:8px 0 10px; padding:10px 14px; }
+    .ch__title { margin:6px 0 0; }
+  }
 
   @media (max-width:900px) {
     .ch { grid-template-columns:1fr; height:auto; min-height:0; } .ch__art { max-width:340px; width:100%; } .ch__body { height:auto; overflow:visible; padding-right:0; }
@@ -330,12 +343,12 @@ function cheatVis(sc) {
       <div class="kv"><span>${tx('Database', 'Veritabanı')}</span><b>“${esc(d.text)}”</b>
         <span>${tx('Its fingerprint', 'Parmak izi')}</span><span class="fp ${bad ? 'fp--bad' : 'fp--ok'}">${short(p.local_hash, 22)}</span>
         <span>${tx('Signed on Solana', 'Solana’da imzalı')}</span><span class="fp fp--ok">${short(p.chain_hash, 22)} · v${p.version}</span></div>
-      ${done[2] ? `<div class="verdict">${resultHTML(sc.beats[2], done[2])}</div>` : ''}</div>
+      <div class="verdict">${done[2] ? resultHTML(sc.beats[2], done[2]) : ''}</div></div>
     <div class="card"><div class="row"><div class="person"><div class="avatar">C</div><div><b>Can</b><div class="note" style="margin:0">${role('can')}</div></div></div>
       ${c.active ? `<span class="chip chip--ok">${tx('Authorized', 'Yetkili')}</span>` : `<span class="chip chip--bad">${tx('Revoked', 'Yetkisi alındı')}</span>`}</div>
       <div class="kv"><span>${tx('Key', 'Anahtar')}</span>${c.explorer ? `<a class="txlink" href="${c.explorer}" target="_blank" rel="noopener">${short(c.key, 10)} ↗</a>` : `<span class="mono">${short(c.key, 10)}</span>`}
         <span>${tx('Past signatures', 'Eski imzaları')}</span><b>${c.changes || 0} · ${tx('still valid', 'hâlâ geçerli')}</b></div>
-      ${done[4] ? `<div class="verdict">${resultHTML(sc.beats[4], done[4])}</div>` : ''}</div>
+      <div class="verdict">${done[4] ? resultHTML(sc.beats[4], done[4]) : ''}</div></div>
   </div>`;
 }
 
@@ -352,13 +365,13 @@ function forgetVis() {
 
 function whyVis(sc) {
   const n = doneOf(4).length;
-  return `<div class="why">${sc.beats.slice(0, n).map((b) => `<div class="card"><h3>${sayText(b)}</h3><p>${b.card}</p></div>`).join('')}</div>
-    ${n >= sc.beats.length ? `<div class="cta">
+  return `<div class="why">${sc.beats.map((b, k) => `<div class="card${k < n ? '' : ' is-hidden'}"><h3>${sayText(b)}</h3><p>${b.card}</p></div>`).join('')}</div>
+    ${`<div class="cta why-cta${n >= sc.beats.length ? '' : ' is-hidden'}">
       <a class="btn" href="app.html">${tx('Open the full app →', 'Uygulamanın tamamını aç →')}</a>
       <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? tx('Program source', 'Program kaynağı') : tx('Program on Explorer', 'Explorer’da program')} ↗</a>
       ${S.org_explorer ? `<a class="btn btn--glass" href="${S.org_explorer}" target="_blank" rel="noopener">${tx('Organization account', 'Kurum hesabı')} ↗</a>` : ''}
       <a class="btn btn--glass" href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener">GitHub ↗</a>
-      <button class="link" onclick="restart()">${tx('Restart the story', 'Hikâyeyi baştan başlat')}</button></div>` : ''}`;
+      <button class="link" onclick="restart()">${tx('Restart the story', 'Hikâyeyi baştan başlat')}</button></div>`}`;
 }
 
 // ---- rendering ----
@@ -403,11 +416,25 @@ function setDrawer(open) {
   drawerOpen = open; $('drawer').classList.toggle('is-open', open); $('logBtn').setAttribute('aria-expanded', String(open));
   if (open) $('drawerBody').innerHTML = drawerHTML();
 }
+// Fit: if the scene's right column is taller than the screen, scale it down (only ever shrinks within a scene).
+let fitZ = 1;
+function fit(reset) {
+  const b = $('body'), f = $('fit'); if (!b || !f) return;
+  if (getComputedStyle(b).overflowY === 'visible') { f.style.zoom = ''; fitZ = 1; return; } // phones: normal page flow
+  if (reset) fitZ = 1;
+  f.style.zoom = '1';
+  const need = f.scrollHeight, have = b.clientHeight - 6;
+  fitZ = Math.min(fitZ, need > have ? Math.max(0.55, have / need) : 1);
+  f.style.zoom = String(fitZ);
+}
 function follow() { // keep the subtitle and the newest part of the picture in view while the story plays
   if (!playing) return;
   const body = $('body'), cap = $('cap'), vis = $('vis');
-  if (body && cap && vis && getComputedStyle(body).overflowY !== 'visible') {
-    const want = Math.max(0, Math.min(cap.offsetTop - 6, vis.offsetTop + vis.offsetHeight - body.clientHeight + 10));
+  if (body && cap && getComputedStyle(body).overflowY !== 'visible') {
+    if (body.scrollHeight <= body.clientHeight + 2) return;
+    const br = body.getBoundingClientRect(), cr = cap.getBoundingClientRect(), vr = (vis || cap).getBoundingClientRect();
+    const capTop = body.scrollTop + cr.top - br.top, visBottom = body.scrollTop + vr.bottom - br.top;
+    const want = Math.max(0, Math.min(capTop - 6, visBottom - body.clientHeight + 10));
     if (Math.abs(body.scrollTop - want) > 4) body.scrollTo({ top: want, behavior: REDUCED ? 'auto' : 'smooth' });
     return;
   }
@@ -435,20 +462,16 @@ function coverCTA() {
 }
 function coverHTML(sc) {
   const P = (art, tag, t, sub, foot) => poster({ art, tag, ptitle: t, psub: sub, pfoot: () => foot });
-  return `<section class="cover fade-in">
+  return `<section class="ch fade-in"><div class="ch__art">${P('raven', 'Muninn · Proof', 'Muninn Proof', tx('Expert-signed memory on Solana.', 'Solana’da uzman imzalı hafıza.'), `${esc(S.org_name)} · demo`)}</div>
+    <div class="ch__body scroll" id="body"><div class="fit" id="fit">
     <span class="tag">${tx('Quality teams · Manufacturers · Solana', 'Kalite ekipleri · Üreticiler · Solana')}</span>
     <h1 class="cover__h glow display">${tx('Who changed what,<br>and <span class="gold">when?</span>', 'Kim, neyi,<br><span class="gold">ne zaman</span> değiştirdi?')}</h1>
     <p class="cover__lead">${tx(
       'Muninn Proof records every change to a company’s AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.',
       'Muninn Proof, üreticilerin kalite ekipleri için şirket yapay zekâ hafızasındaki her değişikliği uzmanın imzaladığı bir Solana işlemi olarak kaydeder; böylece içerik şirketten hiç çıkmadan kimin neyi ne zaman değiştirdiği kanıtlanır.')}</p>
-    <div id="feed">${feedHTML(0, sc)}</div>
+    <div id="cap">${captionHTML(0, sc)}</div>
     <div class="cta" id="cta">${coverCTA()}</div>
-    <div class="posters">
-      ${P('raven', 'Muninn · Proof', 'Muninn Proof', tx('Expert-signed memory on Solana.', 'Solana’da uzman imzalı hafıza.'), `${esc(S.org_name)} · demo`)}
-      ${P('chain', tx('Who · What · When', 'Kim · Ne · Ne zaman'), tx('Signed', 'İmzalı'), tx('Every change carries the expert’s key.', 'Her değişiklik uzmanın anahtarını taşır.'), 'v1 → v2 → v3')}
-      ${P('fingerprint', tx('Private by design', 'Gizlilik esas'), tx('In-house', 'Şirket içinde'), tx('Only a 32-byte fingerprint leaves.', 'Dışarı sadece 32 baytlık parmak izi çıkar.'), tx('Text, names, IDs stay home', 'Metin, isimler, kimlikler içeride kalır'))}
-    </div>
-  </section>`;
+  </div></div></section>`;
 }
 
 async function visHTML(i, sc) {
@@ -463,15 +486,16 @@ async function renderScene() { // full render: when the scene changes or the lan
   const sc = scenes()[at];
   $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', mock());
   if (sc.cover) $('stage').innerHTML = coverHTML(sc);
-  else $('stage').innerHTML = `<section class="ch fade-in"><div class="ch__art">${poster(sc)}</div><div class="ch__body scroll" id="body">
+  const visNow = sc.cover ? '' : await visHTML(at, sc);
+  if (!sc.cover) $('stage').innerHTML = `<section class="ch fade-in"><div class="ch__art">${poster(sc)}</div><div class="ch__body scroll" id="body"><div class="fit" id="fit">
     <div class="kicker">${String(at).padStart(2, '0')} / 04 · ${sc.label.toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div>
     <h1 class="ch__title glow display">${sc.title}</h1>
     <div id="cap">${captionHTML(at, sc)}</div>
     <div id="cta">${ctaHTML(at, sc)}</div>
-    <div class="vis" id="vis">${await visHTML(at, sc)}</div>
-  </div></section>`;
+    <div class="vis" id="vis">${visNow}</div>
+  </div></div></section>`;
   document.querySelectorAll('canvas[data-art]').forEach((cv) => paint(cv, cv.dataset.art));
-  railUpdate();
+  fit(true); railUpdate();
 }
 async function update() { // partial render while a scene plays: feed, buttons and the visual
   const sc = scenes()[at];
@@ -479,7 +503,7 @@ async function update() { // partial render while a scene plays: feed, buttons a
   if ($('cap')) $('cap').innerHTML = captionHTML(at, sc);
   if ($('cta')) $('cta').innerHTML = sc.cover ? coverCTA() : ctaHTML(at, sc);
   if (!sc.cover) { const v = await visHTML(at, sc); if ($('vis')) $('vis').innerHTML = v; }
-  railUpdate(); follow();
+  fit(false); railUpdate(); follow();
 }
 function railUpdate() {
   const CH = scenes();
@@ -490,7 +514,7 @@ function railUpdate() {
   $('drawerTitle').textContent = tx('On-chain log', 'Zincir kaydı');
   if (drawerOpen) $('drawerBody').innerHTML = drawerHTML();
   $('track').querySelectorAll('.dot').forEach((d, k) => {
-    d.querySelector('span').textContent = CH[k].label; d.setAttribute('aria-label', CH[k].label);
+    d.querySelector('span').textContent = CH[k].label; d.setAttribute('aria-label', CH[k].label); d.title = CH[k].label;
     d.classList.toggle('is-past', k < at); d.classList.toggle('is-now', k === at); d.setAttribute('aria-current', k === at ? 'step' : 'false');
   });
 }
@@ -560,6 +584,7 @@ $('prev').onclick = () => go(at - 1);
 $('next').onclick = () => go(at + 1);
 $('playBtn').onclick = togglePlay;
 $('logBtn').onclick = () => setDrawer(!drawerOpen);
+addEventListener('resize', () => fit(true));
 $('drawerX').onclick = () => setDrawer(false);
 addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -573,7 +598,7 @@ addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)
 
 (async () => {
   mountLang();
-  $('track').insertAdjacentHTML('beforeend', Array.from({ length: N }, (_, k) => `<button class="dot" onclick="go(${k})"><i></i><span></span></button>`).join(''));
+  $('track').insertAdjacentHTML('beforeend', Array.from({ length: N }, (_, k) => `<button class="dot" onclick="go(${k})" title=""><i></i><span></span></button>`).join(''));
   try { await refresh(); }
   catch { $('stage').innerHTML = `<p class="placeholder" style="margin-top:60px">${tx('Could not reach the server. Is “uv run kanit serve” running?', 'Sunucuya ulaşılamadı. “uv run kanit serve” çalışıyor mu?')}</p>`; return; }
   if ((ST.rec && !dec(ST.rec)) || (ST.note && !dec(ST.note))) ST = { done: {}, vtext: {} }; // a different database: start fresh
