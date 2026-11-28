@@ -4,31 +4,62 @@ const API = window.KANIT_MOCK || {
   get: async (p) => (await fetch(p)).json(),
   post: async (p, b) => (await fetch(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json(),
 };
-const NAMES = { ayse: ['Ayşe', 'Quality engineer'], mehmet: ['Mehmet', 'Quality lead'], can: ['Can', 'Maintenance contractor'] };
-const STATUS = { candidate: 'Candidate', approved: 'Approved', rejected: 'Rejected', erased: 'Erased' };
-const ACTION = { create: 'created', edit: 'edited', approve: 'approved', reject: 'rejected', move: 'moved', erase: 'erased (GDPR/KVKK)' };
-const MSG = {
-  StaleHead: 'Rejected on-chain (StaleHead): the record in the database does not match the signed version on-chain. No new version can be built on tampered data.',
-  ExpertInactive: 'Rejected on-chain (ExpertInactive): this expert\'s authorization was revoked by the organization.',
-  AccountNotInitialized: 'Rejected on-chain: this key is not a registered expert of the organization.',
-  RecordErased: 'Rejected on-chain (RecordErased): this record was erased on a GDPR/KVKK request and is frozen.',
+// ---- language: English (default) and Turkish; the choice is remembered in this browser ----
+let LANG = (() => { try { return localStorage.getItem('muninn-lang') === 'tr' ? 'tr' : 'en'; } catch { return 'en'; } })();
+const tx = (en, tr) => (LANG === 'tr' ? tr : en);
+function setLang(l) {
+  LANG = l; try { localStorage.setItem('muninn-lang', l); } catch {}
+  document.documentElement.lang = l;
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+  applyI18n(); if (window.onLang) window.onLang();
+}
+// Static text: <el data-i18n="key"> takes I18N[key] in the current language; data-i18n-ph sets a placeholder.
+const I18N = {
+  navDemo: ['Guided demo', 'Rehberli demo'], navApp: ['Full app', 'Tam uygulama'], loading: ['Loading…', 'Yükleniyor…'],
 };
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { const v = I18N[el.dataset.i18n]; if (v) el.innerHTML = v[LANG === 'tr' ? 1 : 0]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const v = I18N[el.dataset.i18nPh]; if (v) el.placeholder = v[LANG === 'tr' ? 1 : 0]; });
+}
+function mountLang() {
+  const el = document.querySelector('.lang'); if (!el) return;
+  el.innerHTML = ['en', 'tr'].map((l) => `<button type="button" data-l="${l}" aria-pressed="${l === LANG}" aria-label="${l === 'en' ? 'English' : 'Türkçe'}">${l.toUpperCase()}</button>`).join('');
+  el.onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.l !== LANG) setLang(b.dataset.l); };
+  document.documentElement.lang = LANG; applyI18n();
+}
+
+const NAMES = { ayse: ['Ayşe', 'Quality engineer', 'Kalite mühendisi'], mehmet: ['Mehmet', 'Quality lead', 'Kalite şefi'], can: ['Can', 'Maintenance contractor', 'Bakım yüklenicisi'] };
+const role = (n) => (NAMES[n] ? NAMES[n][LANG === 'tr' ? 2 : 1] : '');
+const statusLabel = (s) => tx({ candidate: 'Candidate', approved: 'Approved', rejected: 'Rejected', erased: 'Erased' }[s],
+  { candidate: 'Aday', approved: 'Onaylı', rejected: 'Reddedildi', erased: 'Silindi' }[s]) || s;
+const action = (a) => tx({ create: 'created', edit: 'edited', approve: 'approved', reject: 'rejected', move: 'moved', erase: 'erased (GDPR/KVKK)' }[a],
+  { create: 'oluşturdu', edit: 'düzenledi', approve: 'onayladı', reject: 'reddetti', move: 'taşıdı', erase: 'sildi (KVKK)' }[a]) || a;
+const msg = (code) => ({
+  StaleHead: tx('Rejected on-chain (StaleHead): the record in the database does not match the signed version on-chain. No new version can be built on tampered data.',
+    'Zincir reddetti (StaleHead): veritabanındaki kayıt zincirdeki imzalı sürümle eşleşmiyor. Değiştirilmiş verinin üstüne yeni sürüm kurulamaz.'),
+  ExpertInactive: tx('Rejected on-chain (ExpertInactive): this expert\'s authorization was revoked by the organization.',
+    'Zincir reddetti (ExpertInactive): bu uzmanın yetkisi kurum tarafından alındı.'),
+  AccountNotInitialized: tx('Rejected on-chain: this key is not a registered expert of the organization.', 'Zincir reddetti: bu anahtar kurumun kayıtlı bir uzmanı değil.'),
+  RecordErased: tx('Rejected on-chain (RecordErased): this record was erased on a GDPR/KVKK request and is frozen.',
+    'Zincir reddetti (RecordErased): bu kayıt KVKK talebiyle silindi ve donduruldu.'),
+}[code] || code);
 const $ = (id) => document.getElementById(id);
 const nm = (n) => (NAMES[n] || [n])[0];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const time = (ts) => new Date(ts * 1000).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const locale = () => (LANG === 'tr' ? 'tr-TR' : 'en-GB');
+const time = (ts) => new Date(ts * 1000).toLocaleString(locale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const clock = () => new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const short = (h, n = 10) => (h ? h.slice(0, n) + '…' : '–');
-const proofLink = (explorer, sig, label = 'view transaction ↗') => explorer
-  ? `<a class="txlink" href="${explorer}" target="_blank" rel="noopener">${label}</a>`
-  : `<span class="mono" title="${sig}">sig ${short(sig, 10)} (simulated)</span>`;
+const proofLink = (explorer, sig, label) => explorer
+  ? `<a class="txlink" href="${explorer}" target="_blank" rel="noopener">${label || tx('view transaction ↗', 'işlemi gör ↗')}</a>`
+  : `<span class="mono" title="${sig}">${tx('sig', 'imza')} ${short(sig, 10)} (${tx('simulated', 'simülasyon')})</span>`;
 const chip = (p) => ({
-  ok: `<span class="chip chip--ok">Matches chain · v${p.version}</span>`,
-  tampered: '<span class="chip chip--bad">Tampered</span>',
-  erased: `<span class="chip chip--mute">Erased · v${p.version}</span>`,
-  unanchored: '<span class="chip chip--bad">Not on-chain</span>',
+  ok: `<span class="chip chip--ok">${tx('Matches chain', 'Zincirle eşleşiyor')} · v${p.version}</span>`,
+  tampered: `<span class="chip chip--bad">${tx('Tampered', 'Değiştirilmiş')}</span>`,
+  erased: `<span class="chip chip--mute">${tx('Erased', 'Silindi')} · v${p.version}</span>`,
+  unanchored: `<span class="chip chip--bad">${tx('Not on-chain', 'Zincirde yok')}</span>`,
 }[p.status] || '');
-const netLabel = (c) => ({ devnet: 'Solana devnet · live', local: 'Local Solana', mock: 'Simulation · in your browser' }[c] || c);
+const netLabel = (c) => ({ devnet: tx('Solana devnet · live', 'Solana devnet · canlı'), local: tx('Local Solana', 'Yerel Solana'), mock: tx('Simulation · in your browser', 'Simülasyon · tarayıcında') }[c] || c);
 
 // ---- dotted light art (canvas): draw a white shape, sample it, render square dots with a gold light ----
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -68,62 +68,82 @@
 </head>
 <body>
 <header class="wrap top"><div class="top__in">
-  <a class="brand" href="index.html" aria-label="Muninn Proof, guided demo">
+  <a class="brand" href="index.html" aria-label="Muninn Proof">
     <img src="static/img/kuzgun-beyaz.png" alt="" width="34" height="31"><img src="static/img/muninn-yazi.svg" alt="Muninn" width="84" height="18"><span class="brand__tag">Proof</span>
   </a>
   <nav class="nav">
-    <span class="net" id="net">connecting…</span>
-    <a href="index.html">Guided demo</a>
-    <a href="app.html" aria-current="page" class="hide-sm">Full app</a>
+    <span class="net" id="net">…</span>
+    <a href="index.html" data-i18n="navDemo">Guided demo</a>
+    <a href="app.html" aria-current="page" class="hide-sm" data-i18n="navApp">Full app</a>
     <a id="progLink" target="_blank" rel="noopener" class="hide-sm">Program ↗</a>
+    <span class="lang" role="group" aria-label="Language"></span>
   </nav>
 </div></header>
 <div class="wrap"><div class="mockbar" id="mockBar" hidden>
-  <span><b style="color:var(--cream)">Simulation.</b> The program's rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. The Anchor program and the devnet setup are on GitHub.</span>
-  <button class="btn btn--glass btn--sm" onclick="KANIT_MOCK.reset().then(refresh)">Reset demo</button>
+  <span data-i18n="mock">Simulation.</span>
+  <button class="btn btn--glass btn--sm" onclick="KANIT_MOCK.reset().then(refresh)" data-i18n="reset">Reset demo</button>
 </div></div>
 
 <section class="wrap hero">
   <div>
-    <span class="tag">Solana · Expert-signed · Content stays in-house</span>
-    <h1 class="glow display">Who changed what, and <span class="gold">when?</span></h1>
-    <p>Every change to the memory is signed on Solana by the expert's own device key. Only a fingerprint goes on-chain, never the text. If someone edits the database behind the app's back, Muninn catches it.</p>
+    <span class="tag" data-i18n="heroTag">Solana · Expert-signed · Content stays in-house</span>
+    <h1 class="glow display" data-i18n="heroH">Who changed what, and <span class="gold">when?</span></h1>
+    <p data-i18n="heroP"></p>
   </div>
   <div class="stats" aria-live="polite">
-    <div class="stat"><b id="sTotal">–</b><span>Records</span></div>
-    <div class="stat stat--ok"><b id="sOk">–</b><span>Match chain</span></div>
-    <div class="stat stat--bad"><b id="sBad">–</b><span>Tampered</span></div>
+    <div class="stat"><b id="sTotal">–</b><span data-i18n="sTotal">Records</span></div>
+    <div class="stat stat--ok"><b id="sOk">–</b><span data-i18n="sOk">Match chain</span></div>
+    <div class="stat stat--bad"><b id="sBad">–</b><span data-i18n="sBad">Tampered</span></div>
   </div>
 </section>
 
 <main class="wrap layout">
   <section aria-labelledby="treeTitle">
-    <div class="tree-head"><span class="tag">Memory tree</span><h2 id="treeTitle" class="glow">…</h2></div>
-    <div id="tree"><p class="note">Reading from the chain…</p></div>
+    <div class="tree-head"><span class="tag" data-i18n="tree">Memory tree</span><h2 id="treeTitle" class="glow">…</h2></div>
+    <div id="tree"><p class="note" data-i18n="reading">Reading from the chain…</p></div>
   </section>
   <aside class="side">
-    <div class="card"><h3>Acting expert</h3><p class="note">Each expert's key lives on their own device. They sign every change.</p><div id="experts"></div></div>
+    <div class="card"><h3 data-i18n="acting">Acting expert</h3><p class="note" data-i18n="actingNote"></p><div id="experts"></div></div>
     <div class="card">
-      <h3>New memory record</h3>
-      <label class="note" for="newNode">Branch</label><select id="newNode"></select>
-      <label class="note" for="newText">Knowledge</label>
-      <textarea id="newText" placeholder="e.g. Mold K-12 cooling time never goes below 8 s."></textarea>
-      <div class="actions"><button class="btn btn--sm" onclick="create(this)">Save and sign →</button></div>
+      <h3 data-i18n="newRec">New memory record</h3>
+      <label class="note" for="newNode" data-i18n="branch">Branch</label><select id="newNode"></select>
+      <label class="note" for="newText" data-i18n="knowledge">Knowledge</label>
+      <textarea id="newText" data-i18n-ph="ph"></textarea>
+      <div class="actions"><button class="btn btn--sm" onclick="create(this)" data-i18n="saveSign">Save and sign →</button></div>
     </div>
-    <div class="card"><h3>What is on-chain?</h3><div class="has">
-      <span>Fingerprint (32 bytes)</span><span class="yes">YES</span><span>Expert key and signature</span><span class="yes">YES</span>
-      <span>Time and version</span><span class="yes">YES</span><span>Record text</span><span class="no">NO</span>
-      <span>Expert and company names</span><span class="no">NO</span><span>Raw record ID</span><span class="no">NO</span></div></div>
-    <div class="card"><h3>Transaction log</h3><div class="log" id="log"><div>No transactions yet.</div></div></div>
+    <div class="card"><h3 data-i18n="onchain">What is on-chain?</h3><div class="has" id="has"></div></div>
+    <div class="card"><h3 data-i18n="txlog">Transaction log</h3><div class="log" id="log"><div data-i18n="noTx">No transactions yet.</div></div></div>
   </aside>
 </main>
-<footer class="foot"><div class="wrap"><span>Muninn Proof · hackathon demo · MIT</span><a href="index.html">← Guided demo</a></div></footer>
+<footer class="foot"><div class="wrap"><span data-i18n="foot">Muninn Proof · hackathon demo · MIT</span><a href="index.html" data-i18n="back">← Guided demo</a></div></footer>
 
 <script src="static/common.js"></script>
 <script>
+Object.assign(I18N, {
+  mock: ['<b style="color:var(--cream)">Simulation.</b> The program\'s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. The Anchor program and the devnet setup are on GitHub.',
+    '<b style="color:var(--cream)">Simülasyon.</b> Programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Anchor programı ve devnet kurulumu GitHub\'da.'],
+  reset: ['Reset demo', 'Demoyu sıfırla'],
+  heroTag: ['Solana · Expert-signed · Content stays in-house', 'Solana · Uzman imzalı · İçerik şirkette kalır'],
+  heroH: ['Who changed what, and <span class="gold">when?</span>', 'Kim, neyi, <span class="gold">ne zaman</span> değiştirdi?'],
+  heroP: ["Every change to the memory is signed on Solana by the expert's own device key. Only a fingerprint goes on-chain, never the text. If someone edits the database behind the app's back, Muninn catches it.",
+    'Hafızadaki her değişikliği uzman kendi cihaz anahtarıyla Solana\'da imzalar. Zincire metin değil, sadece parmak izi gider. Biri veritabanını uygulamanın arkasından değiştirirse Muninn yakalar.'],
+  sTotal: ['Records', 'Kayıt'], sOk: ['Match chain', 'Zincirle eşleşen'], sBad: ['Tampered', 'Değiştirilmiş'],
+  tree: ['Memory tree', 'Hafıza ağacı'], reading: ['Reading from the chain…', 'Zincirden okunuyor…'],
+  acting: ['Acting expert', 'İşlem yapan uzman'], actingNote: ["Each expert's key lives on their own device. They sign every change.", 'Her uzmanın anahtarı kendi cihazında durur. Her değişikliği o imzalar.'],
+  newRec: ['New memory record', 'Yeni hafıza kaydı'], branch: ['Branch', 'Dal'], knowledge: ['Knowledge', 'Bilgi'],
+  ph: ['e.g. Mold K-12 cooling time never goes below 8 s.', 'ör. K-12 kalıbının soğuma süresi 8 sn\'nin altına inmez.'],
+  saveSign: ['Save and sign →', 'Kaydet ve imzala →'], onchain: ['What is on-chain?', 'Zincirde ne var?'],
+  txlog: ['Transaction log', 'İşlem kaydı'], noTx: ['No transactions yet.', 'Henüz işlem yok.'],
+  foot: ['Muninn Proof · hackathon demo · MIT', 'Muninn Proof · hackathon demosu · MIT'], back: ['← Guided demo', '← Rehberli demo'],
+});
 let S = null, me = 'ayse', open = new Set(), editing = null, attacking = null;
 try { me = localStorage.getItem('kanit-expert') || 'ayse'; } catch {}
 
+function hasList() {
+  const rows = tx([['Fingerprint (32 bytes)', 1], ['Expert key and signature', 1], ['Time and version', 1], ['Record text', 0], ['Expert and company names', 0], ['Raw record ID', 0]],
+    [['Parmak izi (32 bayt)', 1], ['Uzman anahtarı ve imzası', 1], ['Zaman ve sürüm', 1], ['Kaydın metni', 0], ['Uzman ve şirket adları', 0], ['Ham kayıt kimliği', 0]]);
+  $('has').innerHTML = rows.map(([t, y]) => `<span>${t}</span><span class="${y ? 'yes' : 'no'}">${y ? tx('YES', 'EVET') : tx('NO', 'HAYIR')}</span>`).join('');
+}
 function log(html) {
   const box = $('log'); if (box.dataset.used !== '1') { box.innerHTML = ''; box.dataset.used = '1'; }
   const d = document.createElement('div'); d.innerHTML = `<span style="color:var(--dim)">${clock()}</span> ${html}`; box.prepend(d);
@@ -134,26 +154,29 @@ async function call(url, body, label, btn) {
     const r = await API.post(url, body || {});
     if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · ${proofLink(r.explorer, r.sig, 'tx ↗')}`);
     else if (r.ok) log(`<span class="bad">!</span> ${label}`);
-    else log(`<span class="bad">✗ ${MSG[r.code] || esc(r.code)}</span>`);
-  } catch (e) { log('<span class="bad">✗ Could not reach the server.</span>'); }
+    else log(`<span class="bad">✗ ${esc(msg(r.code))}</span>`);
+  } catch (e) { log(`<span class="bad">✗ ${tx('Could not reach the server.', 'Sunucuya ulaşılamadı.')}</span>`); }
   await refresh();
 }
+const did = (who, a) => tx(`${nm(who)} ${action(a)} a record`, `${nm(who)} bir kaydı ${action(a)}`);
 const create = (btn) => { const t = $('newText').value.trim(); if (!t) { $('newText').focus(); return; }
-  call('/api/decisions', { expert: me, node_id: $('newNode').value, text: t }, `${nm(me)} created a record`, btn).then(() => ($('newText').value = '')); };
-const act = (id, action, btn, extra = {}) => call(`/api/decisions/${id}/${action}`, { expert: me, ...extra }, `${nm(me)} ${ACTION[action]} a record`, btn);
+  call('/api/decisions', { expert: me, node_id: $('newNode').value, text: t }, did(me, 'create'), btn).then(() => ($('newText').value = '')); };
+const act = (id, a, btn, extra = {}) => call(`/api/decisions/${id}/${a}`, { expert: me, ...extra }, did(me, a), btn);
 const save = (id, btn) => { const t = $('edit-' + id).value; editing = null; act(id, 'edit', btn, { text: t }); };
-const attack = (id, btn) => { const t = $('atk-' + id).value.trim(); attacking = null; if (t) call(`/api/decisions/${id}/tamper`, { text: t }, 'Database edited directly, bypassing the app (nothing went on-chain)', btn); else render(); };
-const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, `Admin revoked ${nm(name)}'s authorization`, btn);
+const attack = (id, btn) => { const t = $('atk-' + id).value.trim(); attacking = null;
+  if (t) call(`/api/decisions/${id}/tamper`, { text: t }, tx('Database edited directly, bypassing the app (nothing went on-chain)', 'Veritabanı uygulama atlanarak doğrudan değiştirildi (zincire hiçbir şey gitmedi)'), btn); else render(); };
+const revoke = (name, btn) => call(`/api/experts/${name}/revoke`, {}, tx(`Admin revoked ${nm(name)}'s authorization`, `Yönetici ${nm(name)} adlı uzmanın yetkisini aldı`), btn);
 const pick = (name) => { me = name; try { localStorage.setItem('kanit-expert', name); } catch {} render(); };
 const toggleHistory = (id) => { open.has(id) ? open.delete(id) : open.add(id); render(); };
 
 async function loadHistory(id) {
   const h = await API.get(`/api/decisions/${id}/history`);
   const el = $('hist-' + id); if (!el) return;
-  el.innerHTML = Array.isArray(h) && h.length ? '<table class="tbl"><tr><th>VER</th><th>TIME</th><th>EXPERT</th><th>ACTION · FINGERPRINT</th></tr>' + h.map((e) => `<tr>
+  const th = tx(['VER', 'TIME', 'EXPERT', 'ACTION · FINGERPRINT'], ['SÜR', 'ZAMAN', 'UZMAN', 'İŞLEM · PARMAK İZİ']);
+  el.innerHTML = Array.isArray(h) && h.length ? `<table class="tbl"><tr>${th.map((x) => `<th>${x}</th>`).join('')}</tr>` + h.map((e) => `<tr>
       <td class="mono"><b>v${e.version}</b></td><td>${time(e.ts)}</td><td><b>${nm(e.expert_name)}</b></td>
-      <td>${ACTION[e.action]} · <span class="mono">${short(e.new, 12)}</span> · ${proofLink(e.explorer, e.sig, 'tx ↗')}</td></tr>`).join('') + '</table>'
-    : '<p class="note" style="padding:10px 14px">No on-chain history.</p>';
+      <td>${action(e.action)} · <span class="mono">${short(e.new, 12)}</span> · ${proofLink(e.explorer, e.sig, 'tx ↗')}</td></tr>`).join('') + '</table>'
+    : `<p class="note" style="padding:10px 14px">${tx('No on-chain history.', 'Zincirde geçmiş yok.')}</p>`;
 }
 
 function render() {
@@ -161,15 +184,16 @@ function render() {
   $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', S.cluster === 'mock');
   $('mockBar').hidden = S.cluster !== 'mock';
   $('progLink').href = S.program_explorer;
+  hasList();
   const c = S.decisions.reduce((a, d) => ((a[d.proof.status] = (a[d.proof.status] || 0) + 1), a), {});
   $('sTotal').textContent = S.decisions.filter((d) => d.status !== 'erased').length; $('sOk').textContent = c.ok || 0; $('sBad').textContent = c.tampered || 0;
 
   $('experts').innerHTML = S.experts.map((e) => `<div class="expert">
       <div class="avatar ${me === e.name ? 'avatar--me' : ''}">${nm(e.name)[0]}</div>
       <div><div class="expert__name">${nm(e.name)}</div>
-        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">authorized</span>' : '<span class="bad">revoked</span>'} · ${e.changes} signatures · ${e.explorer ? `<a href="${e.explorer}" target="_blank" rel="noopener">key ↗</a>` : `<span class="mono" title="${e.key}">${short(e.key, 6)}</span>`}</div></div>
-      <div class="expert__btns">${me === e.name ? '<button class="btn btn--sm btn--sel" disabled>Acting</button>' : `<button class="btn btn--glass btn--sm" onclick="pick('${e.name}')">Switch</button>`}
-        ${e.active ? `<button class="btn btn--bad btn--sm" title="Admin action" onclick="revoke('${e.name}', this)">Revoke</button>` : ''}</div></div>`).join('');
+        <div class="expert__meta">${role(e.name)} · ${e.active ? `<span class="ok">${tx('authorized', 'yetkili')}</span>` : `<span class="bad">${tx('revoked', 'yetkisi alındı')}</span>`} · ${e.changes} ${tx('signatures', 'imza')} · ${e.explorer ? `<a href="${e.explorer}" target="_blank" rel="noopener">${tx('key', 'anahtar')} ↗</a>` : `<span class="mono" title="${e.key}">${short(e.key, 6)}</span>`}</div></div>
+      <div class="expert__btns">${me === e.name ? `<button class="btn btn--sm btn--sel" disabled>${tx('Acting', 'Seçili')}</button>` : `<button class="btn btn--glass btn--sm" onclick="pick('${e.name}')">${tx('Switch', 'Seç')}</button>`}
+        ${e.active ? `<button class="btn btn--bad btn--sm" title="${tx('Admin action', 'Yönetici işlemi')}" onclick="revoke('${e.name}', this)">${tx('Revoke', 'Yetkiyi al')}</button>` : ''}</div></div>`).join('');
 
   const nodes = Object.fromEntries(S.nodes.map((n) => [n.id, n]));
   const path = (n) => (n.parent_id ? path(nodes[n.parent_id]) + ' › ' + n.title : n.title);
@@ -181,43 +205,47 @@ function render() {
   }
   $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
     <div class="branch"><div class="branch__path">${esc(path(n))}</div><div class="stack">
-    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || '<p class="note">No records yet. Add the first one on the right.</p>';
+    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || `<p class="note">${tx('No records yet. Add the first one on the right.', 'Henüz kayıt yok. İlkini sağdan ekle.')}</p>`;
   for (const id of open) loadHistory(id);
 }
 
 function card(d) {
   const p = d.proof, live = d.status !== 'erased';
   const meta = p.status === 'ok' || p.status === 'tampered'
-    ? `<span>last signed by <b>${nm(p.last_expert)}</b></span><span>${time(p.updated_at)}</span><span>fingerprint ${short(p.chain_hash, 12)}</span>`
-    : p.status === 'erased' ? '<span>content and salt deleted · only the erase event stays on-chain</span>' : '';
+    ? `<span>${tx('last signed by', 'son imzalayan')} <b>${nm(p.last_expert)}</b></span><span>${time(p.updated_at)}</span><span>${tx('fingerprint', 'parmak izi')} ${short(p.chain_hash, 12)}</span>`
+    : p.status === 'erased' ? `<span>${tx('content and salt deleted · only the erase event stays on-chain', 'içerik ve tuz silindi · zincirde sadece silme kaydı kalır')}</span>` : '';
   const text = editing === d.id
-    ? `<textarea id="edit-${d.id}" aria-label="Edit record">${esc(d.text)}</textarea>`
-    : `<p class="rec__text">${live ? esc(d.text) : 'This record was erased on a GDPR/KVKK request.'}</p>`;
+    ? `<textarea id="edit-${d.id}" aria-label="${tx('Edit record', 'Kaydı düzenle')}">${esc(d.text)}</textarea>`
+    : `<p class="rec__text">${live ? esc(d.text) : tx('This record was erased on a GDPR/KVKK request.', 'Bu kayıt bir KVKK talebiyle silindi.')}</p>`;
   const btns = !live ? '' : editing === d.id
-    ? `<button class="btn btn--sm" onclick="save('${d.id}', this)">Save and sign →</button><button class="btn btn--glass btn--sm" onclick="editing=null;render()">Cancel</button>`
-    : `${d.status !== 'approved' ? `<button class="btn btn--sm" onclick="act('${d.id}','approve',this)">Approve</button>` : ''}
-       <button class="btn btn--glass btn--sm" onclick="editing='${d.id}';attacking=null;render()">Edit</button>
-       ${d.status === 'candidate' ? `<button class="btn btn--glass btn--sm" onclick="act('${d.id}','reject',this)">Reject</button>` : ''}
-       <button class="btn btn--glass btn--sm" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? 'Hide history' : 'On-chain history'}</button>
-       <button class="btn btn--glass btn--sm" onclick="act('${d.id}','erase',this)">GDPR erase</button>
-       <button class="link" title="Demo: edits the database directly, bypassing the app" onclick="attacking='${d.id}';editing=null;render()">Simulate attack</button>`;
+    ? `<button class="btn btn--sm" onclick="save('${d.id}', this)">${tx('Save and sign →', 'Kaydet ve imzala →')}</button><button class="btn btn--glass btn--sm" onclick="editing=null;render()">${tx('Cancel', 'Vazgeç')}</button>`
+    : `${d.status !== 'approved' ? `<button class="btn btn--sm" onclick="act('${d.id}','approve',this)">${tx('Approve', 'Onayla')}</button>` : ''}
+       <button class="btn btn--glass btn--sm" onclick="editing='${d.id}';attacking=null;render()">${tx('Edit', 'Düzenle')}</button>
+       ${d.status === 'candidate' ? `<button class="btn btn--glass btn--sm" onclick="act('${d.id}','reject',this)">${tx('Reject', 'Reddet')}</button>` : ''}
+       <button class="btn btn--glass btn--sm" onclick="toggleHistory('${d.id}')">${open.has(d.id) ? tx('Hide history', 'Geçmişi gizle') : tx('On-chain history', 'Zincirdeki geçmiş')}</button>
+       <button class="btn btn--glass btn--sm" onclick="act('${d.id}','erase',this)">${tx('GDPR erase', 'KVKK sil')}</button>
+       <button class="link" title="${tx('Demo: edits the database directly, bypassing the app', 'Demo: veritabanını uygulamayı atlayarak doğrudan değiştirir')}" onclick="attacking='${d.id}';editing=null;render()">${tx('Simulate attack', 'Saldırı dene')}</button>`;
   return `<article class="card rec is-${p.status}">
-    <div class="rec__top"><span class="label label--${d.status}">${STATUS[d.status]}</span>${chip(p)}</div>
+    <div class="rec__top"><span class="label label--${d.status}">${statusLabel(d.status)}</span>${chip(p)}</div>
     ${text}
     <div class="rec__meta">${meta}</div>
-    ${p.status === 'tampered' ? `<div class="alarm"><b>No authorized expert signed this text.</b> Database fingerprint <span class="mono">${short(p.local_hash, 12)}</span>, signed version on-chain <span class="mono">${short(p.chain_hash, 12)}</span>. No new version can be written on top of it.</div>` : ''}
-    ${attacking === d.id ? `<div class="attack"><label class="note" for="atk-${d.id}" style="margin-top:0">An attacker bypasses the app and writes straight to the database:</label>
-      <input type="text" id="atk-${d.id}" value="${esc(d.text.replace(/\d+(?=\s*s\b)/, (n) => String(+n + 10)))}">
-      <div class="actions"><button class="btn btn--bad btn--sm" onclick="attack('${d.id}', this)">Write to the database</button><button class="btn btn--glass btn--sm" onclick="attacking=null;render()">Cancel</button></div></div>` : ''}
+    ${p.status === 'tampered' ? `<div class="alarm">${tx(
+      `<b>No authorized expert signed this text.</b> Database fingerprint <span class="mono">${short(p.local_hash, 12)}</span>, signed version on-chain <span class="mono">${short(p.chain_hash, 12)}</span>. No new version can be written on top of it.`,
+      `<b>Bu metni yetkili hiçbir uzman imzalamadı.</b> Veritabanındaki parmak izi <span class="mono">${short(p.local_hash, 12)}</span>, zincirdeki imzalı sürüm <span class="mono">${short(p.chain_hash, 12)}</span>. Üstüne yeni sürüm yazılamaz.`)}</div>` : ''}
+    ${attacking === d.id ? `<div class="attack"><label class="note" for="atk-${d.id}" style="margin-top:0">${tx('An attacker bypasses the app and writes straight to the database:', 'Bir saldırgan uygulamayı atlayıp doğrudan veritabanına yazıyor:')}</label>
+      <input type="text" id="atk-${d.id}" value="${esc(d.text.replace(/\d+(?=\s*(s|sn)\b)/, (n) => String(+n + 10)))}">
+      <div class="actions"><button class="btn btn--bad btn--sm" onclick="attack('${d.id}', this)">${tx('Write to the database', 'Veritabanına yaz')}</button><button class="btn btn--glass btn--sm" onclick="attacking=null;render()">${tx('Cancel', 'Vazgeç')}</button></div></div>` : ''}
     <div class="actions">${attacking === d.id ? '' : btns}</div>
-    ${open.has(d.id) ? `<div class="hist"><div class="hist__bar">ON-CHAIN HISTORY · RECORD ${d.id.slice(0, 8)}</div><div class="scroll-x" id="hist-${d.id}"><p class="note" style="padding:10px 14px">Reading from the chain…</p></div></div>` : ''}
+    ${open.has(d.id) ? `<div class="hist"><div class="hist__bar">${tx('ON-CHAIN HISTORY · RECORD', 'ZİNCİRDEKİ GEÇMİŞ · KAYIT')} ${d.id.slice(0, 8)}</div><div class="scroll-x" id="hist-${d.id}"><p class="note" style="padding:10px 14px">${tx('Reading from the chain…', 'Zincirden okunuyor…')}</p></div></div>` : ''}
   </article>`;
 }
 
 async function refresh() {
   try { S = await API.get('/api/state'); render(); }
-  catch (e) { $('tree').innerHTML = '<p class="note bad">Could not reach the server. Is “uv run kanit serve” running?</p>'; }
+  catch (e) { $('tree').innerHTML = `<p class="note bad">${tx('Could not reach the server. Is “uv run kanit serve” running?', 'Sunucuya ulaşılamadı. “uv run kanit serve” çalışıyor mu?')}</p>`; }
 }
+window.onLang = () => { if (S) render(); };
+mountLang();
 refresh();
 </script>
 </body>

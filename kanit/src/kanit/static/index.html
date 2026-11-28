@@ -93,18 +93,19 @@
 </head>
 <body>
 <header class="wrap top"><div class="top__in">
-  <a class="brand" href="#0" aria-label="Muninn Proof, start">
+  <a class="brand" href="#0" aria-label="Muninn Proof">
     <img src="static/img/kuzgun-beyaz.png" alt="" width="34" height="31"><img src="static/img/muninn-yazi.svg" alt="Muninn" width="84" height="18"><span class="brand__tag">Proof</span>
   </a>
   <nav class="nav">
-    <span class="net" id="net">connecting…</span>
-    <a href="#0" aria-current="page" class="hide-sm">Guided demo</a>
-    <a href="app.html">Full app</a>
+    <span class="net" id="net">…</span>
+    <a href="#0" aria-current="page" class="hide-sm" data-i18n="navDemo">Guided demo</a>
+    <a href="app.html" data-i18n="navApp">Full app</a>
     <a href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener" class="hide-sm">GitHub ↗</a>
+    <span class="lang" role="group" aria-label="Language"></span>
   </nav>
 </div></header>
 
-<main class="wrap stage" id="stage" aria-live="polite"><p class="note" style="padding:60px 0">Loading…</p></main>
+<main class="wrap stage" id="stage" aria-live="polite"><p class="note" style="padding:60px 0" data-i18n="loading">Loading…</p></main>
 
 <nav class="rail" aria-label="Chapters"><div class="wrap"><div class="rail__in">
   <button class="btn btn--glass btn--sm" id="prev" aria-label="Previous chapter">←</button>
@@ -114,10 +115,15 @@
 
 <script src="static/common.js"></script>
 <script>
-const K12 = 'Mold K-12', SHIFT = 'Shift handover';
-const T = { v1: 'Mold K-12 cycle time is 42 s.', v2: 'Mold K-12 cycle time is 45 s.', can: 'Mold K-12 ejector pins replaced. Next check after 50,000 cycles.',
-  canTry: 'Mold K-12 cycle time is 40 s.', attack: 'Mold K-12 cycle time is 52 s.', onTop: 'Mold K-12 cycle time is 48 s.',
-  note: 'Operator Elif K. completed Mold K-12 training on 28 Nov.' };
+const K12 = 'Mold K-12', SHIFT = 'Shift handover'; // branch titles in the demo data
+// Record texts are written in the language the story runs in.
+const T = () => tx(
+  { v1: 'Mold K-12 cycle time is 42 s.', v2: 'Mold K-12 cycle time is 45 s.', can: 'Mold K-12 ejector pins replaced. Next check after 50,000 cycles.',
+    canTry: 'Mold K-12 cycle time is 40 s.', attack: 'Mold K-12 cycle time is 52 s.', onTop: 'Mold K-12 cycle time is 48 s.',
+    note: 'Operator Elif K. completed Mold K-12 training on 28 Nov.' },
+  { v1: 'K-12 kalıbının çevrim süresi 42 sn.', v2: 'K-12 kalıbının çevrim süresi 45 sn.', can: 'K-12 kalıbının itici pimleri değişti. Sonraki kontrol 50.000 çevrimde.',
+    canTry: 'K-12 kalıbının çevrim süresi 40 sn.', attack: 'K-12 kalıbının çevrim süresi 52 sn.', onTop: 'K-12 kalıbının çevrim süresi 48 sn.',
+    note: 'Operatör Elif K., 28 Kasım\'da K-12 kalıbı eğitimini tamamladı.' });
 const KEY = 'muninn-story-v1';
 let S = null, at = 0, busy = false;
 let ST = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } })();
@@ -127,143 +133,170 @@ const mock = () => S && S.cluster === 'mock';
 const dec = (id) => S.decisions.find((d) => d.id === id);
 const node = (title) => (S.nodes.find((n) => n.title === title) || S.nodes.find((n) => n.kind !== 'root')).id;
 const expert = (n) => S.experts.find((e) => e.name === n) || {};
-const sent = () => mock() ? 'a simulated transaction, right in your browser' : 'a real Solana devnet transaction';
+const sent = () => mock() ? tx('a simulated transaction, right in your browser', 'tarayıcında simüle edilen bir işlem') : tx('a real Solana devnet transaction', 'gerçek bir Solana devnet işlemi');
+const q = (t) => tx(`“${t}”`, `“${t}”`);
 
 // ---- result lines ----
 const signed = (r, text) => `<span class="ok">✓</span> ${text} · ${proofLink(r.explorer, r.sig)}`;
-const rejected = (r, why) => `<span class="bad">✗ Rejected on-chain · <span class="mono">${esc(r.code)}</span></span><span class="expected">${why}</span>`;
-function expect(r, code, why) { // a rejection is the point of this step
-  if (r.ok) return { html: '<span class="bad">Unexpected: the change was accepted.</span>' };
-  return r.code === code ? { html: rejected(r, why) } : { fail: r.code };
+const rejected = (r, why) => `<span class="bad">✗ ${tx('Rejected on-chain', 'Zincir reddetti')} · <span class="mono">${esc(r.code)}</span></span><span class="expected">${why}</span>`;
+// Step results are stored raw ({ok, sig, explorer, code, status}) and rendered in the current language.
+const keep = (r) => ({ ok: !!r.ok, sig: r.sig, explorer: r.explorer, code: r.code, status: r.status });
+const succeeded = (s, r) => (s.expect ? r.ok || r.code === s.expect[0] : r.ok);
+function resultHTML(s, d) {
+  if (typeof d === 'string') return d;
+  if (d.skipped) return `<span class="ok">✓</span> ${tx('Already done in an earlier run of this demo.', 'Bu demonun önceki bir çalıştırmasında zaten yapıldı.')}`;
+  if (s.res) return s.res(d);
+  if (s.expect) return d.ok ? `<span class="bad">${tx('Unexpected: the change was accepted.', 'Beklenmedik: değişiklik kabul edildi.')}</span>` : rejected(d, s.expect[1]);
+  return d.sig ? signed(d, s.ok) : `<span class="ok">✓</span> ${s.ok}`;
 }
-const okOr = (r, text) => (r.ok ? { html: r.sig ? signed(r, text) : `<span class="ok">✓</span> ${text}` } : { fail: r.code });
+const signedWith = (n) => tx(`Signed with ${n}’s key`, `${n}’${n === 'Can' ? 'ın' : n === 'Mehmet' ? 'in' : 'nin'} anahtarıyla imzalanır`);
 
-// ---- chapters ----
-const CH = [
-  { label: 'Start', cover: true },
-  { label: 'Problem', art: 'doc', tag: 'Audit day', ptitle: 'Who changed it?', psub: '42 s → 45 s. Nobody remembers.', pfoot: () => `${K12} · ${esc(S.org_name)}`,
-    title: '42 s became 45 s. Who changed it?',
-    lead: () => `<p class="lead">A quality team keeps its know-how in <b>Muninn</b>, a company AI memory that experts approve. A record says <b>${K12} runs at a 42 s cycle</b>. One day it says 45 s. Months later a batch fails, and the audit asks four questions: <b>who</b> changed it, <b>what</b> was it before, <b>when</b>, and was the database <b>edited behind the app's back</b>?</p>
-      <p class="lead">Today the only evidence is the database's own log, and anyone with database access can rewrite it. Muninn Proof answers all four questions with Solana. Every button in this story sends ${sent()}.</p>` },
-  { label: 'Fingerprint', art: 'fingerprint', tag: 'Salt · SHA-256 · 32 bytes', ptitle: 'Fingerprint', psub: 'The text stays home.', pfoot: () => 'Only 32 bytes go to Solana',
-    title: 'Only a fingerprint leaves the company.',
-    lead: () => `<p class="lead"><b>Ayşe</b>, a quality engineer, saves the record. The text stays in the company's database. Solana receives only a <b>fingerprint</b>: a salted SHA-256 hash, 32 bytes. The salt never leaves the company, so nobody can guess the text from the fingerprint.</p>`,
-    steps: [{ label: `Ayşe saves “${T.v1}”`, who: 'Signed with Ayşe’s key', run: async () => {
-      const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(K12), text: T.v1 });
+// ---- chapters (built on every render, so a language switch re-renders everything) ----
+function chapters() {
+  const t = T();
+  return [
+  { label: tx('Start', 'Başla'), cover: true },
+  { label: tx('Problem', 'Sorun'), art: 'doc', tag: tx('Audit day', 'Denetim günü'), ptitle: tx('Who changed it?', 'Kim değiştirdi?'),
+    psub: tx('42 s → 45 s. Nobody remembers.', '42 sn → 45 sn. Kimse hatırlamıyor.'), pfoot: () => `${tx(K12, 'K-12 kalıbı')} · ${esc(S.org_name)}`,
+    title: tx('42 s became 45 s. Who changed it?', '42 sn, 45 sn oldu. Kim değiştirdi?'),
+    lead: () => tx(
+      `<p class="lead">A quality team keeps its know-how in <b>Muninn</b>, a company AI memory that experts approve. A record says <b>${K12} runs at a 42 s cycle</b>. One day it says 45 s. Months later a batch fails, and the audit asks four questions: <b>who</b> changed it, <b>what</b> was it before, <b>when</b>, and was the database <b>edited behind the app's back</b>?</p>
+       <p class="lead">Today the only evidence is the database's own log, and anyone with database access can rewrite it. Muninn Proof answers all four questions with Solana. Every button in this story sends ${sent()}.</p>`,
+      `<p class="lead">Bir kalite ekibi bilgisini <b>Muninn</b>'de tutuyor: uzmanların onayladığı bir şirket yapay zekâ hafızası. Bir kayıt <b>K-12 kalıbının çevrim süresi 42 sn</b> diyor. Bir gün 45 sn yazıyor. Aylar sonra bir parti hatalı çıkıyor ve denetim dört soru soruyor: <b>kim</b> değiştirdi, önceden <b>ne</b> yazıyordu, <b>ne zaman</b> değişti ve veritabanı <b>uygulamanın arkasından</b> değiştirildi mi?</p>
+       <p class="lead">Bugün tek kanıt veritabanının kendi kaydı ve veritabanına erişimi olan herkes onu da yeniden yazabilir. Muninn Proof dört soruyu da Solana ile cevaplar. Bu hikâyedeki her düğme ${sent()} gönderir.</p>`) },
+  { label: tx('Fingerprint', 'Parmak izi'), art: 'fingerprint', tag: tx('Salt · SHA-256 · 32 bytes', 'Tuz · SHA-256 · 32 bayt'), ptitle: tx('Fingerprint', 'Parmak izi'),
+    psub: tx('The text stays home.', 'Metin evde kalır.'), pfoot: () => tx('Only 32 bytes go to Solana', 'Solana’ya sadece 32 bayt gider'),
+    title: tx('Only a fingerprint leaves the company.', 'Şirketten sadece parmak izi çıkar.'),
+    lead: () => tx(
+      `<p class="lead"><b>Ayşe</b>, a quality engineer, saves the record. The text stays in the company's database. Solana receives only a <b>fingerprint</b>: a salted SHA-256 hash, 32 bytes. The salt never leaves the company, so nobody can guess the text from the fingerprint.</p>`,
+      `<p class="lead">Kalite mühendisi <b>Ayşe</b> kaydı oluşturuyor. Metin şirketin veritabanında kalıyor. Solana'ya sadece bir <b>parmak izi</b> gidiyor: tuzlanmış bir SHA-256 özeti, 32 bayt. Tuz şirketten hiç çıkmadığı için kimse parmak izinden metni tahmin edemez.</p>`),
+    steps: [{ label: tx(`Ayşe saves ${q(t.v1)}`, `Ayşe ${q(t.v1)} kaydını oluşturuyor`), who: signedWith('Ayşe'), button: tx('Save and sign', 'Kaydet ve imzala'), ok: tx('Ayşe signed the first version', 'Ayşe ilk sürümü imzaladı'), run: async () => {
+      const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(K12), text: t.v1 });
       if (r.ok && r.decision) { ST.rec = r.decision.id; ST.done = { 2: ST.done[2] }; }
-      return okOr(r, 'Ayşe signed the first version');
+      return r;
     } }],
     panel: () => {
       const d = ST.rec && dec(ST.rec);
-      if (!d) return '<div class="placeholder">The record and its fingerprint appear here.</div>';
+      if (!d) return `<div class="placeholder">${tx('The record and its fingerprint appear here.', 'Kayıt ve parmak izi burada görünecek.')}</div>`;
       const p = d.proof;
       return `<div class="flow">
-        <div class="flow__box"><span class="tag">In the company's database</span><p class="flow__text">“${esc(d.text)}”</p><span class="note">+ salt: 32 random bytes, kept here</span></div>
+        <div class="flow__box"><span class="tag">${tx("In the company's database", 'Şirketin veritabanında')}</span><p class="flow__text">“${esc(d.text)}”</p><span class="note">${tx('+ salt: 32 random bytes, kept here', '+ tuz: 32 rastgele bayt, burada saklanır')}</span></div>
         <div class="flow__arrow">sha256(salt ‖ record)<br>→</div>
-        <div class="flow__box flow__box--gold"><span class="tag">On Solana</span><p class="fp">${p.chain_hash || ''}</p><span class="note">v${p.version} · signed by ${nm(p.last_expert)} · ${p.updated_at ? time(p.updated_at) : ''}</span></div>
+        <div class="flow__box flow__box--gold"><span class="tag">${tx('On Solana', "Solana'da")}</span><p class="fp">${p.chain_hash || ''}</p><span class="note">v${p.version} · ${tx(`signed by ${nm(p.last_expert)}`, `${nm(p.last_expert)} imzaladı`)} · ${p.updated_at ? time(p.updated_at) : ''}</span></div>
       </div>
-      <div class="has card"><div><span class="tag">On-chain</span><ul><li>fingerprint (32 bytes)</li><li>expert key and signature</li><li>time and version</li></ul></div>
-        <div><span class="tag">Never on-chain</span><ul><li>the record text</li><li>expert and company names</li><li>the raw record ID</li></ul></div></div>`;
+      <div class="has card"><div><span class="tag">${tx('On-chain', 'Zincirde')}</span><ul>${tx(['fingerprint (32 bytes)', 'expert key and signature', 'time and version'], ['parmak izi (32 bayt)', 'uzman anahtarı ve imzası', 'zaman ve sürüm']).map((x) => `<li>${x}</li>`).join('')}</ul></div>
+        <div><span class="tag">${tx('Never on-chain', 'Zincire asla gitmez')}</span><ul>${tx(['the record text', 'expert and company names', 'the raw record ID'], ['kaydın metni', 'uzman ve şirket adları', 'ham kayıt kimliği']).map((x) => `<li>${x}</li>`).join('')}</ul></div></div>`;
     },
-    behind: () => `record_change(\n  record_id = sha256("muninn-record:" + id),\n  action    = CREATE,\n  prev_hash = 0x00…00,\n  new_hash  = ${ST.rec && dec(ST.rec) ? dec(ST.rec).proof.chain_hash.slice(0, 16) + '…' : 'sha256(salt ‖ record)'}\n)  signed by Ayşe's device key` },
-  { label: 'Signed', art: 'chain', tag: 'Who · What · When', ptitle: 'Signed', psub: 'Every change, every expert.', pfoot: () => 'v1 → v2 → v3',
-    title: 'Every change is signed by a person.',
-    lead: () => `<p class="lead">Ayşe changes the cycle time to <b>45 s</b>. <b>Mehmet</b>, the quality lead, approves it. Each change is a transaction signed with that expert's own key. The program accepts a change only if it quotes the current fingerprint, so the versions form one chain that cannot fork.</p>`,
+    behind: () => `record_change(\n  record_id = sha256("muninn-record:" + id),\n  action    = CREATE,\n  prev_hash = 0x00…00,\n  new_hash  = ${ST.rec && dec(ST.rec) ? dec(ST.rec).proof.chain_hash.slice(0, 16) + '…' : 'sha256(salt ‖ record)'}\n)  ${tx("signed by Ayşe's device key", "Ayşe'nin cihaz anahtarıyla imzalanır")}` },
+  { label: tx('Signed', 'İmza'), art: 'chain', tag: tx('Who · What · When', 'Kim · Ne · Ne zaman'), ptitle: tx('Signed', 'İmzalı'), psub: tx('Every change, every expert.', 'Her değişiklik, her uzman.'), pfoot: () => 'v1 → v2 → v3',
+    title: tx('Every change is signed by a person.', 'Her değişikliği bir kişi imzalar.'),
+    lead: () => tx(
+      `<p class="lead">Ayşe changes the cycle time to <b>45 s</b>. <b>Mehmet</b>, the quality lead, approves it. Each change is a transaction signed with that expert's own key. The program accepts a change only if it quotes the current fingerprint, so the versions form one chain that cannot fork.</p>`,
+      `<p class="lead">Ayşe çevrim süresini <b>45 sn</b> yapıyor. Kalite şefi <b>Mehmet</b> onaylıyor. Her değişiklik, o uzmanın kendi anahtarıyla imzalanmış bir işlem. Program bir değişikliği ancak güncel parmak izini gösteriyorsa kabul eder; bu yüzden sürümler çatallanamayan tek bir zincir oluşturur.</p>`),
     needs: 'rec',
     steps: [
-      { label: `Ayşe changes it to “${T.v2}”`, who: 'Signed with Ayşe’s key', run: async () => okOr(await API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: T.v2 }), 'Ayşe signed version 2') },
-      { label: 'Mehmet approves the change', who: 'Signed with Mehmet’s key', run: async () => okOr(await API.post(`/api/decisions/${ST.rec}/approve`, { expert: 'mehmet' }), 'Mehmet signed version 3') },
+      { label: tx(`Ayşe changes it to ${q(t.v2)}`, `Ayşe kaydı ${q(t.v2)} olarak değiştiriyor`), who: signedWith('Ayşe'), ok: tx('Ayşe signed version 2', 'Ayşe 2. sürümü imzaladı'), run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: t.v2 }) },
+      { label: tx('Mehmet approves the change', 'Mehmet değişikliği onaylıyor'), who: signedWith('Mehmet'), ok: tx('Mehmet signed version 3', 'Mehmet 3. sürümü imzaladı'), run: async () => API.post(`/api/decisions/${ST.rec}/approve`, { expert: 'mehmet' }) },
     ],
     panel: async () => {
-      if (!ST.rec) return '<div class="placeholder">Save the record in chapter 2 first.</div>';
+      if (!ST.rec) return `<div class="placeholder">${tx('Save the record in chapter 2 first.', 'Önce 2. bölümde kaydı oluştur.')}</div>`;
       const h = await API.get(`/api/decisions/${ST.rec}/history`);
-      if (!Array.isArray(h) || !h.length) return '<div class="placeholder">Reading the history from the chain…</div>';
+      if (!Array.isArray(h) || !h.length) return `<div class="placeholder">${tx('Reading the history from the chain…', 'Geçmiş zincirden okunuyor…')}</div>`;
       const by = (a) => h.find((e) => e.action === a);
       const ed = by('edit'), ap = by('approve');
-      return `<div class="card scroll-x" style="padding:6px 8px"><table class="tbl"><tr><th>VER</th><th>EXPERT</th><th>ACTION</th><th>TIME</th><th>FINGERPRINT</th><th>PROOF</th></tr>
-        ${h.map((e) => `<tr><td class="mono"><b>v${e.version}</b></td><td><b>${nm(e.expert_name)}</b></td><td>${ACTION[e.action]}</td><td>${time(e.ts)}</td><td class="mono">${short(e.new, 12)}</td><td>${proofLink(e.explorer, e.sig, 'tx ↗')}</td></tr>`).join('')}</table></div>
-        ${ed ? `<div class="answer"><b>The audit's answer:</b> ${nm(ed.expert_name)} changed the record at ${time(ed.ts)}${ap ? `, and ${nm(ap.expert_name)} approved it at ${time(ap.ts)}` : ''}. The previous version's fingerprint is part of the chain, and Solana timestamps every signature.</div>` : ''}`;
+      const th = tx(['VER', 'EXPERT', 'ACTION', 'TIME', 'FINGERPRINT', 'PROOF'], ['SÜR', 'UZMAN', 'İŞLEM', 'ZAMAN', 'PARMAK İZİ', 'KANIT']);
+      return `<div class="card scroll-x" style="padding:6px 8px"><table class="tbl"><tr>${th.map((x) => `<th>${x}</th>`).join('')}</tr>
+        ${h.map((e) => `<tr><td class="mono"><b>v${e.version}</b></td><td><b>${nm(e.expert_name)}</b></td><td>${action(e.action)}</td><td>${time(e.ts)}</td><td class="mono">${short(e.new, 12)}</td><td>${proofLink(e.explorer, e.sig, 'tx ↗')}</td></tr>`).join('')}</table></div>
+        ${ed ? `<div class="answer">${tx(
+          `<b>The audit's answer:</b> ${nm(ed.expert_name)} changed the record at ${time(ed.ts)}${ap ? `, and ${nm(ap.expert_name)} approved it at ${time(ap.ts)}` : ''}. The previous version's fingerprint is part of the chain, and Solana timestamps every signature.`,
+          `<b>Denetimin cevabı:</b> ${nm(ed.expert_name)} kaydı ${time(ed.ts)} tarihinde değiştirdi${ap ? `, ${nm(ap.expert_name)} da ${time(ap.ts)} tarihinde onayladı` : ''}. Önceki sürümün parmak izi zincirin parçası ve Solana her imzaya zaman damgası vurur.`)}</div>` : ''}`;
     },
-    behind: () => 'record_change(record_id, EDIT,    prev_hash = v1, new_hash = v2)  signed by Ayşe\nrecord_change(record_id, APPROVE, prev_hash = v2, new_hash = v3)  signed by Mehmet\n\nThe program checks: the signer is an active expert of this organization,\nand require!(prev_hash == record.head_hash, StaleHead).' },
-  { label: 'Access', art: 'key', tag: 'Admin · Revoke', ptitle: 'Access ends', psub: 'Old signatures stay.', pfoot: () => 'Can · maintenance contractor',
-    title: 'When access ends, it ends on-chain.',
-    lead: () => `<p class="lead"><b>Can</b> is a maintenance contractor. While his contract runs, he signs his own notes. When it ends, the admin revokes his key <b>on-chain</b>. From then on the program rejects anything he signs. His past signatures stay valid and attributable.</p>`,
+    behind: () => `record_change(record_id, EDIT,    prev_hash = v1, new_hash = v2)  ${tx('signed by Ayşe', 'imzalayan: Ayşe')}\nrecord_change(record_id, APPROVE, prev_hash = v2, new_hash = v3)  ${tx('signed by Mehmet', 'imzalayan: Mehmet')}\n\n${tx('The program checks: the signer is an active expert of this organization,\nand', 'Program kontrol eder: imzalayan bu kurumun aktif bir uzmanı mı,\nve')} require!(prev_hash == record.head_hash, StaleHead).` },
+  { label: tx('Access', 'Yetki'), art: 'key', tag: tx('Admin · Revoke', 'Yönetici · Yetki alma'), ptitle: tx('Access ends', 'Yetki biter'), psub: tx('Old signatures stay.', 'Eski imzalar kalır.'), pfoot: () => `Can · ${role('can').toLowerCase()}`,
+    title: tx('When access ends, it ends on-chain.', 'Yetki biterse zincirde biter.'),
+    lead: () => tx(
+      `<p class="lead"><b>Can</b> is a maintenance contractor. While his contract runs, he signs his own notes. When it ends, the admin revokes his key <b>on-chain</b>. From then on the program rejects anything he signs. His past signatures stay valid and attributable.</p>`,
+      `<p class="lead"><b>Can</b> bir bakım yüklenicisi. Sözleşmesi sürerken kendi notlarını imzalıyor. Sözleşme bitince yönetici onun anahtarının yetkisini <b>zincirde</b> alıyor. Bundan sonra Can'ın imzaladığı her şeyi program reddeder. Eski imzaları geçerli kalır ve hâlâ ona aittir.</p>`),
     needs: 'rec',
     steps: [
-      { label: `Can logs “${T.can}”`, who: 'Signed with Can’s key', skip: () => !expert('can').active, run: async () => {
-        const r = await API.post('/api/decisions', { expert: 'can', node_id: node(K12), text: T.can });
-        return okOr(r, 'Can signed a maintenance note');
+      { label: tx(`Can logs ${q(t.can)}`, `Can ${q(t.can)} notunu ekliyor`), who: signedWith('Can'), ok: tx('Can signed a maintenance note', 'Can bir bakım notu imzaladı'), skip: () => !expert('can').active, run: async () => {
+        const r = await API.post('/api/decisions', { expert: 'can', node_id: node(K12), text: t.can });
+        return r;
       } },
-      { label: 'The admin revokes Can’s access', who: 'Signed with the admin key', skip: () => !expert('can').active, run: async () => okOr(await API.post('/api/experts/can/revoke', {}), 'Can’s key was revoked on-chain') },
-      { label: `Can tries to change the cycle time to 40 s`, who: 'Signed with Can’s revoked key', run: async () => expect(
-        await API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'can', text: T.canTry }), 'ExpertInactive',
-        'That is the point: a revoked key cannot write, no matter who runs the server.') },
+      { label: tx('The admin revokes Can’s access', 'Yönetici Can’ın yetkisini alıyor'), who: tx('Signed with the admin key', 'Yönetici anahtarıyla imzalanır'), skip: () => !expert('can').active,
+        ok: tx('Can’s key was revoked on-chain', 'Can’ın anahtarının yetkisi zincirde alındı'), run: async () => API.post('/api/experts/can/revoke', {}) },
+      { label: tx('Can tries to change the cycle time to 40 s', 'Can çevrim süresini 40 sn yapmaya çalışıyor'), who: tx('Signed with Can’s revoked key', 'Can’ın yetkisi alınmış anahtarıyla imzalanır'), expect: ['ExpertInactive', tx('That is the point: a revoked key cannot write, no matter who runs the server.', 'Amaç da bu: sunucuyu kim çalıştırırsa çalıştırsın, yetkisi alınmış anahtar yazamaz.')],
+        run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'can', text: t.canTry }) },
     ],
-    panel: () => { const e = expert('can'); return `<div class="card person">
+    panel: () => { const e = expert('can'), n = e.changes || 0; return `<div class="card person">
       <div class="avatar">C</div>
-      <div><b>Can</b> <span class="note">· maintenance contractor</span><div class="note" style="margin:2px 0 0">${e.changes || 0} signed change${e.changes === 1 ? '' : 's'} on record · key ${e.explorer ? `<a class="txlink" href="${e.explorer}" target="_blank" rel="noopener">${short(e.key, 8)} ↗</a>` : `<span class="mono">${short(e.key, 8)}</span>`}</div></div>
-      ${e.active ? '<span class="chip chip--ok">Authorized</span>' : '<span class="chip chip--bad">Revoked</span>'}</div>`; },
-    behind: () => 'revoke_expert()  signed by the admin  →  Expert { active: false, revoked_at }\n\nrecord_change(…)  signed by Can\n  #[account(constraint = expert.active @ ExpertInactive)]  →  rejected' },
-  { label: 'Tamper', art: 'crack', tag: 'Database ≠ chain', ptitle: 'Caught', psub: 'A secret edit can’t hide.', pfoot: () => 'StaleHead',
-    title: 'A secret database edit gets caught.',
-    lead: () => `<p class="lead">Someone with database access edits the record directly: <b>45 s becomes 52 s</b>. Nothing goes on-chain. <b>Verify</b> recomputes the fingerprint and compares it with the last signed one. They don't match. And nobody can sign a new version on top of the tampered text.</p>`,
+      <div><b>Can</b> <span class="note">· ${role('can').toLowerCase()}</span><div class="note" style="margin:2px 0 0">${tx(`${n} signed change${n === 1 ? '' : 's'} on record`, `kayıtlı ${n} imzalı değişiklik`)} · ${tx('key', 'anahtar')} ${e.explorer ? `<a class="txlink" href="${e.explorer}" target="_blank" rel="noopener">${short(e.key, 8)} ↗</a>` : `<span class="mono">${short(e.key, 8)}</span>`}</div></div>
+      ${e.active ? `<span class="chip chip--ok">${tx('Authorized', 'Yetkili')}</span>` : `<span class="chip chip--bad">${tx('Revoked', 'Yetkisi alındı')}</span>`}</div>`; },
+    behind: () => `revoke_expert()  ${tx('signed by the admin', 'imzalayan: yönetici')}  →  Expert { active: false, revoked_at }\n\nrecord_change(…)  ${tx('signed by Can', 'imzalayan: Can')}\n  #[account(constraint = expert.active @ ExpertInactive)]  →  ${tx('rejected', 'reddedilir')}` },
+  { label: tx('Tamper', 'Müdahale'), art: 'crack', tag: tx('Database ≠ chain', 'Veritabanı ≠ zincir'), ptitle: tx('Caught', 'Yakalandı'), psub: tx('A secret edit can’t hide.', 'Gizli değişiklik saklanamaz.'), pfoot: () => 'StaleHead',
+    title: tx('A secret database edit gets caught.', 'Veritabanındaki gizli değişiklik yakalanır.'),
+    lead: () => tx(
+      `<p class="lead">Someone with database access edits the record directly: <b>45 s becomes 52 s</b>. Nothing goes on-chain. <b>Verify</b> recomputes the fingerprint and compares it with the last signed one. They don't match. And nobody can sign a new version on top of the tampered text.</p>`,
+      `<p class="lead">Veritabanına erişimi olan biri kaydı doğrudan değiştiriyor: <b>45 sn, 52 sn oluyor</b>. Zincire hiçbir şey gitmiyor. <b>Doğrula</b> parmak izini yeniden hesaplayıp son imzalı olanla karşılaştırıyor. Tutmuyorlar. Üstelik kimse değiştirilmiş metnin üstüne yeni bir sürüm imzalayamaz.</p>`),
     needs: 'rec',
     steps: [
-      { label: `Edit the database directly: “${T.attack}”`, who: 'No key · bypasses the app', run: async () => {
-        const r = await API.post(`/api/decisions/${ST.rec}/tamper`, { text: T.attack });
-        return r.ok ? { html: '<span class="bad">!</span> The database now says 52 s. Nothing was sent to Solana.' } : { fail: r.code };
-      } },
-      { label: 'Verify the record against Solana', who: 'Read-only · no signature', run: async () => {
-        S = await API.get('/api/state'); const p = dec(ST.rec).proof;
-        return p.status === 'tampered' ? { html: '<span class="bad">✗ Tampered</span> · the database fingerprint does not match the last signed one.' } : { html: `Status: ${p.status}` };
-      } },
-      { label: `Ayşe tries to sign “${T.onTop}” on top`, who: 'Signed with Ayşe’s key', run: async () => expect(
-        await API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: T.onTop }), 'StaleHead',
-        'The program only builds on the signed version. Tampered data is a dead end.') },
+      { label: tx(`Edit the database directly: ${q(t.attack)}`, `Veritabanını doğrudan değiştir: ${q(t.attack)}`), who: tx('No key · bypasses the app', 'Anahtar yok · uygulamayı atlar'), work: true,
+        res: () => `<span class="bad">!</span> ${tx('The database now says 52 s. Nothing was sent to Solana.', "Veritabanı artık 52 sn diyor. Solana'ya hiçbir şey gönderilmedi.")}`,
+        run: async () => API.post(`/api/decisions/${ST.rec}/tamper`, { text: t.attack }) },
+      { label: tx('Verify the record against Solana', 'Kaydı Solana ile doğrula'), who: tx('Read-only · no signature', 'Sadece okuma · imza yok'), work: true,
+        res: (d) => d.status === 'tampered'
+          ? `<span class="bad">✗ ${tx('Tampered', 'Değiştirilmiş')}</span> · ${tx('the database fingerprint does not match the last signed one.', 'veritabanındaki parmak izi son imzalı olanla eşleşmiyor.')}`
+          : `${tx('Status', 'Durum')}: ${d.status}`,
+        run: async () => { S = await API.get('/api/state'); return { ok: true, status: dec(ST.rec).proof.status }; } },
+      { label: tx(`Ayşe tries to sign ${q(t.onTop)} on top`, `Ayşe üstüne ${q(t.onTop)} imzalamaya çalışıyor`), who: signedWith('Ayşe'), expect: ['StaleHead', tx('The program only builds on the signed version. Tampered data is a dead end.', 'Program sadece imzalı sürümün üstüne yazar. Değiştirilmiş veri çıkmaz sokaktır.')],
+        run: async () => API.post(`/api/decisions/${ST.rec}/edit`, { expert: 'ayse', text: t.onTop }) },
     ],
     panel: () => {
       const d = ST.rec && dec(ST.rec); if (!d) return '';
       const p = d.proof, bad = p.status === 'tampered';
       return `<div class="flow">
-        <div class="flow__box ${bad ? 'flow__box--bad' : ''}"><span class="tag">Database now</span><p class="flow__text">“${esc(d.text)}”</p><p class="fp ${bad ? 'fp--bad' : ''}">${p.local_hash || ''}</p></div>
+        <div class="flow__box ${bad ? 'flow__box--bad' : ''}"><span class="tag">${tx('Database now', 'Veritabanı şu an')}</span><p class="flow__text">“${esc(d.text)}”</p><p class="fp ${bad ? 'fp--bad' : ''}">${p.local_hash || ''}</p></div>
         <div class="flow__arrow">${bad ? '≠' : '='}</div>
-        <div class="flow__box flow__box--gold"><span class="tag">Last signed on Solana · v${p.version}</span><p class="flow__text">by ${nm(p.last_expert)}</p><p class="fp">${p.chain_hash || ''}</p></div>
+        <div class="flow__box flow__box--gold"><span class="tag">${tx(`Last signed on Solana · v${p.version}`, `Solana'da son imzalı · v${p.version}`)}</span><p class="flow__text">${tx(`by ${nm(p.last_expert)}`, `${nm(p.last_expert)} imzaladı`)}</p><p class="fp">${p.chain_hash || ''}</p></div>
       </div><div style="margin-top:12px">${chip(p)}</div>`;
     },
-    behind: () => 'verify:  sha256(salt ‖ database record)  vs  RecordHead.head_hash\n\nrecord_change(record_id, EDIT, prev_hash = <fingerprint of the tampered text>, …)\n  require!(prev_hash == record.head_hash, StaleHead)  →  rejected' },
-  { label: 'Erase', art: 'fade', tag: 'GDPR · KVKK', ptitle: 'Forgotten', psub: 'Content and salt deleted.', pfoot: () => 'Record frozen on-chain',
-    title: 'Erased means erased.',
-    lead: () => `<p class="lead">A record names a person, and that person asks to be forgotten. Erasing deletes the text <b>and the salt</b> in the database, and closes the record on-chain with an empty fingerprint. The old fingerprint can no longer be linked to anything, and the record is frozen.</p>`,
+    behind: () => `verify:  sha256(salt ‖ database record)  vs  RecordHead.head_hash\n\nrecord_change(record_id, EDIT, prev_hash = <${tx('fingerprint of the tampered text', 'değiştirilmiş metnin parmak izi')}>, …)\n  require!(prev_hash == record.head_hash, StaleHead)  →  ${tx('rejected', 'reddedilir')}` },
+  { label: tx('Erase', 'Silme'), art: 'fade', tag: 'GDPR · KVKK', ptitle: tx('Forgotten', 'Unutuldu'), psub: tx('Content and salt deleted.', 'İçerik ve tuz silindi.'), pfoot: () => tx('Record frozen on-chain', 'Kayıt zincirde donduruldu'),
+    title: tx('Erased means erased.', 'Silinen gerçekten silinir.'),
+    lead: () => tx(
+      `<p class="lead">A record names a person, and that person asks to be forgotten. Erasing deletes the text <b>and the salt</b> in the database, and closes the record on-chain with an empty fingerprint. The old fingerprint can no longer be linked to anything, and the record is frozen.</p>`,
+      `<p class="lead">Bir kayıtta bir kişinin adı geçiyor ve o kişi unutulmak istiyor. Silme işlemi veritabanındaki metni <b>ve tuzu</b> siler, kaydı zincirde boş bir parmak iziyle kapatır. Eski parmak izi artık hiçbir şeye bağlanamaz ve kayıt dondurulur.</p>`),
     steps: [
-      { label: `Ayşe saves “${T.note}”`, who: 'Signed with Ayşe’s key', run: async () => {
-        const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(SHIFT), text: T.note });
+      { label: tx(`Ayşe saves ${q(t.note)}`, `Ayşe ${q(t.note)} notunu kaydediyor`), who: signedWith('Ayşe'), ok: tx('Ayşe signed the note', 'Ayşe notu imzaladı'), run: async () => {
+        const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(SHIFT), text: t.note });
         if (r.ok && r.decision) ST.note = r.decision.id;
-        return okOr(r, 'Ayşe signed the note');
+        return r;
       } },
-      { label: 'Elif asks to be forgotten: erase', who: 'Signed with Ayşe’s key', run: async () => okOr(await API.post(`/api/decisions/${ST.note}/erase`, { expert: 'ayse' }), 'Erased: text and salt deleted, record closed on-chain') },
-      { label: 'Anyone tries to write to it again', who: 'Signed with Ayşe’s key', run: async () => expect(
-        await API.post(`/api/decisions/${ST.note}/edit`, { expert: 'ayse', text: T.note }), 'RecordErased',
-        'An erased record is frozen for good.') },
+      { label: tx('Elif asks to be forgotten: erase', 'Elif unutulmak istiyor: sil'), who: signedWith('Ayşe'),
+        ok: tx('Erased: text and salt deleted, record closed on-chain', 'Silindi: metin ve tuz silindi, kayıt zincirde kapandı'), run: async () => API.post(`/api/decisions/${ST.note}/erase`, { expert: 'ayse' }) },
+      { label: tx('Anyone tries to write to it again', 'Biri kayda yeniden yazmaya çalışıyor'), who: signedWith('Ayşe'), expect: ['RecordErased', tx('An erased record is frozen for good.', 'Silinen kayıt kalıcı olarak dondurulur.')],
+        run: async () => API.post(`/api/decisions/${ST.note}/edit`, { expert: 'ayse', text: t.note }) },
     ],
     panel: () => {
       const d = ST.note && dec(ST.note);
-      if (!d) return '<div class="placeholder">The note appears here.</div>';
+      if (!d) return `<div class="placeholder">${tx('The note appears here.', 'Not burada görünecek.')}</div>`;
       const p = d.proof, gone = d.status === 'erased';
       return `<div class="flow">
-        <div class="flow__box"><span class="tag">In the company's database</span><p class="flow__text">${gone ? '<span class="note">(empty) · salt deleted</span>' : `“${esc(d.text)}”`}</p></div>
+        <div class="flow__box"><span class="tag">${tx("In the company's database", 'Şirketin veritabanında')}</span><p class="flow__text">${gone ? `<span class="note">${tx('(empty) · salt deleted', '(boş) · tuz silindi')}</span>` : `“${esc(d.text)}”`}</p></div>
         <div class="flow__arrow">→</div>
-        <div class="flow__box ${gone ? '' : 'flow__box--gold'}"><span class="tag">On Solana · v${p.version || 1}</span><p class="fp" style="${gone ? 'color:var(--dim)' : ''}">${gone ? '00'.repeat(32) : p.chain_hash || ''}</p><span class="note">${gone ? 'the earlier fingerprint points to nothing without the salt' : ''}</span></div>
+        <div class="flow__box ${gone ? '' : 'flow__box--gold'}"><span class="tag">${tx('On Solana', "Solana'da")} · v${p.version || 1}</span><p class="fp" style="${gone ? 'color:var(--dim)' : ''}">${gone ? '00'.repeat(32) : p.chain_hash || ''}</p><span class="note">${gone ? tx('the earlier fingerprint points to nothing without the salt', 'tuz olmadan eski parmak izi hiçbir şeye işaret etmez') : ''}</span></div>
       </div><div style="margin-top:12px">${chip(p)}</div>`;
     },
-    behind: () => 'record_change(record_id, ERASE, prev_hash = v1, new_hash = 0x00…00)\n  require!(action != ERASE || new_hash == 0, EraseMustClearFingerprint)\n\nAny later change:\n  require!(record.last_action != ERASE, RecordErased)  →  rejected' },
-  { label: 'Solana', art: 'network', tag: 'Why Solana', ptitle: 'Why Solana', psub: 'A signature is an identity.', pfoot: () => '0.000005 SOL per change',
-    title: 'Why Solana?', why: true },
-];
+    behind: () => `record_change(record_id, ERASE, prev_hash = v1, new_hash = 0x00…00)\n  require!(action != ERASE || new_hash == 0, EraseMustClearFingerprint)\n\n${tx('Any later change:', 'Sonraki her değişiklik:')}\n  require!(record.last_action != ERASE, RecordErased)  →  ${tx('rejected', 'reddedilir')}` },
+  { label: 'Solana', art: 'network', tag: tx('Why Solana', 'Neden Solana'), ptitle: tx('Why Solana', 'Neden Solana'), psub: tx('A signature is an identity.', 'İmza bir kimliktir.'), pfoot: () => tx('0.000005 SOL per change', 'Değişiklik başına 0.000005 SOL'),
+    title: tx('Why Solana?', 'Neden Solana?'), why: true },
+  ];
+}
 
 // ---- rendering ----
 function stepsDone(i) { return ST.done[i] || []; }
-function poster(c, cls = '') {
-  return `<div class="poster ${cls}"><canvas data-art="${c.art}"></canvas>
+function poster(c) {
+  return `<div class="poster"><canvas data-art="${c.art}"></canvas>
     <span class="tag">${c.tag}</span><h2 class="poster__title glow display" style="margin-top:12px">${c.ptitle}</h2>
     <p class="poster__sub">${c.psub}</p><div class="poster__foot">${c.pfoot()}</div></div>`;
 }
@@ -271,104 +304,121 @@ function poster(c, cls = '') {
 function coverHTML() {
   const P = (art, tag, t, sub, foot) => poster({ art, tag, ptitle: t, psub: sub, pfoot: () => foot });
   return `<section class="cover fade-in">
-    <span class="tag">Quality teams · Manufacturers · Solana</span>
-    <h1 class="cover__h glow display">Who changed what,<br>and <span class="gold">when?</span></h1>
-    <p class="cover__lead">Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.</p>
+    <span class="tag">${tx('Quality teams · Manufacturers · Solana', 'Kalite ekipleri · Üreticiler · Solana')}</span>
+    <h1 class="cover__h glow display">${tx('Who changed what,<br>and <span class="gold">when?</span>', 'Kim, neyi,<br><span class="gold">ne zaman</span> değiştirdi?')}</h1>
+    <p class="cover__lead">${tx(
+      "Muninn Proof records every change to a company's AI memory as an expert-signed Solana transaction for quality teams at manufacturers, so they can prove who changed what and when without the content ever leaving the company.",
+      'Muninn Proof, üreticilerin kalite ekipleri için şirket yapay zekâ hafızasındaki her değişikliği uzmanın imzaladığı bir Solana işlemi olarak kaydeder; böylece içerik şirketten hiç çıkmadan kimin neyi ne zaman değiştirdiği kanıtlanır.')}</p>
     <div class="posters">
-      ${P('raven', 'Muninn · Proof', 'Muninn Proof', 'Expert-signed memory on Solana.', `${esc(S.org_name)} · demo`)}
-      ${P('chain', 'Who · What · When', 'Signed', 'Every change carries the expert’s key.', 'v1 → v2 → v3')}
-      ${P('fingerprint', 'Private by design', 'In-house', 'Only a 32-byte fingerprint leaves.', 'Text, names, IDs stay home')}
+      ${P('raven', 'Muninn · Proof', 'Muninn Proof', tx('Expert-signed memory on Solana.', "Solana'da uzman imzalı hafıza."), `${esc(S.org_name)} · demo`)}
+      ${P('chain', tx('Who · What · When', 'Kim · Ne · Ne zaman'), tx('Signed', 'İmzalı'), tx('Every change carries the expert’s key.', 'Her değişiklik uzmanın anahtarını taşır.'), 'v1 → v2 → v3')}
+      ${P('fingerprint', tx('Private by design', 'Gizlilik esas'), tx('In-house', 'Şirket içinde'), tx('Only a 32-byte fingerprint leaves.', 'Dışarı sadece 32 baytlık parmak izi çıkar.'), tx('Text, names, IDs stay home', 'Metin, isimler, kimlikler içeride kalır'))}
     </div>
-    <div class="cta"><button class="btn" onclick="go(1)">Start the story →</button><a class="btn btn--glass" href="app.html">Open the full app ↗</a>
-      <span class="note">7 short chapters · each button sends ${sent()}</span></div>
+    <div class="cta"><button class="btn" onclick="go(1)">${tx('Start the story →', 'Hikâyeyi başlat →')}</button><a class="btn btn--glass" href="app.html">${tx('Open the full app ↗', 'Uygulamanın tamamını aç ↗')}</a>
+      <span class="note">${tx(`7 short chapters · each button sends ${sent()}`, `7 kısa bölüm · her düğme ${sent()} gönderir`)}</span></div>
   </section>`;
 }
 
 function whyHTML(c) {
+  const cards = tx([
+    ['A signature is an identity.', 'Every Solana transaction carries an Ed25519 signature. The expert\'s device key is the proof of “who”.'],
+    ['The rule runs on the network.', 'The <span class="mono">prev_hash == head</span> check runs inside the program. Neither Muninn nor the company\'s IT can skip a version.'],
+    ['Cheap enough to sign every change.', '0.000005 SOL per change. History lives in transaction logs. One record\'s account is a one-time 0.0015 SOL deposit.'],
+    ['Outsiders can check.', 'An auditor or a customer can verify a record against the chain without trusting Muninn.'],
+  ], [
+    ['İmza bir kimliktir.', 'Her Solana işlemi bir Ed25519 imzası taşır. Uzmanın cihaz anahtarı “kim” sorusunun kanıtıdır.'],
+    ['Kural ağda çalışır.', '<span class="mono">prev_hash == head</span> kontrolü programın içinde çalışır. Ne Muninn ne de şirketin BT ekibi bir sürümü atlayabilir.'],
+    ['Her değişikliği imzalayacak kadar ucuz.', 'Değişiklik başına 0.000005 SOL. Geçmiş işlem kayıtlarında durur. Bir kaydın hesabı tek seferlik 0.0015 SOL depozitodur.'],
+    ['Dışarıdan kontrol edilebilir.', "Bir denetçi ya da müşteri, Muninn'e güvenmek zorunda kalmadan bir kaydı zincirden doğrulayabilir."],
+  ]);
   return `<section class="ch fade-in"><div class="ch__art">${poster(c)}</div><div>
     <div class="kicker">07 / 07 · SOLANA</div><h1 class="ch__title glow display">${c.title}</h1>
-    <div class="why">
-      <div class="card"><h3>A signature is an identity.</h3><p>Every Solana transaction carries an Ed25519 signature. The expert's device key is the proof of “who”.</p></div>
-      <div class="card"><h3>The rule runs on the network.</h3><p>The <span class="mono">prev_hash == head</span> check runs inside the program. Neither Muninn nor the company's IT can skip a version.</p></div>
-      <div class="card"><h3>Cheap enough to sign every change.</h3><p>0.000005 SOL per change. History lives in transaction logs. One record's account is a one-time 0.0015 SOL deposit.</p></div>
-      <div class="card"><h3>Outsiders can check.</h3><p>An auditor or a customer can verify a record against the chain without trusting Muninn.</p></div>
-    </div>
+    <div class="why">${cards.map(([h, p]) => `<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
     <div class="cta" style="margin-top:6px">
-      <a class="btn" href="app.html">Open the full app →</a>
-      <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? 'Program source' : 'Program on Explorer'} ↗</a>
-      ${S.org_explorer ? `<a class="btn btn--glass" href="${S.org_explorer}" target="_blank" rel="noopener">Organization account ↗</a>` : ''}
+      <a class="btn" href="app.html">${tx('Open the full app →', 'Uygulamanın tamamını aç →')}</a>
+      <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? tx('Program source', 'Program kaynağı') : tx('Program on Explorer', "Explorer'da program")} ↗</a>
+      ${S.org_explorer ? `<a class="btn btn--glass" href="${S.org_explorer}" target="_blank" rel="noopener">${tx('Organization account', 'Kurum hesabı')} ↗</a>` : ''}
       <a class="btn btn--glass" href="https://github.com/aliandacerdass/muninn-kanit" target="_blank" rel="noopener">GitHub ↗</a>
-      <button class="link" onclick="restart()">Restart the story</button>
+      <button class="link" onclick="restart()">${tx('Restart the story', 'Hikâyeyi baştan başlat')}</button>
     </div></div></section>`;
 }
 
-async function chapterHTML(i) {
+async function chapterHTML(CH, i) {
   const c = CH[i], done = stepsDone(i), missing = c.needs && !ST[c.needs];
   const steps = (c.steps || []).map((s, k) => {
     const d = done[k], next = !d && !missing && k === done.length;
     return `<li class="step ${d ? 'is-done' : next ? 'is-next' : 'is-locked'}"><span class="step__n">${d ? '✓' : k + 1}</span><div>
-      <div class="step__head"><span class="step__label">${s.label}<span class="step__who">${s.who}</span></span>
-        ${d ? '' : `<button class="btn btn--sm" ${next && !busy ? '' : 'disabled'} onclick="runStep(${i},${k},this)">${k === 0 && i === 2 ? 'Save and sign' : 'Run'} →</button>`}</div>
-      ${d ? `<div class="step__res">${d}</div>` : ''}</div></li>`;
+      <div class="step__head"><span class="step__label">${esc(s.label).replace(/&quot;/g, '"')}<span class="step__who">${s.who}</span></span>
+        ${d ? '' : `<button class="btn btn--sm" ${next && !busy ? '' : 'disabled'} onclick="runStep(${i},${k},this)">${s.button || tx('Run', 'Çalıştır')} →</button>`}</div>
+      ${d ? `<div class="step__res">${resultHTML(s, d)}</div>` : ''}</div></li>`;
   }).join('');
   const panel = c.panel ? await c.panel() : '';
   return `<section class="ch fade-in"><div class="ch__art">${poster(c)}</div><div>
-    <div class="kicker">${String(i).padStart(2, '0')} / 07 · ${c.label.toUpperCase()}</div>
+    <div class="kicker">${String(i).padStart(2, '0')} / 07 · ${c.label.toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div>
     <h1 class="ch__title glow display">${c.title}</h1>
     ${c.lead()}
-    ${missing ? '<p class="placeholder">This chapter continues the record from chapter 2. <button class="link" onclick="go(2)">Go to chapter 2</button></p>' : ''}
+    ${missing ? `<p class="placeholder">${tx('This chapter continues the record from chapter 2.', 'Bu bölüm 2. bölümdeki kayıtla devam eder.')} <button class="link" onclick="go(2)">${tx('Go to chapter 2', '2. bölüme git')}</button></p>` : ''}
     ${steps ? `<ol class="steps">${steps}</ol>` : ''}
     ${panel ? `<div class="panel">${panel}</div>` : ''}
-    ${c.behind ? `<details class="behind"${done.length ? ' open' : ''}><summary>Behind the scenes · what goes on-chain</summary><code>${esc(c.behind())}</code></details>` : ''}
-    ${mock() ? '<p class="sim">Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet to get Explorer links.</p>' : ''}
+    ${c.behind ? `<details class="behind"${done.length ? ' open' : ''}><summary>${tx('Behind the scenes · what goes on-chain', 'Perde arkası · zincire ne gidiyor')}</summary><code>${esc(c.behind())}</code></details>` : ''}
+    ${mock() ? `<p class="sim">${tx('Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet to get Explorer links.', 'Simülasyon: programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Explorer linkleri için yerelde Solana devnet’e karşı çalıştır.')}</p>` : ''}
   </div></section>`;
 }
 
 async function render() {
-  const c = CH[at];
-  $('stage').innerHTML = c.cover ? coverHTML() : c.why ? whyHTML(c) : await chapterHTML(at);
+  const CH = chapters(), c = CH[at];
+  $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', mock());
+  $('stage').innerHTML = c.cover ? coverHTML() : c.why ? whyHTML(c) : await chapterHTML(CH, at);
   document.querySelectorAll('canvas[data-art]').forEach((cv) => paint(cv, cv.dataset.art));
-  $('prev').disabled = at === 0; $('next').textContent = at === CH.length - 1 ? 'Full app →' : 'Next →';
+  $('prev').disabled = at === 0;
+  $('next').textContent = at === CH.length - 1 ? tx('Full app →', 'Tam uygulama →') : tx('Next →', 'İleri →');
   $('fill').style.width = (at / (CH.length - 1)) * 87.5 + '%';
-  document.querySelectorAll('.dot').forEach((d, k) => { d.classList.toggle('is-past', k < at); d.classList.toggle('is-now', k === at); d.setAttribute('aria-current', k === at ? 'step' : 'false'); });
+  $('track').querySelectorAll('.dot').forEach((d, k) => {
+    d.querySelector('span').textContent = CH[k].label; d.setAttribute('aria-label', CH[k].label);
+    d.classList.toggle('is-past', k < at); d.classList.toggle('is-now', k === at); d.setAttribute('aria-current', k === at ? 'step' : 'false');
+  });
 }
 
 async function runStep(i, k, btn) {
   if (busy) return; busy = true;
-  btn.classList.add('is-busy'); btn.textContent = CH[i].steps[k].who.startsWith('Signed') ? 'Signing…' : 'Working…';
+  const step = chapters()[i].steps[k];
+  btn.classList.add('is-busy'); btn.textContent = step.work ? tx('Working…', 'Çalışıyor…') : tx('Signing…', 'İmzalanıyor…');
   document.querySelectorAll('.step button').forEach((b) => (b.disabled = true));
-  let out;
-  try { out = await CH[i].steps[k].run(); } catch (e) { out = { fail: 'Could not reach the server' }; }
-  if (out.html) { ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = out.html; }
+  let fail = null;
+  try {
+    const r = await step.run();
+    if (succeeded(step, r)) { ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = keep(r); } else fail = r.code || 'error';
+  } catch (e) { fail = tx('Could not reach the server', 'Sunucuya ulaşılamadı'); }
   persist();
   try { S = await API.get('/api/state'); } catch {}
   busy = false;
   await render();
-  if (out.fail) {
+  if (fail) {
     const li = document.querySelectorAll('.step')[k];
-    li && li.insertAdjacentHTML('beforeend', `<div class="step__res bad" style="grid-column:2">✗ ${esc(MSG[out.fail] || out.fail)}</div>`);
+    li && li.insertAdjacentHTML('beforeend', `<div class="step__res bad" style="grid-column:2">✗ ${esc(msg(fail))}</div>`);
   }
 }
 
 function autoSkip(i) { // steps that an earlier run already did on this chain (e.g. Can is already revoked)
-  const c = CH[i]; if (!c.steps) return;
+  const c = chapters()[i]; if (!c.steps) return;
   c.steps.forEach((s, k) => {
     if (s.skip && s.skip() && !stepsDone(i)[k] && stepsDone(i).length === k) {
-      ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = '<span class="ok">✓</span> Already done in an earlier run of this demo.';
+      ST.done[i] = [...stepsDone(i)]; ST.done[i][k] = { skipped: true };
     }
   });
   persist();
 }
 
 function go(i) {
-  at = Math.max(0, Math.min(CH.length - 1, i));
+  at = Math.max(0, Math.min(7, i));
   if (location.hash !== '#' + at) history.replaceState(null, '', '#' + at);
   autoSkip(at); render(); scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
 }
 function restart() { ST = { done: {} }; persist(); go(1); }
+window.onLang = () => { if (S) render(); };
 
 $('prev').onclick = () => go(at - 1);
-$('next').onclick = () => (at === CH.length - 1 ? (location.href = 'app.html') : go(at + 1));
+$('next').onclick = () => (at === 7 ? (location.href = 'app.html') : go(at + 1));
 addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1);
@@ -376,11 +426,11 @@ addEventListener('keydown', (e) => {
 addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (!isNaN(n) && n !== at) go(n); });
 
 (async () => {
-  $('track').insertAdjacentHTML('beforeend', CH.map((c, k) => `<button class="dot" onclick="go(${k})" aria-label="${c.label}"><i></i><span>${c.label}</span></button>`).join(''));
+  mountLang();
+  $('track').insertAdjacentHTML('beforeend', Array.from({ length: 8 }, (_, k) => `<button class="dot" onclick="go(${k})"><i></i><span></span></button>`).join(''));
   try { S = await API.get('/api/state'); }
-  catch { $('stage').innerHTML = '<p class="placeholder" style="margin-top:60px">Could not reach the server. Is “uv run kanit serve” running?</p>'; return; }
+  catch { $('stage').innerHTML = `<p class="placeholder" style="margin-top:60px">${tx('Could not reach the server. Is “uv run kanit serve” running?', 'Sunucuya ulaşılamadı. “uv run kanit serve” çalışıyor mu?')}</p>`; return; }
   if (ST.rec && !dec(ST.rec)) ST = { done: {} }; // a different database: start fresh
-  $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', mock());
   go(parseInt(location.hash.slice(1)) || 0);
 })();
 </script>
