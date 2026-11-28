@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muninn Kanıt · uzman değişikliklerinin Solana kanıtı</title>
 <meta name="description" content="Kurumun hafızasında kim, neyi, ne zaman değiştirdi? Uzmanın kendi anahtarıyla Solana'da imzalı kanıt. İçerik şirkette kalır.">
-<link rel="icon" href="/static/img/favicon-32.png">
+<link rel="icon" href="static/img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +41,10 @@
   .net__live::before { content:""; width:8px; height:8px; border-radius:50%; background:#5BD08A; box-shadow:0 0 0 4px rgba(91,208,138,.15); }
   .net a { color:var(--cream); text-decoration:none; border-bottom:1px solid var(--night-line-2); }
   .net a:hover { border-color:var(--gold); }
+  .net__live--mock::before { background:var(--gold); box-shadow:0 0 0 4px rgba(242,182,50,.18); }
+  .mockbar { background:var(--gold-soft); border-bottom:1px solid #E8D28E; font-size:14px; }
+  .mockbar__in { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:10px 0; flex-wrap:wrap; }
+  .mockbar .btn { padding:6px 12px; font-size:13px; }
 
   .dark { background:var(--ink); color:var(--cream); }
   .hero { padding:56px 0 64px; }
@@ -141,13 +145,19 @@
 <header class="site-header">
   <div class="wrap topbar">
     <a class="brand" href="https://muninnhq.com" target="_blank" aria-label="Muninn">
-      <img src="/static/img/kuzgun-beyaz.png" alt="" width="40" height="37">
-      <img src="/static/img/muninn-yazi.svg" alt="Muninn" width="94" height="20">
+      <img src="static/img/kuzgun-beyaz.png" alt="" width="40" height="37">
+      <img src="static/img/muninn-yazi.svg" alt="Muninn" width="94" height="20">
       <span class="brand__tag">Kanıt</span>
     </a>
     <div class="net"><span class="net__live" id="cluster">bağlanıyor…</span><a id="progLink" target="_blank">program</a><a id="orgLink" target="_blank">kurum hesabı</a></div>
   </div>
 </header>
+<div class="mockbar" id="mockBar" hidden>
+  <div class="wrap mockbar__in">
+    <span><b>Canlı simülasyon.</b> Solana programının kuralları tarayıcıda birebir çalışır; imzalar gerçek Ed25519, parmak izleri gerçek SHA-256. Gerçek Anchor programı ve devnet kurulumu GitHub'da.</span>
+    <button class="btn btn--line" onclick="KANIT_MOCK.reset().then(refresh)">Demoyu sıfırla</button>
+  </div>
+</div>
 
 <section class="dark hero">
   <div class="wrap hero__grid">
@@ -209,6 +219,11 @@
 </footer>
 
 <script>
+const API = window.KANIT_MOCK || {
+  get: async (p) => (await fetch(p)).json(),
+  post: async (p, b) => (await fetch(p, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(b) })).json(),
+};
+const proofLink = (explorer, sig) => explorer ? `<a href="${explorer}" target="_blank">imzalı işlem</a>` : `<span class="mono" title="${sig}">imza ${sig.slice(0, 10)}…</span>`;
 const NAMES = { ayse: ['Ayşe', 'Kalite mühendisi'], mehmet: ['Mehmet', 'Kalite şefi'] };
 const STATUS = { candidate:'Aday', approved:'Onaylı', rejected:'Reddedildi', erased:'Silindi' };
 const ACTION = { create:'oluşturdu', edit:'düzenledi', approve:'onayladı', reject:'reddetti', move:'taşıdı', erase:'KVKK ile sildi' };
@@ -233,8 +248,8 @@ function log(html) {
 async function call(url, body, label, btn) {
   if (btn) btn.disabled = true;
   try {
-    const r = await (await fetch(url, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body || {}) })).json();
-    if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · <a href="${r.explorer}" target="_blank">imzalı işlem</a>`);
+    const r = await API.post(url, body || {});
+    if (r.ok && r.sig) log(`<span class="ok">✓</span> ${label} · ${proofLink(r.explorer, r.sig)}`);
     else if (r.ok) log(`<span class="bad">!</span> ${label}`);
     else log(`<span class="bad">✗ ${MSG[r.code] || r.code}</span>`);
   } catch (e) { log('<span class="bad">✗ Sunucuya ulaşılamadı.</span>'); }
@@ -256,25 +271,28 @@ async function toggleHistory(id) {
   open.add(id); render();
 }
 async function loadHistory(id) {
-  const h = await (await fetch(`/api/decisions/${id}/history`)).json();
+  const h = await API.get(`/api/decisions/${id}/history`);
   const el = $('hist-' + id); if (!el) return;
   el.innerHTML = h.length ? '<table><tr><th>SÜRÜM</th><th>ZAMAN</th><th>UZMAN</th><th>EYLEM · PARMAK İZİ</th></tr>' + h.map((e) => `<tr>
       <td class="mono"><b>v${e.version}</b></td><td>${time(e.ts)}</td><td><b>${nm(e.expert_name)}</b></td>
-      <td>${ACTION[e.action]} · <span class="mono">${e.new.slice(0, 12)}…</span> · <a href="${e.explorer}" target="_blank">imzalı işlem</a></td></tr>`).join('') + '</table>'
+      <td>${ACTION[e.action]} · <span class="mono">${e.new.slice(0, 12)}…</span> · ${proofLink(e.explorer, e.sig)}</td></tr>`).join('') + '</table>'
     : '<p class="note" style="padding:10px 12px">Zincirde geçmiş yok.</p>';
 }
 
 function render() {
   $('treeTitle').textContent = S.org_name;
-  $('cluster').textContent = S.cluster === 'devnet' ? 'Solana devnet' : 'Yerel Solana';
-  $('orgLink').href = S.org_explorer; $('progLink').href = S.program_explorer;
+  $('cluster').textContent = { devnet:'Solana devnet', local:'Yerel Solana', mock:'Simülasyon · tarayıcı' }[S.cluster] || S.cluster;
+  $('cluster').classList.toggle('net__live--mock', S.cluster === 'mock');
+  $('mockBar').hidden = S.cluster !== 'mock';
+  $('progLink').href = S.program_explorer;
+  $('orgLink').hidden = !S.org_explorer; if (S.org_explorer) $('orgLink').href = S.org_explorer;
   const c = S.decisions.reduce((a, d) => (a[d.proof.status] = (a[d.proof.status] || 0) + 1, a), {});
   $('sTotal').textContent = S.decisions.filter((d) => d.status !== 'erased').length; $('sOk').textContent = c.ok || 0; $('sBad').textContent = c.tampered || 0;
 
   $('experts').innerHTML = S.experts.map((e) => `<div class="expert">
       <div class="avatar ${me === e.name ? 'avatar--me' : ''}">${nm(e.name)[0]}</div>
       <div><div class="expert__name">${nm(e.name)}</div>
-        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">yetkili</span>' : '<span class="bad">yetkisi alındı</span>'} · ${e.changes} imza · <a href="${e.explorer}" target="_blank">anahtar</a></div></div>
+        <div class="expert__meta">${(NAMES[e.name] || ['', ''])[1]} · ${e.active ? '<span class="ok">yetkili</span>' : '<span class="bad">yetkisi alındı</span>'} · ${e.changes} imza · ${e.explorer ? `<a href="${e.explorer}" target="_blank">anahtar</a>` : `<span class="mono" title="${e.key}">${e.key.slice(0, 6)}…</span>`}</div></div>
       <div class="expert__btns">${me === e.name ? '<button class="btn btn--sel" disabled>Çalışıyor</button>' : `<button class="btn btn--line" onclick="pick('${e.name}')">Geç</button>`}
         ${e.active ? `<button class="btn btn--warn" title="Yönetici işlemi" onclick="revoke('${e.name}', this)">Yetkiyi al</button>` : ''}</div></div>`).join('');
 
@@ -325,7 +343,7 @@ function card(d) {
 }
 
 async function refresh() {
-  try { S = await (await fetch('/api/state')).json(); render(); }
+  try { S = await API.get('/api/state'); render(); }
   catch (e) { $('tree').innerHTML = '<p class="note bad">Sunucuya ulaşılamadı. "uv run kanit serve" çalışıyor mu?</p>'; }
 }
 refresh();
