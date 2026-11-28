@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Live demo | https://aliandacerdass.github.io/muninn-kanit/ : a self-playing guided demo (one click, about a minute and a half), plus the full app (`app.html`). It runs as an in-browser simulation, see [What is simulated](#what-is-simulated). Run it locally against devnet for real transactions. |
-| Demo video | _added before submission_ |
+| Demo video | https://youtu.be/sKH0o-nrT4g : 2:52, the story (0:00), the guided demo on devnet (1:16), the full app (2:07), on-chain proof and code (2:41) |
 | Story (75 s) | https://aliandacerdass.github.io/muninn-kanit/film.html : a 75-second animated story of the problem and the product (→ / Space to step, `?auto` to play by itself) |
 | Program (devnet) | `muninn_ledger` · Program ID [`HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5`](https://explorer.solana.com/address/HCRdCRKZBpKG6h47w4UTAaj6hZEJtVtm4q3kbNaA6qo5?cluster=devnet) · [deploy transaction](https://explorer.solana.com/tx/5ojVJThLhaeHPkX4Z3meXY5BAbKoeArpn1E33s21tkfGJF5wE4S6A4j1qR3zVDaE3y6MLRPSkjuBuTDiP9iz2j4L?cluster=devnet) |
 | On-chain example | Demo organization [`AEFqHYLk…`](https://explorer.solana.com/address/AEFqHYLkVtBxu5xNQA6ThuaTcFrh7zdBBj91Ym7Vx7aP?cluster=devnet) (13 demo records, each signed) · an expert-signed [create](https://explorer.solana.com/tx/37k34FUPiEt4HPnGiuQVf9QWTXc97HJD1jHCb1PF1zasNctbc4ViWUDsQ1ztMoVw8QqGgv3rTYF83fAq2MesZL7y?cluster=devnet) and the [approval](https://explorer.solana.com/tx/Cn2sFoUhuhR8xezsqj32vxN24ohqn3qvv5Yz9arWjJeZJW1rkkJi2yVwMnLt4Nq7XUHFDMLkC2DzoYK6pSpp94Q?cluster=devnet) by a second expert |
@@ -191,7 +191,7 @@ All code in this repository was written during the Dev3pack hackathon, on 28 Nov
 | Ask Muninn: local model (gemma4:e4b via Ollama) answering only from chain-verified records | done |
 | Web UI: self-playing guided demo (6 scenes, one click: 5 signed devnet transactions + 3 rejected attempts + one Ask Muninn answer, about a minute and a half) + full app with memory-tree graph, English/Turkish; live simulation on GitHub Pages | done |
 | devnet deployment | done, 28 November 2026 (links at the top) |
-| Demo video | pending |
+| Demo video | done: https://youtu.be/sKH0o-nrT4g |
 
 ## Roadmap (next 3 months)
 
