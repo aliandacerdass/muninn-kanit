@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muninn Proof · the story</title>
-<meta name="description" content="A 90-second animated story of Muninn Proof: a company AI memory whose every change is signed on Solana.">
+<meta name="description" content="A 75-second animated story of Muninn Proof: a company AI memory whose every change is signed on Solana.">
 <link rel="icon" href="static/img/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,18 +38,18 @@
   .art { position:absolute; }
   .art canvas { width:100%; height:100%; display:block; }
 
-  /* 1 · Ali */
+  /* 1 · Joe */
   #s1 .art { right:120px; top:120px; width:760px; height:760px; }
   #s1 .chips { position:absolute; left:140px; bottom:250px; display:flex; flex-direction:column; gap:20px; align-items:flex-start; }
   /* 2 · loss */
   #s2 .art { right:180px; top:150px; width:620px; height:620px; }
   .scene.on .drift { animation:drift 3.2s cubic-bezier(.4,0,.6,1) forwards; animation-delay:var(--d,0s); }
   @keyframes drift { 0% { opacity:1; filter:none; transform:none; } 100% { opacity:0; filter:blur(14px); transform:translate(var(--x,260px),var(--y,-60px)) scale(.85); } }
-  .scene.on .leave { animation:leave 4s ease-in forwards; animation-delay:2.6s; }
+  .scene.on .leave { animation:leave 3.6s ease-in forwards; animation-delay:3.4s; }
   @keyframes leave { to { opacity:0; transform:translateX(260px); filter:blur(6px); } }
   .meter { width:620px; height:16px; border-radius:16px; background:rgba(244,242,236,.08); overflow:hidden; margin-top:18px; }
   .meter i { display:block; height:100%; width:100%; background:linear-gradient(90deg, var(--gold), #F7DDA0); box-shadow:0 0 16px var(--gold-glow); }
-  .scene.on .meter i { animation:empty 2.4s cubic-bezier(.6,0,.4,1) forwards; animation-delay:8.4s; }
+  .scene.on .meter i { animation:empty 2s cubic-bezier(.6,0,.4,1) forwards; animation-delay:7.6s; }
   @keyframes empty { to { width:0; } }
   /* 3 · Muninn */
   #s3 .graphbox { position:absolute; right:110px; top:110px; width:820px; height:780px; border:1px solid var(--line); border-radius:36px; overflow:hidden;
@@ -62,11 +62,11 @@
   .record { position:relative; width:1060px; padding:44px 50px; border-radius:34px; border:1px solid rgba(242,182,50,.45); background:var(--gold-soft); font-size:54px; font-family:var(--f-head); font-weight:800; }
   .record .num { display:inline-block; position:relative; width:1.25em; height:1.1em; vertical-align:-.18em; overflow:visible; }
   .record .num span { position:absolute; left:0; top:0; }
-  .scene.on .n42 { animation:out .5s ease forwards; animation-delay:3.2s; }
+  .scene.on .n42 { animation:out .5s ease forwards; animation-delay:6.1s; }
   .n45 { opacity:0; color:var(--bad); text-shadow:0 0 24px var(--bad-glow); }
-  .scene.on .n45 { animation:in .5s ease forwards; animation-delay:3.45s; }
+  .scene.on .n45 { animation:in .5s ease forwards; animation-delay:6.35s; }
   @keyframes out { to { opacity:0; transform:translateY(-30px); } } @keyframes in { from { transform:translateY(30px); } to { opacity:1; transform:none; } }
-  .scene.on .record { animation:redden 1s ease forwards; animation-delay:3.4s; }
+  .scene.on .record { animation:redden 1s ease forwards; animation-delay:6.3s; }
   @keyframes redden { to { border-color:rgba(255,107,91,.65); background:var(--bad-soft); box-shadow:0 0 90px -20px var(--bad-glow); } }
   .qs { display:flex; gap:24px; margin-top:60px; }
   .q { font-family:var(--f-head); font-weight:900; font-size:58px; color:var(--cream); text-shadow:0 0 30px rgba(244,242,236,.3); }
@@ -110,87 +110,87 @@
 <div id="stage">
   <div id="brand"><img src="static/img/kuzgun-beyaz.png" alt=""><img src="static/img/muninn-yazi.svg" alt="Muninn"><span class="brand__tag">Proof</span></div>
 
-  <section class="scene" id="s1" data-dur="12">
+  <section class="scene" id="s1" data-dur="9.9">
     <span class="tag rv" style="--d:.2s">Chapter 1 · The company</span>
-    <h1 class="big h1 glow rv" style="--d:.5s">Ali runs a mold maker<br>in <span class="gold">Bursa.</span></h1>
-    <p class="sub rv" style="--d:2.6s">Every day his engineers solve problems.</p>
+    <h1 class="big h1 glow rv" style="--d:.3s">Joe runs a mold maker<br>in <span class="gold">Los Angeles.</span></h1>
+    <p class="sub rv" style="--d:2.9s">Every day his engineers solve problems.</p>
     <div class="chips">
-      <span class="chip2 rv" style="--d:4.2s">Mold K-12 cycle time: 42 s</span>
-      <span class="chip2 rv" style="--d:5.4s">Keep 180–190 °C</span>
-      <span class="chip2 rv" style="--d:6.6s">Dry PA66 for 4 h at 80 °C</span>
+      <span class="chip2 rv" style="--d:5.9s">Mold K-12 cycle time: 42 s</span>
+      <span class="chip2 rv" style="--d:7.3s">Keep 180–190 °C</span>
+      <span class="chip2 rv" style="--d:8.4s">Dry PA66 for 4 h at 80 °C</span>
     </div>
     <div class="art rv" style="--d:.8s"><canvas data-draw="factory"></canvas></div>
   </section>
 
-  <section class="scene" id="s2" data-dur="12">
+  <section class="scene" id="s2" data-dur="9.95">
     <span class="tag rv" style="--d:.2s">Chapter 2 · The loss</span>
     <h1 class="big h2 glow rv" style="--d:.4s">That know-how lives<br>in people’s heads.</h1>
     <div class="chips" style="position:absolute; left:140px; top:470px; display:flex; flex-direction:column; gap:20px; align-items:flex-start;">
-      <span class="chip2 drift" style="--d:2.2s; --x:420px; --y:-80px">Mold K-12 cycle time: 42 s</span>
-      <span class="chip2 drift" style="--d:2.5s; --x:520px; --y:20px">Keep 180–190 °C</span>
-      <span class="chip2 drift" style="--d:2.8s; --x:460px; --y:110px">Dry PA66 for 4 h at 80 °C</span>
+      <span class="chip2 drift" style="--d:3.1s; --x:420px; --y:-80px">Mold K-12 cycle time: 42 s</span>
+      <span class="chip2 drift" style="--d:3.4s; --x:520px; --y:20px">Keep 180–190 °C</span>
+      <span class="chip2 drift" style="--d:3.7s; --x:460px; --y:110px">Dry PA66 for 4 h at 80 °C</span>
     </div>
-    <p class="sub rv" style="--d:6.2s; position:absolute; left:140px; top:470px;"><b>When an engineer leaves,</b> it leaves with them.</p>
-    <div class="rv" style="--d:7.6s; position:absolute; left:140px; top:600px;">
+    <p class="sub rv" style="--d:5.4s; position:absolute; left:140px; top:470px;"><b>When an engineer leaves,</b> it leaves with them.</p>
+    <div class="rv" style="--d:6.4s; position:absolute; left:140px; top:600px;">
       <p class="sub" style="margin:0"><b>When the AI model changes,</b> it starts from zero.</p>
       <div class="meter"><i></i></div>
     </div>
     <div class="art leave"><canvas data-draw="person"></canvas></div>
   </section>
 
-  <section class="scene" id="s3" data-dur="16">
+  <section class="scene" id="s3" data-dur="11.75">
     <span class="tag rv" style="--d:.2s">Chapter 3 · The memory</span>
-    <h1 class="big h3 glow rv" style="--d:.4s">So Ali gives his<br>company a memory:<br><span class="gold">Muninn.</span></h1>
+    <h1 class="big h3 glow rv" style="--d:.4s">So Joe gives his<br>company a memory:<br><span class="gold">Muninn.</span></h1>
     <ul class="ticks">
-      <li class="rv" style="--d:4.4s">Engineers write and approve what they learn</li>
-      <li class="rv" style="--d:7.6s">The company’s AI answers from it</li>
-      <li class="rv" style="--d:10.6s">It stays on Ali’s own machines</li>
+      <li class="rv" style="--d:3.9s">Engineers write and approve what they learn</li>
+      <li class="rv" style="--d:7s">The company’s AI answers from it</li>
+      <li class="rv" style="--d:9.35s">It stays on Joe’s own machines</li>
     </ul>
     <div class="graphbox rv" style="--d:.9s"><canvas id="growCv"></canvas></div>
   </section>
 
-  <section class="scene" id="s4" data-dur="15">
+  <section class="scene" id="s4" data-dur="14.4">
     <span class="tag rv" style="--d:.2s">Chapter 4 · The risk</span>
     <h1 class="big h3 glow rv" style="--d:.4s">A memory that teaches the AI<br>can also be bent.</h1>
     <div class="rv" style="--d:1.8s; margin-top:60px;"><div class="record">Mold K-12 cycle time is <span class="num"><span class="n42">42</span><span class="n45">45</span></span>&nbsp;s.</div></div>
-    <p class="sub rv" style="--d:5.4s">One quiet edit, and months later a batch fails.</p>
+    <p class="sub rv" style="--d:7.4s">One quiet edit, and a batch fails.</p>
     <div class="qs">
-      <span class="q rv" style="--d:8.2s">Who changed it?</span>
-      <span class="q rv" style="--d:9.6s">When?</span>
-      <span class="q rv gold" style="--d:11s">With whose authority?</span>
+      <span class="q rv" style="--d:9.4s">Who changed it?</span>
+      <span class="q rv" style="--d:10.9s">When?</span>
+      <span class="q rv gold" style="--d:12.3s">With whose authority?</span>
     </div>
   </section>
 
-  <section class="scene" id="s5" data-dur="17">
+  <section class="scene" id="s5" data-dur="10">
     <span class="tag rv" style="--d:.2s">Chapter 5 · The proof</span>
     <h1 class="big h3 glow rv" style="--d:.4s">Muninn Proof signs every change on <span class="gold">Solana</span>.</h1>
     <div class="flowx">
-      <div class="cardx rv" style="--d:3.6s"><h4>In the company · private</h4><div style="font-size:34px">“Mold K-12 cycle time is 42 s.”</div></div>
-      <div class="arrowx rv" style="--d:4.6s"><b>→</b>sha256(salt ‖ record)</div>
-      <div class="cardx rv" style="--d:5.4s; border-color:rgba(242,182,50,.45)"><h4>On Solana · public</h4><div class="fpx">8f10 3756 3275 a5a0 … 0b4b</div><div style="font-size:24px; color:var(--mute); margin-top:8px">32 bytes. The text never leaves.</div></div>
+      <div class="cardx rv" style="--d:4.6s"><h4>In the company · private</h4><div style="font-size:34px">“Mold K-12 cycle time is 42 s.”</div></div>
+      <div class="arrowx rv" style="--d:5.3s"><b>→</b>sha256(salt ‖ record)</div>
+      <div class="cardx rv" style="--d:5.9s; border-color:rgba(242,182,50,.45)"><h4>On Solana · public</h4><div class="fpx">8f10 3756 3275 a5a0 … 0b4b</div><div style="font-size:24px; color:var(--mute); margin-top:8px">32 bytes. The text never leaves.</div></div>
     </div>
     <div class="chainx">
-      <div class="blk rv" style="--d:8.6s"><div class="v">V1 · CREATE</div><div class="fp">8f10…0b4b</div><div class="ok">Ayşe · signed ✓</div></div>
-      <div class="blk rv" style="--d:10s"><div class="v">V2 · EDIT</div><div class="fp">cbf5…627f</div><div class="ok">Ayşe · signed ✓</div></div>
-      <div class="blk rv" style="--d:11.4s"><div class="v">V3 · APPROVE</div><div class="fp">9a3a…f3c1</div><div class="ok">Mehmet · signed ✓</div></div>
+      <div class="blk rv" style="--d:1.6s"><div class="v">V1 · CREATE</div><div class="fp">8f10…0b4b</div><div class="ok">Ayşe · signed ✓</div></div>
+      <div class="blk rv" style="--d:2.4s"><div class="v">V2 · EDIT</div><div class="fp">cbf5…627f</div><div class="ok">Ayşe · signed ✓</div></div>
+      <div class="blk rv" style="--d:3.2s"><div class="v">V3 · APPROVE</div><div class="fp">9a3a…f3c1</div><div class="ok">Mehmet · signed ✓</div></div>
     </div>
   </section>
 
-  <section class="scene" id="s6" data-dur="12">
+  <section class="scene" id="s6" data-dur="8.95">
     <span class="tag rv" style="--d:.2s">Chapter 6 · The protection</span>
     <h1 class="big h3 glow rv" style="--d:.4s">Cheating doesn’t work.</h1>
     <div class="three">
-      <div class="cardx rv" style="--d:1.4s; border-color:rgba(255,107,91,.5)"><div class="ico bad">✗</div><p><b>Secret edits are caught.</b> The database no longer matches the signed version.</p><span class="mono">Tampered · StaleHead</span></div>
-      <div class="cardx rv" style="--d:3.6s; border-color:rgba(255,107,91,.5)"><div class="ico bad">⌀</div><p><b>Revoked keys can’t write.</b> Old signatures stay valid.</p><span class="mono">ExpertInactive</span></div>
-      <div class="cardx rv" style="--d:5.8s; border-color:rgba(242,182,50,.5)"><div class="ico gold">[1]</div><p><b>The AI answers only from knowledge the chain still confirms</b>, with sources.</p><span class="mono" style="color:var(--gold)">Ask Muninn · local model</span></div>
+      <div class="cardx rv" style="--d:.4s; border-color:rgba(255,107,91,.5)"><div class="ico bad">✗</div><p><b>Secret edits are caught.</b> The database no longer matches the signed version.</p><span class="mono">Tampered · StaleHead</span></div>
+      <div class="cardx rv" style="--d:2s; border-color:rgba(255,107,91,.5)"><div class="ico bad">⌀</div><p><b>Revoked keys can’t write.</b> Old signatures stay valid.</p><span class="mono">ExpertInactive</span></div>
+      <div class="cardx rv" style="--d:4.1s; border-color:rgba(242,182,50,.5)"><div class="ico gold">[1]</div><p><b>The AI answers only from knowledge the chain still confirms</b>, with sources.</p><span class="mono" style="color:var(--gold)">Ask Muninn · local model</span></div>
     </div>
   </section>
 
-  <section class="scene" id="s7" data-dur="9">
+  <section class="scene" id="s7" data-dur="11.5">
     <div class="art rv" style="--d:.2s"><canvas data-draw="raven"></canvas></div>
-    <h1 class="big h1 glow rv" style="--d:.8s">Muninn <span class="gold">Proof</span></h1>
-    <p class="sub rv" style="--d:2.2s; max-width:none">People leave. Models change. <b>The company’s memory stays.</b></p>
-    <div class="row rv" style="--d:4.6s; margin-top:40px">
+    <h1 class="big h1 glow rv" style="--d:.4s">Muninn <span class="gold">Proof</span></h1>
+    <p class="sub rv" style="--d:1s; max-width:none">People leave. Models change. <b>The company’s memory stays.</b></p>
+    <div class="row rv" style="--d:3.4s; margin-top:40px">
       <span class="chip2">Live on Solana devnet</span>
       <span class="chip2" style="font-family:var(--f-mono); font-size:24px">github.com/aliandacerdass/muninn-kanit</span>
     </div>
@@ -206,13 +206,13 @@
 <script>
 // Narration (English), timed within each scene, in seconds.
 const LINES = [
-  [[0, 'Ali runs a mold maker in Bursa.'], [3.2, 'Every day his engineers solve problems:'], [6.4, 'the right cycle time, the right temperature, the fix that worked.']],
-  [[0, 'That know-how lives in people’s heads.'], [4.2, 'When an engineer leaves, it leaves with them.'], [8, 'When the AI model changes, it starts from zero.']],
-  [[0, 'So Ali gives his company a memory: Muninn.'], [4.4, 'Engineers write and approve what they learn,'], [7.6, 'the company’s AI answers from it,'], [10.6, 'and it all stays on Ali’s own machines.']],
-  [[0, 'But a memory that teaches the AI can also be bent.'], [3.4, 'One quiet edit: 42 seconds becomes 45, and a batch fails.'], [8.2, 'Who changed it? When? With whose authority?']],
-  [[0, 'Muninn Proof signs every change on Solana, with the engineer’s own key.'], [5.4, 'Only a fingerprint goes on-chain; the text never leaves the company.'], [9.6, 'Every version is signed, timestamped and linked to the one before.']],
-  [[0, 'Secret edits are caught.'], [3.4, 'Revoked keys can’t write.'], [5.8, 'And the AI answers only from knowledge the chain still confirms.']],
-  [[0, 'People leave. Models change.'], [2.6, 'The company’s memory stays, and every piece of it carries a signature.'], [6.4, 'Let’s see it live.']],
+  [[0, 'Joe runs a mold maker in Los Angeles.'], [2.9, 'Every day his engineers solve problems:'], [5.75, 'the right cycle time, the right temperature, the fix that worked.']],
+  [[0.25, 'That know-how lives in people’s heads.'], [3.1, 'When an engineer leaves, it leaves with them.'], [6.4, 'When the AI model changes, it starts from zero.']],
+  [[0.4, 'So Joe gives his company a memory: Muninn.'], [3.87, 'Engineers write and approve what they learn,'], [6.98, 'the company’s AI answers from it,'], [9.35, 'and it all stays on Joe’s own machines.']],
+  [[0.3, 'But a memory that teaches the AI can also be bent.'], [4.55, 'One quiet edit, 42 seconds becomes 45, and a batch fails.'], [9.39, 'Who changed it? When? With whose authority?']],
+  [[0.2, 'Muninn Proof signs every change on Solana with the engineer’s own key.'], [5.15, 'Only a fingerprint goes on-chain; the text never leaves the company.']],
+  [[0.33, 'Secret edits are caught.'], [2, 'Revoked keys can’t write.'], [4.14, 'And the AI answers only from knowledge the chain still confirms.']],
+  [[0.3, 'People leave. Models change.'], [2.93, 'The company’s memory stays, and every piece of it carries a signature.'], [8.21, 'Let’s see it live.']],
 ];
 const SC = [...document.querySelectorAll('.scene')], DUR = SC.map((s) => +s.dataset.dur), TOTAL = DUR.reduce((a, b) => a + b, 0);
 const AUTO = /[?&]auto\b/.test(location.search);
@@ -247,7 +247,7 @@ let grow = null, growTimers = [];
 function growTree() {
   growTimers.forEach(clearTimeout); growTimers = [];
   const cv = $('growCv'); const g = grow || (grow = new MemoryGraph(cv, { label: (n) => (n.kind === 'record' ? n.data.text : n.data.title) }));
-  const N = [{ id: 'r', parent_id: null, title: 'Ali’s company', kind: 'root' }], D = [];
+  const N = [{ id: 'r', parent_id: null, title: 'Joe’s company', kind: 'root' }], D = [];
   const areas = [['q', 'Quality'], ['p', 'Production'], ['m', 'Materials'], ['x', 'Maintenance']];
   const topics = [['k', 'q', 'Mold K-12'], ['h', 'q', 'Hardness'], ['v', 'q', 'Inspection'], ['s', 'p', 'Shift handover'], ['pr', 'p', 'Press P-3'], ['rm', 'm', 'Raw material'], ['pm', 'x', 'Maintenance plan']];
   const steps = [];
@@ -256,7 +256,7 @@ function growTree() {
   const recs = ['k', 'k', 'k', 'h', 'h', 'v', 'v', 's', 's', 'pr', 'rm', 'rm', 'pm', 'k', 'v', 'pr'];
   recs.forEach((p, i) => steps.push(() => D.push({ id: 'd' + i, node_id: p, text: 'record', status: 'approved', proof: { status: 'ok' } })));
   g.setData(N, D);
-  steps.forEach((f, i) => growTimers.push(setTimeout(() => { f(); g.setData([...N], [...D]); }, 1200 + i * 330)));
+  steps.forEach((f, i) => growTimers.push(setTimeout(() => { f(); g.setData([...N], [...D]); }, 900 + i * 300)));
 }
 
 function show(k) {
