@@ -118,3 +118,12 @@ footer.foot .wrap { display:flex; justify-content:space-between; gap:16px; flex-
 
 @media (max-width:640px) { .nav a.hide-sm { display:none; } .nav a { padding:6px 8px; } .net { font-size:0; gap:0; padding:8px; } .top__in { padding:8px 10px 8px 12px; } .brand img:nth-child(2) { display:none; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+
+/* thin themed scrollbar for inner panels */
+.scroll { overflow-y:auto; overscroll-behavior:contain; }
+/* Chrome/Safari: these rules give an always-visible bar (the standard properties below would hide them) */
+@supports not selector(::-webkit-scrollbar) { .scroll { scrollbar-width:thin; scrollbar-color:rgba(242,182,50,.45) rgba(244,242,236,.05); } }
+.scroll::-webkit-scrollbar { width:8px; }
+.scroll::-webkit-scrollbar-track { background:rgba(244,242,236,.04); border-radius:8px; }
+.scroll::-webkit-scrollbar-thumb { background:rgba(242,182,50,.42); border-radius:8px; border:2px solid transparent; background-clip:padding-box; }
+.scroll::-webkit-scrollbar-thumb:hover { background:rgba(242,182,50,.72); background-clip:padding-box; }

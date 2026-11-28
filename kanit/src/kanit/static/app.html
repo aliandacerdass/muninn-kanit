@@ -23,8 +23,10 @@
 
   .layout { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:28px; align-items:start; padding-bottom:40px; }
   .tree-head h2 { font-size:clamp(26px,2.6vw,36px); font-weight:900; letter-spacing:-.02em; margin-top:8px; }
-  .branch { margin-top:26px; }
-  .branch__path { font-family:var(--f-mono); font-size:12px; letter-spacing:1px; color:var(--dim); margin-bottom:10px; display:flex; gap:10px; align-items:center; }
+  .treecol { position:sticky; top:92px; }
+  .treepanel { max-height:calc(100dvh - 210px); margin-top:14px; padding-right:12px; border-top:1px solid var(--line); }
+  .branch { margin-top:6px; padding-bottom:14px; }
+  .branch__path { position:sticky; top:0; z-index:2; padding:12px 0 10px; background:linear-gradient(var(--bg) 75%, rgba(10,10,9,0)); font-family:var(--f-mono); font-size:12px; letter-spacing:1px; color:var(--dim); display:flex; gap:10px; align-items:center; }
   .branch__path::before { content:""; width:16px; height:1px; background:var(--line-3); }
   .stack { display:grid; gap:12px; }
 
@@ -44,7 +46,7 @@
   .hist { margin-top:14px; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
   .hist__bar { padding:9px 14px; font-family:var(--f-mono); font-size:11px; letter-spacing:1.5px; color:var(--dim); border-bottom:1px solid var(--line); background:rgba(0,0,0,.25); }
 
-  .side { display:grid; gap:14px; position:sticky; top:96px; }
+  .side { display:grid; gap:14px; position:sticky; top:92px; max-height:calc(100dvh - 110px); padding-right:6px; }
   .expert { display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
   .expert:first-of-type { border-top:0; }
   .avatar { width:40px; height:40px; border-radius:13px; display:grid; place-items:center; font-family:var(--f-head); font-weight:900; font-size:17px; background:rgba(244,242,236,.08); }
@@ -62,7 +64,7 @@
   .mockbar { margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 16px; border:1px solid rgba(242,182,50,.3); border-radius:16px; background:var(--gold-soft); font-size:14px; color:var(--mute); }
   label.note { display:block; margin-top:10px; }
 
-  @media (max-width:1020px) { .layout, .hero { grid-template-columns:1fr; } .side { position:static; } }
+  @media (max-width:1020px) { .layout, .hero { grid-template-columns:1fr; } .side, .treecol { position:static; } .side { max-height:none; overflow:visible; } }
   @media (max-width:560px) { .stats { grid-template-columns:1fr; } .stat { border-right:0; border-bottom:1px solid var(--line); } .stat:last-child { border-bottom:0; } .actions .link { margin-left:0; } }
 </style>
 </head>
@@ -98,11 +100,11 @@
 </section>
 
 <main class="wrap layout">
-  <section aria-labelledby="treeTitle">
+  <section aria-labelledby="treeTitle" class="treecol">
     <div class="tree-head"><span class="tag" data-i18n="tree">Memory tree</span><h2 id="treeTitle" class="glow">…</h2></div>
-    <div id="tree"><p class="note" data-i18n="reading">Reading from the chain…</p></div>
+    <div id="tree" class="scroll treepanel"><p class="note" data-i18n="reading">Reading from the chain…</p></div>
   </section>
-  <aside class="side">
+  <aside class="side scroll">
     <div class="card"><h3 data-i18n="acting">Acting expert</h3><p class="note" data-i18n="actingNote"></p><div id="experts"></div></div>
     <div class="card">
       <h3 data-i18n="newRec">New memory record</h3>
@@ -112,7 +114,7 @@
       <div class="actions"><button class="btn btn--sm" onclick="create(this)" data-i18n="saveSign">Save and sign →</button></div>
     </div>
     <div class="card"><h3 data-i18n="onchain">What is on-chain?</h3><div class="has" id="has"></div></div>
-    <div class="card"><h3 data-i18n="txlog">Transaction log</h3><div class="log" id="log"><div data-i18n="noTx">No transactions yet.</div></div></div>
+    <div class="card"><h3 data-i18n="txlog">Transaction log</h3><div class="log scroll" id="log"><div data-i18n="noTx">No transactions yet.</div></div></div>
   </aside>
 </main>
 <footer class="foot"><div class="wrap"><span data-i18n="foot">Muninn Proof · hackathon demo · MIT</span><a href="index.html" data-i18n="back">← Guided demo</a></div></footer>
@@ -205,7 +207,7 @@ function render() {
   }
   $('tree').innerHTML = topics.filter((n) => S.decisions.some((d) => d.node_id === n.id)).map((n) => `
     <div class="branch"><div class="branch__path">${esc(path(n))}</div><div class="stack">
-    ${S.decisions.filter((d) => d.node_id === n.id).map(card).join('')}</div></div>`).join('') || `<p class="note">${tx('No records yet. Add the first one on the right.', 'Henüz kayıt yok. İlkini sağdan ekle.')}</p>`;
+    ${S.decisions.filter((d) => d.node_id === n.id).reverse().map(card).join('')}</div></div>`).join('') || `<p class="note">${tx('No records yet. Add the first one on the right.', 'Henüz kayıt yok. İlkini sağdan ekle.')}</p>`;
   for (const id of open) loadHistory(id);
 }
 

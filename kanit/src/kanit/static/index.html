@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="static/style.css">
 <style>
   .stage { min-height:calc(100dvh - 190px); padding-bottom:130px; }
+  .stage:has(.ch) { padding-bottom:0; }
+  @media (max-width:900px) { .stage:has(.ch) { padding-bottom:130px; } }
   .fade-in { animation:rise .5s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
   @keyframes spin { to { transform:rotate(360deg); } }
@@ -25,9 +27,11 @@
   .btn--xl { padding:16px 30px; font-size:18px; }
 
   /* scene */
-  .ch { display:grid; grid-template-columns:minmax(0,360px) minmax(0,1fr); gap:clamp(24px,4.5vw,60px); align-items:start; padding:clamp(24px,4.5vh,48px) 0 12px; }
-  .ch__art { position:sticky; top:96px; }
-  .ch__title { font-size:clamp(28px,3.4vw,46px); margin:12px 0 4px; }
+  /* a scene fits one screen: poster left, story right (the right column scrolls only on short screens) */
+  .ch { display:grid; grid-template-columns:auto minmax(0,1fr); gap:clamp(24px,4vw,56px); align-items:start; padding-top:clamp(10px,2vh,24px); height:calc(100dvh - 186px); min-height:500px; }
+  .ch__art { width:min(320px, calc(100dvh - 250px)); }
+  .ch__body { height:100%; min-height:0; padding-right:10px; position:relative; }
+  .ch__title { font-size:clamp(26px,3vw,40px); margin:10px 0 2px; }
 
   /* narration feed: lines appear one by one, the newest one is bright */
   .feed { list-style:none; margin:20px 0 20px; padding:0; display:grid; gap:12px; max-width:70ch; }
@@ -41,9 +45,9 @@
   .line.is-ok .line__ic { background:var(--gold); border-color:var(--gold); color:#111110; }
   .line.is-no .line__ic { background:var(--bad); border-color:var(--bad); color:#111110; }
   .spin { width:12px; height:12px; border-radius:50%; border:2px solid rgba(242,182,50,.25); border-top-color:var(--gold); animation:spin .8s linear infinite; }
-  .caption { min-height:104px; margin:16px 0 18px; padding:16px 18px; border-left:3px solid var(--gold); background:rgba(244,242,236,.035); border-radius:0 16px 16px 0; }
+  .caption { min-height:80px; margin:10px 0 12px; padding:12px 16px; border-left:3px solid var(--gold); background:rgba(244,242,236,.035); border-radius:0 16px 16px 0; }
   .caption__n { font-family:var(--f-mono); font-size:11px; letter-spacing:2px; color:var(--dim); margin-bottom:6px; }
-  .caption__text { font-size:clamp(17px,1.5vw,20px); line-height:1.5; color:var(--cream); }
+  .caption__text { font-size:clamp(16px,1.35vw,18px); line-height:1.5; color:var(--cream); }
   .caption__res { margin-top:8px; font-size:14px; color:var(--mute); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .caption__res .expected { color:var(--dim); }
   .oplog { list-style:none; padding:0; margin:18px 0 0; display:grid; gap:7px; font-size:13px; color:var(--mute); }
@@ -58,23 +62,23 @@
   .sim { margin-top:14px; font-size:13px; color:var(--dim); }
 
   /* visual 1: two-row ledger, private company row above, public Solana row below */
-  .ledger { border:1px solid var(--line); border-radius:22px; padding:16px; background:rgba(0,0,0,.25); }
-  .ledger__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:8px; }
-  .ledger__mid { display:flex; align-items:center; gap:10px; margin:12px 0 4px; font-family:var(--f-mono); font-size:11px; color:var(--dim); }
+  .ledger { border:1px solid var(--line); border-radius:22px; padding:12px 14px; background:rgba(0,0,0,.25); }
+  .ledger__row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:6px; }
+  .ledger__mid { display:flex; align-items:center; gap:10px; margin:8px 0 2px; font-family:var(--f-mono); font-size:11px; color:var(--dim); }
   .ledger__mid::before, .ledger__mid::after { content:""; flex:1; height:1px; background:var(--line-2); }
-  .cell { position:relative; border:1px solid var(--line-2); border-radius:16px; padding:12px 14px; min-width:0; animation:rise .45s both; }
+  .cell { position:relative; border:1px solid var(--line-2); border-radius:14px; padding:9px 12px; min-width:0; animation:rise .45s both; }
   .cell:not(:last-child)::after { content:"→"; position:absolute; right:-17px; top:50%; transform:translateY(-50%); color:var(--dim); font-size:13px; }
   .cell.is-empty { border-style:dashed; color:var(--dim); animation:none; }
   .cell--chain { border-color:rgba(242,182,50,.4); background:var(--gold-soft); }
   .cell__v { font-family:var(--f-mono); font-size:11px; letter-spacing:2px; color:var(--dim); }
-  .cell__text { margin:6px 0 0; font-size:15px; line-height:1.4; }
-  .cell__fp { margin:6px 0 4px; font-family:var(--f-mono); font-size:12px; color:var(--gold); word-break:break-all; }
-  .cell__meta { font-size:12.5px; color:var(--mute); }
+  .cell__text { margin:3px 0 0; font-size:13.5px; line-height:1.35; }
+  .cell__fp { margin:4px 0 3px; font-family:var(--f-mono); font-size:11.5px; color:var(--gold); word-break:break-all; }
+  .cell__meta { font-size:12px; line-height:1.45; color:var(--mute); }
   .answer { margin-top:14px; padding:14px 16px; border-left:3px solid var(--gold); background:rgba(244,242,236,.03); border-radius:0 14px 14px 0; font-size:15px; animation:rise .45s both; }
 
   /* visual 2: two attacks side by side */
   .duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-  .duo .card { display:grid; gap:12px; align-content:start; }
+  .duo .card { display:grid; gap:10px; align-content:start; padding:16px 18px; }
   .duo h3 { font-size:16px; }
   .fp { font-family:var(--f-mono); font-size:12px; line-height:1.5; word-break:break-all; }
   .fp--bad { color:var(--bad); } .fp--ok { color:var(--gold); }
@@ -113,8 +117,22 @@
   .dot.is-now span { color:var(--cream); }
   #playBtn { min-width:118px; }
 
+  /* log drawer: every on-chain result of the story, scrollable */
+  .drawer { position:fixed; top:84px; right:16px; bottom:96px; width:min(440px, calc(100vw - 32px)); z-index:60; display:flex; flex-direction:column; gap:10px; padding:16px 16px 14px;
+    background:rgba(17,17,16,.94); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--line-2); border-radius:22px;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.9); transform:translateX(calc(100% + 32px)); visibility:hidden; transition:transform .35s cubic-bezier(.2,.7,.2,1), visibility .35s; }
+  .drawer.is-open { transform:none; visibility:visible; }
+  .drawer__head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .drawer__body { flex:1; min-height:0; padding-right:8px; }
+  .drawer h4 { margin:16px 0 8px; font-family:var(--f-mono); font-weight:400; font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--dim); }
+  .drawer h4:first-child { margin-top:2px; }
+  .drawer ol { list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:13px; color:var(--mute); }
+  .drawer li { padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,.2); }
+  .drawer li .expected { display:block; margin-top:2px; color:var(--dim); }
+  .drawer code { display:block; font-family:var(--f-mono); font-size:11.5px; line-height:1.65; color:var(--mute); white-space:pre-wrap; word-break:break-word; }
+
   @media (max-width:900px) {
-    .ch { grid-template-columns:1fr; } .ch__art { position:static; max-width:340px; width:100%; }
+    .ch { grid-template-columns:1fr; height:auto; min-height:0; } .ch__art { max-width:340px; width:100%; } .ch__body { height:auto; overflow:visible; padding-right:0; }
     .posters { grid-template-columns:1fr; max-width:420px; }
     .ledger__row { grid-template-columns:1fr; gap:18px; }
     .cell:not(:last-child)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-17px; transform:translateX(-50%); }
@@ -149,7 +167,9 @@
   <button class="btn btn--sm" id="playBtn">▶ Play</button>
   <div class="track" id="track"><div class="track__line"></div><div class="track__fill" id="fill"></div></div>
   <button class="btn btn--glass btn--sm" id="next" aria-label="Next scene">→</button>
+  <button class="btn btn--glass btn--sm" id="logBtn" aria-controls="drawer" aria-expanded="false">≡ Log</button>
 </div></div></nav>
+<aside class="drawer" id="drawer" aria-label="On-chain log"><div class="drawer__head"><span class="tag" id="drawerTitle">On-chain log</span><button class="btn btn--glass btn--sm" id="drawerX" aria-label="Close">×</button></div><div class="drawer__body scroll" id="drawerBody"></div></aside>
 
 <script src="static/common.js"></script>
 <script>
@@ -171,6 +191,7 @@ const node = (title) => (S.nodes.find((n) => n.title === title) || S.nodes.find(
 const expert = (n) => S.experts.find((e) => e.name === n) || {};
 const doneOf = (i) => ST.done[i] || [];
 const q = (t) => `“${t}”`;
+const sayText = (b) => (typeof b.say === 'function' ? b.say() : b.say);
 // Only the story's own records are verified on each refresh: fast on devnet.
 const refresh = async () => { S = await API.get('/api/state?ids=' + [ST.rec, ST.note].filter(Boolean).join(',')); };
 let hist = { key: '', data: [] };
@@ -203,7 +224,7 @@ function scenes() {
   ] },
   { label: tx('Signed', 'İmza'), art: 'chain', tag: tx('Who · What · When', 'Kim · Ne · Ne zaman'), ptitle: tx('Signed', 'İmzalı'),
     psub: tx('Every change, every expert.', 'Her değişiklik, her uzman.'), pfoot: () => tx('Only a fingerprint goes on-chain', 'Zincire sadece parmak izi gider'),
-    title: tx('Every change is signed. The text stays private.', 'Her değişiklik imzalı. Metin gizli kalır.'),
+    title: tx('Signed, timestamped, private.', 'İmzalı, zaman damgalı, gizli.'),
     beats: [
       { say: tx(`Ayşe, a quality engineer, writes ${q(t.v1)}`, `Kalite mühendisi Ayşe ${q(t.v1)} yazıyor.`), ok: tx('Signed by Ayşe', 'Ayşe imzaladı'), run: async () => {
         const r = await API.post('/api/decisions', { expert: 'ayse', node_id: node(K12), text: t.v1 });
@@ -217,7 +238,10 @@ function scenes() {
       { say: tx('Mehmet, the quality lead, approves the change.', 'Kalite şefi Mehmet değişikliği onaylıyor.'), ok: tx('Signed by Mehmet', 'Mehmet imzaladı'), run: async () => {
         const r = await API.post(`/api/decisions/${ST.rec}/approve`, { expert: 'mehmet' }); if (r.ok) ST.vtext[3] = ST.vtext[2]; return r;
       } },
-      { say: tx('Three versions, three signatures, three timestamps. The audit has its answer.', 'Üç sürüm, üç imza, üç zaman damgası. Denetimin cevabı hazır.') },
+      { say: () => { const h = hist.data || [], ed = h.find((e) => e.action === 'edit'), ap = h.find((e) => e.action === 'approve');
+          return ed && ap ? tx(`<b>The audit’s answer:</b> ${nm(ed.expert_name)} changed 42 s to 45 s at ${time(ed.ts)}, and ${nm(ap.expert_name)} approved it at ${time(ap.ts)}. The signatures are on Solana. The text never left the company.`,
+                               `<b>Denetimin cevabı:</b> 42 sn’yi 45 sn’ye ${time(ed.ts)} tarihinde ${nm(ed.expert_name)} değiştirdi, ${time(ap.ts)} tarihinde ${nm(ap.expert_name)} onayladı. İmzalar Solana’da. Metin şirketten hiç çıkmadı.`)
+            : tx('Three versions, three signatures, three timestamps. The audit has its answer.', 'Üç sürüm, üç imza, üç zaman damgası. Denetimin cevabı hazır.'); } },
     ],
     behind: () => `record_change(record_id, CREATE,  prev = 0x00…00, new = v1)  ${tx('signed by', 'imzalayan:')} Ayşe\nrecord_change(record_id, EDIT,    prev = v1,      new = v2)  ${tx('signed by', 'imzalayan:')} Ayşe\nrecord_change(record_id, APPROVE, prev = v2,      new = v3)  ${tx('signed by', 'imzalayan:')} Mehmet\n\nrecord_id = sha256("muninn-record:" + id) · v = sha256(salt ‖ record)\n${tx('The program checks: the signer is an active expert, and', 'Program kontrol eder: imzalayan aktif bir uzman mı, ve')} require!(prev == head, StaleHead).` },
   { label: tx('Cheat', 'Hile'), art: 'crack', tag: tx('Database ≠ chain', 'Veritabanı ≠ zincir'), ptitle: tx('Caught', 'Yakalandı'),
@@ -288,7 +312,6 @@ async function ledgerVis() {
   const cellBot = (v) => { const e = h.find((x) => x.version === v); return e
     ? `<div class="cell cell--chain"><div class="cell__v">v${v} · ${action(e.action).toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div><div class="cell__fp">${short(e.new, 16)}</div><div class="cell__meta"><b>${nm(e.expert_name)}</b> · ${time(e.ts)}<br>${proofLink(e.explorer, e.sig)}</div></div>`
     : '<div class="cell is-empty"><div class="cell__v">…</div></div>'; };
-  const ed = h.find((e) => e.action === 'edit'), ap = h.find((e) => e.action === 'approve');
   return `<div class="ledger">
     <span class="tag">${tx('Inside the company · private', 'Şirket içinde · gizli')}</span>
     <div class="ledger__row">${[1, 2, 3].map(cellTop).join('')}</div>
@@ -296,9 +319,7 @@ async function ledgerVis() {
     <span class="tag">${tx('On Solana · public', 'Solana’da · herkese açık')}</span>
     <div class="ledger__row">${[1, 2, 3].map(cellBot).join('')}</div>
   </div>
-  ${ed && ap ? `<div class="answer">${tx(
-    `<b>The audit’s answer:</b> ${nm(ed.expert_name)} changed 42 s to 45 s at ${time(ed.ts)}, and ${nm(ap.expert_name)} approved it at ${time(ap.ts)}. Solana holds the signatures. The text never left the company.`,
-    `<b>Denetimin cevabı:</b> 42 sn’yi 45 sn’ye ${time(ed.ts)} tarihinde ${nm(ed.expert_name)} değiştirdi, ${time(ap.ts)} tarihinde ${nm(ap.expert_name)} onayladı. İmzalar Solana’da. Metin şirketten hiç çıkmadı.`)}</div>` : ''}`;
+`;
 }
 
 function cheatVis(sc) {
@@ -331,7 +352,7 @@ function forgetVis() {
 
 function whyVis(sc) {
   const n = doneOf(4).length;
-  return `<div class="why">${sc.beats.slice(0, n).map((b) => `<div class="card"><h3>${b.say}</h3><p>${b.card}</p></div>`).join('')}</div>
+  return `<div class="why">${sc.beats.slice(0, n).map((b) => `<div class="card"><h3>${sayText(b)}</h3><p>${b.card}</p></div>`).join('')}</div>
     ${n >= sc.beats.length ? `<div class="cta">
       <a class="btn" href="app.html">${tx('Open the full app →', 'Uygulamanın tamamını aç →')}</a>
       <a class="btn btn--glass" href="${S.program_explorer}" target="_blank" rel="noopener">${mock() ? tx('Program source', 'Program kaynağı') : tx('Program on Explorer', 'Explorer’da program')} ↗</a>
@@ -354,7 +375,7 @@ function feedHTML(i, sc) {
     const ic = now ? (b.run ? '<span class="spin"></span>' : '•') : act ? (isBad(b, d) ? (b.warn ? '!' : '✗') : '✓') : '·';
     const cls = [now ? 'is-now' : act ? (isBad(b, d) ? 'is-no' : 'is-ok') : '', k === shown.length - 1 ? 'is-last' : ''].join(' ');
     const res = now && b.run ? `<div class="line__res">${b.work ? tx('Working…', 'Çalışıyor…') : tx('Signing on Solana…', 'Solana’da imzalanıyor…')}</div>` : act ? `<div class="line__res">${resultHTML(b, d)}</div>` : '';
-    return `<li class="line ${cls}"><span class="line__ic">${ic}</span><div><div class="line__text">${b.say}</div>${res}</div></li>`;
+    return `<li class="line ${cls}"><span class="line__ic">${ic}</span><div><div class="line__text">${sayText(b)}</div>${res}</div></li>`;
   }).join('')}</ol>`;
 }
 let capKey = '';
@@ -364,13 +385,37 @@ function captionHTML(i, sc) { // one subtitle: the beat being told now (or the l
   if (k < 0) return '';
   const b = sc.beats[k], d = done[k], key = `${i}:${k}`, anim = key !== capKey ? ' fade-in' : ''; capKey = key;
   const res = !d && b.run ? `<span class="spin"></span> ${b.work ? tx('Working…', 'Çalışıyor…') : tx('Signing on Solana…', 'Solana’da imzalanıyor…')}` : d && !d.said ? resultHTML(b, d) : '';
-  return `<div class="caption${anim}"><div class="caption__n">${k + 1} / ${sc.beats.length}</div><div class="caption__text">${b.say}</div>${res ? `<div class="caption__res">${res}</div>` : ''}</div>`;
+  return `<div class="caption${anim}"><div class="caption__n">${k + 1} / ${sc.beats.length}</div><div class="caption__text">${sayText(b)}</div>${res ? `<div class="caption__res">${res}</div>` : ''}</div>`;
 }
-function logHTML(i, sc) { // compact on-chain log of this scene, with Explorer links
-  const rows = sc.beats.map((b, k) => [b, doneOf(i)[k]]).filter(([b, d]) => b.run && d && !d.said);
-  if (!rows.length) return '';
-  return `<div class="oplog__h">${tx('On-chain log', 'Zincir kaydı')}</div><ol class="oplog">${rows.map(([b, d]) =>
-    `<li>${resultHTML(b, d)}</li>`).join('')}</ol>`;
+const logRows = (i, sc) => sc.beats.map((b, k) => [b, doneOf(i)[k]]).filter(([b, d]) => b.run && d && !d.said);
+const logCount = () => scenes().reduce((n, sc, i) => n + logRows(i, sc).length, 0);
+function drawerHTML() { // every on-chain result of the story, the current scene's code, and the simulation note
+  const all = scenes(), parts = [];
+  all.forEach((sc, i) => { const rows = logRows(i, sc); if (rows.length) parts.push(`<h4>${String(i).padStart(2, '0')} · ${sc.label}</h4><ol>${rows.map(([b, d]) => `<li>${resultHTML(b, d)}</li>`).join('')}</ol>`); });
+  if (!parts.length) parts.push(`<p class="note">${tx('Nothing on-chain yet. Press Play.', 'Henüz zincirde bir şey yok. Oynat’a bas.')}</p>`);
+  const sc = all[at];
+  if (sc.behind) parts.push(`<h4>${tx('Behind the scenes', 'Perde arkası')} · ${sc.label}</h4><code>${esc(sc.behind())}</code>`);
+  if (mock()) parts.push(`<p class="note" style="margin-top:16px">${tx('Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet for real transactions and Explorer links.', 'Simülasyon: programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Gerçek işlemler ve Explorer linkleri için yerelde Solana devnet’e karşı çalıştır.')}</p>`);
+  return parts.join('');
+}
+let drawerOpen = false;
+function setDrawer(open) {
+  drawerOpen = open; $('drawer').classList.toggle('is-open', open); $('logBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('drawerBody').innerHTML = drawerHTML();
+}
+function follow() { // keep the subtitle and the newest part of the picture in view while the story plays
+  if (!playing) return;
+  const body = $('body'), cap = $('cap'), vis = $('vis');
+  if (body && cap && vis && getComputedStyle(body).overflowY !== 'visible') {
+    const want = Math.max(0, Math.min(cap.offsetTop - 6, vis.offsetTop + vis.offsetHeight - body.clientHeight + 10));
+    if (Math.abs(body.scrollTop - want) > 4) body.scrollTo({ top: want, behavior: REDUCED ? 'auto' : 'smooth' });
+    return;
+  }
+  // phones and the cover: the page itself scrolls; keep the subtitle (or the newest cover line) on screen
+  const el = cap || document.querySelector('#feed .line:last-child');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  if (r.top < 70 || r.bottom > innerHeight - 110) scrollBy({ top: r.top - 90, behavior: REDUCED ? 'auto' : 'smooth' });
 }
 function ctaHTML(i, sc) {
   if (playing) return '';
@@ -418,15 +463,12 @@ async function renderScene() { // full render: when the scene changes or the lan
   const sc = scenes()[at];
   $('net').textContent = netLabel(S.cluster); $('net').classList.toggle('net--mock', mock());
   if (sc.cover) $('stage').innerHTML = coverHTML(sc);
-  else $('stage').innerHTML = `<section class="ch fade-in"><div class="ch__art">${poster(sc)}</div><div>
+  else $('stage').innerHTML = `<section class="ch fade-in"><div class="ch__art">${poster(sc)}</div><div class="ch__body scroll" id="body">
     <div class="kicker">${String(at).padStart(2, '0')} / 04 · ${sc.label.toLocaleUpperCase(LANG === 'tr' ? 'tr-TR' : 'en-GB')}</div>
     <h1 class="ch__title glow display">${sc.title}</h1>
     <div id="cap">${captionHTML(at, sc)}</div>
     <div id="cta">${ctaHTML(at, sc)}</div>
     <div class="vis" id="vis">${await visHTML(at, sc)}</div>
-    <div id="log">${logHTML(at, sc)}</div>
-    ${sc.behind ? `<details class="behind"><summary>${tx('Behind the scenes · what goes on-chain', 'Perde arkası · zincire ne gidiyor')}</summary><code>${esc(sc.behind())}</code></details>` : ''}
-    ${mock() ? `<p class="sim">${tx('Simulation: the program’s rules run in your browser with real Ed25519 signatures and SHA-256 fingerprints. Run it locally against Solana devnet for real transactions and Explorer links.', 'Simülasyon: programın kuralları tarayıcında gerçek Ed25519 imzaları ve SHA-256 parmak izleriyle çalışıyor. Gerçek işlemler ve Explorer linkleri için yerelde Solana devnet’e karşı çalıştır.')}</p>` : ''}
   </div></section>`;
   document.querySelectorAll('canvas[data-art]').forEach((cv) => paint(cv, cv.dataset.art));
   railUpdate();
@@ -436,14 +478,17 @@ async function update() { // partial render while a scene plays: feed, buttons a
   if ($('feed')) $('feed').innerHTML = feedHTML(at, sc);
   if ($('cap')) $('cap').innerHTML = captionHTML(at, sc);
   if ($('cta')) $('cta').innerHTML = sc.cover ? coverCTA() : ctaHTML(at, sc);
-  if (!sc.cover) { const v = await visHTML(at, sc); if ($('vis')) $('vis').innerHTML = v; if ($('log')) $('log').innerHTML = logHTML(at, sc); }
-  railUpdate();
+  if (!sc.cover) { const v = await visHTML(at, sc); if ($('vis')) $('vis').innerHTML = v; }
+  railUpdate(); follow();
 }
 function railUpdate() {
   const CH = scenes();
   $('prev').disabled = at === 0; $('next').disabled = at === N - 1;
   $('playBtn').textContent = playing ? (paused ? '▶ ' + tx('Resume', 'Devam') : '❚❚ ' + tx('Pause', 'Duraklat')) : allDone() ? '↺ ' + tx('Replay', 'Yeniden') : '▶ ' + tx('Play', 'Oynat');
   $('fill').style.width = (at / (N - 1)) * 80 + '%';
+  const n = logCount(); $('logBtn').textContent = '≡ ' + tx('Log', 'Kayıt') + (n ? ` · ${n}` : '');
+  $('drawerTitle').textContent = tx('On-chain log', 'Zincir kaydı');
+  if (drawerOpen) $('drawerBody').innerHTML = drawerHTML();
   $('track').querySelectorAll('.dot').forEach((d, k) => {
     d.querySelector('span').textContent = CH[k].label; d.setAttribute('aria-label', CH[k].label);
     d.classList.toggle('is-past', k < at); d.classList.toggle('is-now', k === at); d.setAttribute('aria-current', k === at ? 'step' : 'false');
@@ -453,7 +498,7 @@ function railUpdate() {
 // ---- the player ----
 const allDone = () => scenes().every((sc, i) => doneOf(i).length >= sc.beats.length);
 const firstOpen = () => { const s = scenes(); const i = s.findIndex((sc, k) => doneOf(k).length < sc.beats.length); return i < 0 ? 0 : i; };
-const readTime = (b) => Math.min(4600, (b.run ? 600 : 900) + (b.say + (b.card || '')).replace(/<[^>]+>/g, '').length * (b.run ? 22 : 27)); // enough to read the line
+const readTime = (b) => Math.min(5200, (b.run ? 600 : 900) + (sayText(b) + (b.card || '')).replace(/<[^>]+>/g, '').length * (b.run ? 22 : 27)); // enough to read the line
 async function holdWhilePaused(my) { while (paused && my === token) await sleep(150); }
 async function wait(ms, my) { let left = ms; while (left > 0 && my === token) { await holdWhilePaused(my); await sleep(100); left -= 100; } }
 
@@ -514,12 +559,15 @@ window.onLang = () => { if (S) renderScene(); };
 $('prev').onclick = () => go(at - 1);
 $('next').onclick = () => go(at + 1);
 $('playBtn').onclick = togglePlay;
+$('logBtn').onclick = () => setDrawer(!drawerOpen);
+$('drawerX').onclick = () => setDrawer(false);
 addEventListener('keydown', (e) => {
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if (e.key === ' ' && /BUTTON|A/.test(document.activeElement.tagName)) return;
   if (e.key === 'ArrowRight') go(at + 1);
   if (e.key === 'ArrowLeft') go(at - 1);
   if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  if (e.key === 'Escape' && drawerOpen) setDrawer(false);
 });
 addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (!isNaN(n) && n !== at) go(n); });
 
